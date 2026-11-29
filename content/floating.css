@@ -1,0 +1,36 @@
+#viktor-head, #viktor-panel { all: initial; box-sizing: border-box; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+#viktor-head { position: fixed; z-index: 2147483646; right: 20px; bottom: 20px; width: 54px; height: 54px; border: 2px solid #fff; border-radius: 15px; background: #080808; color: #fff; padding: 7px; cursor: pointer; box-shadow: 0 5px 22px #0007; transition: transform .18s, border-color .18s; }
+#viktor-head:hover { transform: translateY(-2px) scale(1.03); }
+#viktor-head svg { width: 100%; height: 100%; display: block; }
+#viktor-head svg rect { fill: #050505; stroke: #fff; stroke-width: 3; }
+#viktor-head svg path { fill: #fff; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#viktor-head.is-locked { border-color: #ef4444; }
+#viktor-head.is-locked svg rect { stroke: #ef4444; }
+#viktor-head.is-locked svg path { fill: #ef4444; stroke: #ef4444; }
+#viktor-head.is-reacting { animation: viktor-shake .35s ease-in-out 2; }
+#viktor-panel { position: fixed; z-index: 2147483647; right: 84px; bottom: 20px; width: 280px; display: none; padding: 16px; border: 1px solid #343434; border-radius: 16px; background: #111; color: #f5f5f5; box-shadow: 0 12px 40px #0009; font-size: 13px; line-height: 1.4; }
+#viktor-panel.is-open { display: block; animation: viktor-pop .16s ease-out; }
+#viktor-panel * { box-sizing: border-box; }
+#viktor-panel header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+#viktor-panel header strong { display: block; font-size: 18px; letter-spacing: .02em; }
+#viktor-panel small { display: block; color: #aaa; font-size: 11px; margin-top: 2px; }
+#viktor-panel button { font: inherit; cursor: pointer; }
+#viktor-close { border: 0; background: transparent; color: #aaa; font-size: 22px; line-height: 1; }
+#viktor-panel .viktor-option { display: flex; gap: 9px; align-items: flex-start; padding: 11px; margin: 8px 0; border: 1px solid #333; border-radius: 11px; cursor: pointer; }
+#viktor-panel .viktor-option input { accent-color: #ef4444; margin-top: 3px; }
+#viktor-panel .viktor-option b { display: block; font-size: 13px; }
+#viktor-panel .viktor-option small { font-size: 11px; }
+#viktor-duration { margin: 12px 0; }
+#viktor-duration label { display: block; color: #bbb; margin-bottom: 5px; font-size: 11px; }
+#viktor-duration input { width: 100%; border: 1px solid #444; border-radius: 8px; background: #202020; color: white; padding: 9px; font: inherit; }
+#viktor-panel .viktor-primary, #viktor-panel .viktor-secondary { width: 100%; border-radius: 10px; padding: 11px; font-weight: 650; }
+#viktor-panel .viktor-primary { margin-top: 8px; border: 0; background: #f2f2f2; color: #111; }
+#viktor-panel .viktor-secondary { border: 1px solid #555; background: #242424; color: #fff; }
+#viktor-panel button:disabled { opacity: .55; cursor: wait; }
+#viktor-panel .viktor-clock { text-align: center; font-size: 30px; font-weight: 750; letter-spacing: .04em; margin: 14px 0 6px; }
+#viktor-panel p { color: #bbb; font-size: 12px; text-align: center; }
+#viktor-panel .viktor-hint { color: #f5aaaa; }
+#viktor-notice { margin-top: 12px; padding: 9px; border-radius: 8px; background: #302020; color: #ffb7b7; font-size: 11px; }
+#viktor-panel [hidden] { display: none !important; }
+@keyframes viktor-shake { 0%,100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-3px) rotate(-4deg); } 75% { transform: translateX(3px) rotate(4deg); } }
+@keyframes viktor-pop { from { opacity: 0; transform: translateY(5px) scale(.98); } to { opacity: 1; transform: none; } }
