@@ -1,70 +1,132 @@
-const STORAGE_KEY = 'viktorSessions';
+importScripts('../shared/session-model.js');
+
+const { STORAGE_KEY, normalizeSessions, findSessionIdByTab, makeSession, unlockRemainingMs } = ViktorSessionModel;
 const ALARM_PREFIX = 'viktor-session-';
+const UNLOCK_ALARM_PREFIX = 'viktor-unlock-';
+const UNLOCK_DELAY_MS = 10_000;
 
 async function readSessions() {
   const data = await chrome.storage.local.get(STORAGE_KEY);
-  return data[STORAGE_KEY] || {};
+  const sessions = normalizeSessions(data[STORAGE_KEY]);
+  const migrated = Object.entries(data[STORAGE_KEY] || {}).some(([key, value]) =>
+    !value || typeof value !== 'object' || !value.sessionId || key !== value.sessionId
+    || value.status === 'unlock_pending' && !Number.isFinite(value.unlockRequestedAt));
+  if (migrated) await writeSessions(sessions);
+  return sessions;
 }
+
 async function writeSessions(sessions) {
   await chrome.storage.local.set({ [STORAGE_KEY]: sessions });
 }
+
 function isSupportedUrl(url) {
   return typeof url === 'string' && /^https?:\/\//i.test(url);
 }
 
-chrome.action.onClicked.addListener(async (tab) => {
-  if (!tab.id || !isSupportedUrl(tab.url)) return;
-  try {
-    await chrome.tabs.sendMessage(tab.id, { type: 'VIKTOR_TOGGLE' });
-  } catch {
-    // Algumas páginas especiais do Chrome não permitem content scripts.
-  }
+function sessionForTab(sessions, tabId) {
+  const sessionId = findSessionIdByTab(sessions, tabId);
+  return sessionId ? sessions[sessionId] : null;
+}
+
+async function sendToTab(tabId, message) {
+  if (!Number.isInteger(tabId)) return;
+  try { await chrome.tabs.sendMessage(tabId, message); } catch {}
+}
+
+async function finalizeSession(sessions, session, messageType = 'VIKTOR_EXPIRED') {
+  delete sessions[session.sessionId];
+  await writeSessions(sessions);
+  await chrome.alarms.clear(ALARM_PREFIX + session.sessionId);
+  await chrome.alarms.clear(UNLOCK_ALARM_PREFIX + session.sessionId);
+  await sendToTab(session.tabId, { type: messageType, sessionId: session.sessionId });
+}
+
+chrome.action.onClicked.addListener(async tab => {
+  if (!Number.isInteger(tab.id) || !isSupportedUrl(tab.url)) return;
+  try { await chrome.tabs.sendMessage(tab.id, { type: 'VIKTOR_TOGGLE' }); } catch {}
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     const tabId = sender.tab?.id;
-    if (message.type === 'VIKTOR_GET_SESSION') {
+    if (message.type === 'VIKTOR_GET_SESSION' && tabId != null) {
       const sessions = await readSessions();
-      sendResponse({ session: tabId != null ? sessions[String(tabId)] || null : null });
+      const session = sessionForTab(sessions, tabId);
+      if (session?.endsAt && session.endsAt <= Date.now()) {
+        await finalizeSession(sessions, session);
+        sendResponse({ session: null });
+      } else {
+        sendResponse({ session: session || null, unlockRemainingMs: session ? unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS) : 0 });
+      }
       return;
     }
+
     if (message.type === 'VIKTOR_START' && tabId != null) {
       const tab = await chrome.tabs.get(tabId);
       if (!isSupportedUrl(tab.url)) return sendResponse({ ok: false, error: 'Página não compatível.' });
-      const session = {
-        sessionId: crypto.randomUUID(), tabId,
-        originalUrl: tab.url,
-        mode: message.mode === 'timer' ? 'timer' : 'indefinite',
-        status: 'locked',
-        startedAt: Date.now(),
-        endsAt: message.mode === 'timer' ? Date.now() + Math.max(60_000, Number(message.durationMs) || 25 * 60_000) : null,
-        position: message.position || { right: 20, bottom: 20 }
-      };
       const sessions = await readSessions();
-      sessions[String(tabId)] = session;
+      const existing = sessionForTab(sessions, tabId);
+      if (existing) return sendResponse({ ok: false, error: 'Esta página já possui uma sessão ativa.' });
+      const session = makeSession({ tabId, url: tab.url, mode: message.mode, durationMs: message.durationMs, position: message.position });
+      sessions[session.sessionId] = session;
       await writeSessions(sessions);
       if (session.endsAt) await chrome.alarms.create(ALARM_PREFIX + session.sessionId, { when: session.endsAt });
       sendResponse({ ok: true, session });
       return;
     }
-    if (message.type === 'VIKTOR_UNLOCK' && tabId != null) {
+
+    if (message.type === 'VIKTOR_REQUEST_UNLOCK' && tabId != null) {
       const sessions = await readSessions();
-      const session = sessions[String(tabId)];
-      if (session) {
-        delete sessions[String(tabId)];
+      const session = sessionForTab(sessions, tabId);
+      if (!session) return sendResponse({ ok: false, error: 'Não há sessão ativa.' });
+      if (session.endsAt && session.endsAt <= Date.now()) {
+        await finalizeSession(sessions, session);
+        return sendResponse({ ok: false, error: 'A sessão já expirou.' });
+      }
+      if (session.status !== 'unlock_pending') {
+        session.status = 'unlock_pending';
+        session.unlockRequestedAt = Date.now();
         await writeSessions(sessions);
-        if (session.endsAt) await chrome.alarms.clear(ALARM_PREFIX + session.sessionId);
+      }
+      const remainingMs = unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS);
+      if (remainingMs) await chrome.alarms.create(UNLOCK_ALARM_PREFIX + session.sessionId, { when: session.unlockRequestedAt + UNLOCK_DELAY_MS });
+      sendResponse({ ok: true, remainingMs });
+      return;
+    }
+
+    if (message.type === 'VIKTOR_CANCEL_UNLOCK' && tabId != null) {
+      const sessions = await readSessions();
+      const session = sessionForTab(sessions, tabId);
+      if (session?.status === 'unlock_pending') {
+        session.status = 'locked';
+        session.unlockRequestedAt = null;
+        await writeSessions(sessions);
+        await chrome.alarms.clear(UNLOCK_ALARM_PREFIX + session.sessionId);
       }
       sendResponse({ ok: true });
       return;
     }
+
+    if (message.type === 'VIKTOR_UNLOCK' && tabId != null) {
+      const sessions = await readSessions();
+      const session = sessionForTab(sessions, tabId);
+      if (!session) return sendResponse({ ok: true });
+      if (session.endsAt && session.endsAt <= Date.now()) {
+        await finalizeSession(sessions, session);
+        return sendResponse({ ok: false, error: 'A sessão já expirou.' });
+      }
+      if (session.status !== 'unlock_pending' || unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS) > 0) {
+        return sendResponse({ ok: false, error: 'Aguarde o fim dos 10 segundos antes de confirmar.' });
+      }
+      await finalizeSession(sessions, session, 'VIKTOR_UNLOCKED');
+      sendResponse({ ok: true });
+      return;
+    }
+
     if (message.type === 'VIKTOR_UPDATE_POSITION' && tabId != null) {
       const sessions = await readSessions();
-      if (sessions[String(tabId)]) {
-        sessions[String(tabId)].position = message.position;
-        await writeSessions(sessions);
-      }
+      const session = sessionForTab(sessions, tabId);
+      if (session) { session.position = message.position; await writeSessions(sessions); }
       sendResponse({ ok: true });
       return;
     }
@@ -73,61 +135,94 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
-// O alarme é uma proteção adicional. O horário final persistido continua sendo a fonte da verdade.
 chrome.alarms.onAlarm.addListener(async alarm => {
-  if (!alarm.name.startsWith(ALARM_PREFIX)) return;
   const sessions = await readSessions();
-  for (const [tabId, session] of Object.entries(sessions)) {
-    if (ALARM_PREFIX + session.sessionId === alarm.name && session.endsAt <= Date.now()) {
-      delete sessions[tabId];
-      try { await chrome.tabs.sendMessage(Number(tabId), { type: 'VIKTOR_EXPIRED' }); } catch {}
-    }
+  const isUnlock = alarm.name.startsWith(UNLOCK_ALARM_PREFIX);
+  const isTimer = alarm.name.startsWith(ALARM_PREFIX) && !isUnlock;
+  if (!isUnlock && !isTimer) return;
+  const sessionId = alarm.name.slice((isUnlock ? UNLOCK_ALARM_PREFIX : ALARM_PREFIX).length);
+  const session = sessions[sessionId];
+  if (!session) return;
+  if (isTimer && session.endsAt && session.endsAt <= Date.now()) await finalizeSession(sessions, session);
+  if (isUnlock && session.status === 'unlock_pending' && unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS) === 0) {
+    await sendToTab(session.tabId, { type: 'VIKTOR_UNLOCK_READY', sessionId });
   }
-  await writeSessions(sessions);
 });
 
-// Reconstrói alarmes após reinício do service worker/navegador.
-async function restoreAlarms() {
+async function reconcileSessions() {
   const sessions = await readSessions();
-  for (const [tabId, session] of Object.entries(sessions)) {
+  const tabs = await chrome.tabs.query({});
+  const openTabIds = new Set(tabs.map(tab => tab.id));
+  for (const session of Object.values(sessions)) {
     if (session.endsAt && session.endsAt <= Date.now()) {
-      delete sessions[tabId];
-      try { await chrome.tabs.sendMessage(Number(tabId), { type: 'VIKTOR_EXPIRED' }); } catch {}
-    } else if (session.endsAt) {
-      await chrome.alarms.create(ALARM_PREFIX + session.sessionId, { when: session.endsAt });
+      await finalizeSession(sessions, session);
+      continue;
+    }
+    if (session.tabId != null && !openTabIds.has(session.tabId)) {
+      session.tabId = null;
+    }
+    if (session.status === 'recovery_pending' && session.recoveryAttemptId && session.recoveryUrl) {
+      try {
+        const replacement = await chrome.tabs.create({ url: session.recoveryUrl, active: true });
+        session.tabId = replacement.id;
+        session.status = 'locked';
+        session.recoveryAttemptId = null;
+        session.recoveryUrl = null;
+      } catch {
+        session.status = 'recovery_failed';
+      }
+    }
+    if (session.endsAt) await chrome.alarms.create(ALARM_PREFIX + session.sessionId, { when: session.endsAt });
+    if (session.status === 'unlock_pending' && session.unlockRequestedAt != null) {
+      const remaining = unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS);
+      if (remaining) await chrome.alarms.create(UNLOCK_ALARM_PREFIX + session.sessionId, { when: session.unlockRequestedAt + UNLOCK_DELAY_MS });
+      else await sendToTab(session.tabId, { type: 'VIKTOR_UNLOCK_READY', sessionId: session.sessionId });
     }
   }
   await writeSessions(sessions);
 }
-chrome.runtime.onStartup.addListener(restoreAlarms);
-chrome.runtime.onInstalled.addListener(restoreAlarms);
 
-// Melhor esforço: ao detectar navegação de documento para outro endereço, retorna ao endereço protegido.
+chrome.runtime.onStartup.addListener(() => { void reconcileSessions(); });
+chrome.runtime.onInstalled.addListener(() => { void reconcileSessions(); });
+void reconcileSessions();
+
 chrome.webNavigation.onCommitted.addListener(async details => {
   if (details.frameId !== 0) return;
   const sessions = await readSessions();
-  const session = sessions[String(details.tabId)];
-  if (!session || session.status !== 'locked') return;
-  if (details.url === session.originalUrl) return;
+  const session = sessionForTab(sessions, details.tabId);
+  if (!session || session.status !== 'locked' || details.url === session.originalUrl) return;
+  session.lastKnownUrl = details.url;
+  await writeSessions(sessions);
   try {
     await chrome.tabs.update(details.tabId, { url: session.originalUrl });
-    await chrome.tabs.sendMessage(details.tabId, { type: 'VIKTOR_EXIT_ATTEMPT' });
+    await sendToTab(details.tabId, { type: 'VIKTOR_EXIT_ATTEMPT' });
   } catch {}
 });
 
-// Recupera uma aba fechada quando possível. Não impede o fechamento original.
 chrome.tabs.onRemoved.addListener(async tabId => {
   const sessions = await readSessions();
-  const session = sessions[String(tabId)];
-  if (!session || !isSupportedUrl(session.originalUrl)) return;
-  delete sessions[String(tabId)];
+  const sessionId = findSessionIdByTab(sessions, tabId);
+  const session = sessionId ? sessions[sessionId] : null;
+  if (!session || !session.recoveryEnabled || !isSupportedUrl(session.lastKnownUrl || session.originalUrl)) return;
+  if (session.status === 'recovery_pending' && session.recoveryAttemptId) return;
+  if (session.endsAt && session.endsAt <= Date.now()) {
+    await finalizeSession(sessions, session);
+    return;
+  }
+  session.tabId = null;
+  session.status = 'recovery_pending';
+  session.recoveryAttemptId = crypto.randomUUID();
+  session.recoveryUrl = session.lastKnownUrl || session.originalUrl;
   await writeSessions(sessions);
   try {
-    const newTab = await chrome.tabs.create({ url: session.originalUrl, active: true });
-    session.tabId = newTab.id;
-    sessions[String(newTab.id)] = session;
+    const replacement = await chrome.tabs.create({ url: session.recoveryUrl, active: true });
+    session.tabId = replacement.id;
+    session.status = 'locked';
+    session.recoveryAttemptId = null;
+    session.recoveryUrl = null;
     await writeSessions(sessions);
   } catch {
-    // Se a restauração falhar, a sessão permanece encerrada em vez de criar um loop.
+    session.status = 'recovery_failed';
+    await writeSessions(sessions);
   }
 });
