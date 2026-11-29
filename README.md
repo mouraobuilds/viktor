@@ -20,11 +20,15 @@ Protótipo inicial de extensão Chrome Manifest V3.
 - Bloqueio inicial de links same-tab, formulários externos e atalhos Alt+seta.
 - Monitoramento complementar de navegação de documento.
 
+## Validar o modelo de sessões
+
+Com Node.js instalado, execute `node tests/session-model.test.js`. Os testes cobrem identidade estável de sessão, migração de registros legados indexados por aba, criação de timer e cálculo do atraso de desbloqueio. O ciclo completo da extensão ainda deve ser validado no Chrome, incluindo reinício do service worker e reinício do navegador.
+
 ## Limitações conhecidas deste protótipo
 - A proteção é de melhor esforço, não inviolável. O Chrome não permite a extensões comuns impedir absolutamente o fechamento de abas, encerramento do navegador ou desativação da extensão.
 - A recuperação de aba pode não funcionar em todas as condições; fechar a aba original é detectado depois do fechamento.
 - Navegações SPA, redirecionamentos, páginas especiais (`chrome://`), páginas protegidas da Chrome Web Store, downloads e protocolos externos ainda exigem tratamento e testes específicos.
-- O desbloqueio antecipado e o timer devem passar por testes de integração; esta versão é um scaffold funcional para validação, não uma versão pronta para publicação.
+- Os testes automatizados do modelo não substituem testes de integração no Chrome; esta versão ainda é um scaffold funcional para validação, não uma versão pronta para publicação.
 - O protótipo usa permissões amplas de host para testar em sites HTTP/HTTPS. Antes de publicar, revisar permissões e solicitar acesso de host de forma mais restrita quando possível.
 
 ## Próximos passos técnicos

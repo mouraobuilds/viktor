@@ -5,7 +5,7 @@
   let panelOpen = false;
   let unlockTimer = null;
   let unlockReady = false;
-  let remainingTimer = null;
+  let unlockDeadline = null;
 
   const head = document.createElement('button');
   head.id = 'viktor-head';
@@ -54,7 +54,53 @@
     $('viktor-clock').textContent = `${mins}:${secs}`;
     if (left <= 0) { session = null; render(); showNotice('Missão cumprida! Sua sessão terminou.'); }
   }
-  function setPanel(open) { panelOpen = open; panel.classList.toggle('is-open', open); }
+  function setPanel(open) {
+    if (open && session) {
+      void send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
+        if (panelOpen && result?.session?.sessionId === session?.sessionId) {
+          session = result.session;
+          if (session.status === 'unlock_pending') showUnlockWait(result.unlockRemainingMs || 0);
+        }
+      }).catch(() => {});
+    }
+    if (!open && panelOpen && session?.status === 'unlock_pending') {
+      void send({ type: 'VIKTOR_CANCEL_UNLOCK' });
+      session.status = 'locked';
+      session.unlockRequestedAt = null;
+      resetUnlockUi();
+    }
+    panelOpen = open;
+    panel.classList.toggle('is-open', open);
+  }
+  function resetUnlockUi() {
+    if (unlockTimer) clearInterval(unlockTimer);
+    unlockTimer = null;
+    unlockReady = false;
+    unlockDeadline = null;
+    $('viktor-wait').hidden = true;
+    $('viktor-unlock').textContent = 'Solicitar desbloqueio';
+    $('viktor-unlock').disabled = false;
+  }
+  function showUnlockWait(remainingMs) {
+    unlockDeadline = Date.now() + remainingMs;
+    $('viktor-wait').hidden = false;
+    $('viktor-unlock').disabled = true;
+    $('viktor-unlock').textContent = 'Aguardando…';
+    const tick = () => {
+      const seconds = Math.ceil(Math.max(0, unlockDeadline - Date.now()) / 1000);
+      if (seconds > 0) $('viktor-wait').textContent = `Aguarde ${seconds} segundos para confirmar.`;
+      else {
+        if (unlockTimer) clearInterval(unlockTimer);
+        unlockTimer = null;
+        unlockReady = true;
+        $('viktor-wait').textContent = 'Agora você pode confirmar o desbloqueio.';
+        $('viktor-unlock').textContent = 'Confirmar desbloqueio';
+        $('viktor-unlock').disabled = false;
+      }
+    };
+    tick();
+    if (!unlockReady) unlockTimer = setInterval(tick, 250);
+  }
   head.addEventListener('click', () => setPanel(!panelOpen));
   $('viktor-close').addEventListener('click', () => setPanel(false));
   panel.querySelectorAll('input[name="viktor-mode"]').forEach(r => r.addEventListener('change', () => {
@@ -72,29 +118,19 @@
 
   $('viktor-unlock').addEventListener('click', async () => {
     if (unlockReady) {
-      await send({ type: 'VIKTOR_UNLOCK' });
+      const result = await send({ type: 'VIKTOR_UNLOCK' });
+      if (!result?.ok) { showNotice(result?.error || 'Não foi possível desbloquear.'); return; }
       session = null; unlockReady = false; render(); $('viktor-wait').hidden = true;
       $('viktor-unlock').textContent = 'Solicitar desbloqueio';
       $('viktor-unlock').disabled = false;
       showNotice('Página desbloqueada.');
       return;
     }
-    if (unlockTimer) return;
-    let seconds = 10;
-    $('viktor-wait').hidden = false;
-    $('viktor-wait').textContent = `Aguarde ${seconds} segundos para confirmar.`;
-    $('viktor-unlock').textContent = 'Aguardando…';
-    $('viktor-unlock').disabled = true;
-    unlockTimer = setInterval(() => {
-      seconds--;
-      if (seconds > 0) $('viktor-wait').textContent = `Aguarde ${seconds} segundos para confirmar.`;
-      else {
-        clearInterval(unlockTimer); unlockTimer = null; unlockReady = true;
-        $('viktor-wait').textContent = 'Agora você pode confirmar o desbloqueio.';
-        $('viktor-unlock').textContent = 'Confirmar desbloqueio';
-        $('viktor-unlock').disabled = false;
-      }
-    }, 1000);
+    const result = await send({ type: 'VIKTOR_REQUEST_UNLOCK' });
+    if (!result?.ok) { showNotice(result?.error || 'Não foi possível solicitar o desbloqueio.'); return; }
+    session.status = 'unlock_pending';
+    session.unlockRequestedAt = Date.now() - (10_000 - result.remainingMs);
+    showUnlockWait(result.remainingMs);
   });
 
   chrome.runtime.onMessage.addListener(message => {
@@ -106,6 +142,10 @@
     }
     if (message.type === 'VIKTOR_EXPIRED') {
       session = null; render(); showNotice('Missão cumprida! O tempo acabou.');
+    }
+    if (message.type === 'VIKTOR_UNLOCK_READY' && session?.sessionId === message.sessionId && panelOpen) showUnlockWait(0);
+    if (message.type === 'VIKTOR_UNLOCKED' && session?.sessionId === message.sessionId) {
+      session = null; resetUnlockUi(); render(); showNotice('Página desbloqueada.');
     }
   });
 
@@ -138,6 +178,10 @@
     }
   }, true);
 
-  send({ type: 'VIKTOR_GET_SESSION' }).then(result => { session = result?.session || null; render(); }).catch(() => {});
-  remainingTimer = setInterval(updateClock, 1000);
+  send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
+    session = result?.session || null;
+    render();
+    if (session?.status === 'unlock_pending') showUnlockWait(result.unlockRemainingMs || 0);
+  }).catch(() => {});
+  setInterval(updateClock, 1000);
 })();
