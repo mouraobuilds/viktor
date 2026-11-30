@@ -6,6 +6,7 @@
   let unlockTimer = null;
   let unlockReady = false;
   let unlockDeadline = null;
+  let timerFinalizing = false;
 
   const head = document.createElement('button');
   head.id = 'viktor-head';
@@ -52,7 +53,18 @@
     const mins = Math.floor(left / 60000).toString().padStart(2, '0');
     const secs = Math.floor((left % 60000) / 1000).toString().padStart(2, '0');
     $('viktor-clock').textContent = `${mins}:${secs}`;
-    if (left <= 0) { session = null; render(); showNotice('Missão cumprida! Sua sessão terminou.'); }
+    if (left <= 0 && !timerFinalizing) {
+      timerFinalizing = true;
+      send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
+        if (!result?.session) {
+          session = null;
+          render();
+          showNotice('Missão cumprida! Sua sessão terminou.');
+        } else {
+          session = result.session;
+        }
+      }).catch(() => {}).finally(() => { timerFinalizing = false; });
+    }
   }
   function setPanel(open) {
     if (open && session) {
@@ -61,13 +73,15 @@
           session = result.session;
           if (session.status === 'unlock_pending') showUnlockWait(result.unlockRemainingMs || 0);
         }
-      }).catch(() => {});
+      }).catch(() => showNotice('Não foi possível atualizar o estado da sessão.'));
     }
     if (!open && panelOpen && session?.status === 'unlock_pending') {
-      void send({ type: 'VIKTOR_CANCEL_UNLOCK' });
-      session.status = 'locked';
-      session.unlockRequestedAt = null;
-      resetUnlockUi();
+      void send({ type: 'VIKTOR_CANCEL_UNLOCK' }).then(result => {
+        if (!result?.ok || !session) return;
+        session.status = 'locked';
+        session.unlockRequestedAt = null;
+        resetUnlockUi();
+      }).catch(() => showNotice('Não foi possível cancelar o pedido. Abra o painel para conferir o estado.'));
     }
     panelOpen = open;
     panel.classList.toggle('is-open', open);
@@ -111,14 +125,18 @@
   $('viktor-start').addEventListener('click', async () => {
     const mode = panel.querySelector('input[name="viktor-mode"]:checked').value;
     const minutes = Math.min(720, Math.max(1, Number($('viktor-minutes').value) || 25));
-    const result = await send({ type: 'VIKTOR_START', mode, durationMs: minutes * 60000, position: { right: 20, bottom: 20 } });
+      let result;
+      try { result = await send({ type: 'VIKTOR_START', mode, durationMs: minutes * 60000, position: { right: 20, bottom: 20 } }); }
+      catch { showNotice('Falha ao iniciar a sessão. Tente novamente.'); return; }
     if (result?.ok) { session = result.session; render(); setPanel(false); showNotice('Viktor ativado. Seu foco está protegido.'); }
     else showNotice(result?.error || 'Não foi possível iniciar a sessão nesta página.');
   });
 
   $('viktor-unlock').addEventListener('click', async () => {
     if (unlockReady) {
-      const result = await send({ type: 'VIKTOR_UNLOCK' });
+      let result;
+      try { result = await send({ type: 'VIKTOR_UNLOCK' }); }
+      catch { showNotice('Falha ao confirmar o desbloqueio. Tente novamente.'); return; }
       if (!result?.ok) { showNotice(result?.error || 'Não foi possível desbloquear.'); return; }
       session = null; unlockReady = false; render(); $('viktor-wait').hidden = true;
       $('viktor-unlock').textContent = 'Solicitar desbloqueio';
@@ -126,7 +144,9 @@
       showNotice('Página desbloqueada.');
       return;
     }
-    const result = await send({ type: 'VIKTOR_REQUEST_UNLOCK' });
+    let result;
+    try { result = await send({ type: 'VIKTOR_REQUEST_UNLOCK' }); }
+    catch { showNotice('Falha ao solicitar o desbloqueio. Tente novamente.'); return; }
     if (!result?.ok) { showNotice(result?.error || 'Não foi possível solicitar o desbloqueio.'); return; }
     session.status = 'unlock_pending';
     session.unlockRequestedAt = Date.now() - (10_000 - result.remainingMs);
@@ -182,6 +202,6 @@
     session = result?.session || null;
     render();
     if (session?.status === 'unlock_pending') showUnlockWait(result.unlockRemainingMs || 0);
-  }).catch(() => {});
+  }).catch(() => showNotice('Não foi possível recuperar o estado da sessão.'));
   setInterval(updateClock, 1000);
 })();
