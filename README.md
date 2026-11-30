@@ -22,7 +22,7 @@ Protótipo inicial de extensão Chrome Manifest V3.
 
 ## Validar sessões
 
-Com Node.js 18 ou superior, execute `node --test tests/*.test.js`. A suíte automatizada cobre o modelo de sessão e o service worker usando mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, reinício do worker, timers e desbloqueio no Chrome. Os casos manuais ainda devem ser executados e registrados antes de considerar o milestone 3 concluído.
+Com Node.js 18 ou superior, execute `node --test tests/*.test.js`. A suíte automatizada cobre o modelo de sessão, as regras de confirmação do desbloqueio e o service worker usando mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, reinício do worker, timers, desbloqueio e os novos casos de arraste e acessibilidade no Chrome. Os casos manuais ainda devem ser executados e registrados antes de considerar os milestones concluídos.
 
 ## Limitações conhecidas deste protótipo
 - A proteção é de melhor esforço, não inviolável. O Chrome não permite a extensões comuns impedir absolutamente o fechamento de abas, encerramento do navegador ou desativação da extensão.

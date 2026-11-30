@@ -146,7 +146,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type === 'VIKTOR_UPDATE_POSITION' && tabId != null) {
       const sessions = await readSessions();
       const session = sessionForTab(sessions, tabId);
-      if (session) { session.position = message.position; await writeSessions(sessions); }
+      const position = message.position;
+      if (session && Number.isFinite(position?.right) && Number.isFinite(position?.bottom)) {
+        session.position = { right: Math.max(0, position.right), bottom: Math.max(0, position.bottom) };
+        await writeSessions(sessions);
+      }
       sendResponse({ ok: true });
       return;
     }

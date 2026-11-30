@@ -7,14 +7,23 @@
   let unlockReady = false;
   let unlockDeadline = null;
   let timerFinalizing = false;
+  let dragging = null;
+  let lastPointerUpAt = 0;
+  let dragMoved = false;
+  let suppressHeadClick = false;
+  let savePositionTimer = null;
 
   const head = document.createElement('button');
   head.id = 'viktor-head';
   head.type = 'button';
   head.setAttribute('aria-label', 'Abrir Viktor');
+    head.setAttribute('aria-haspopup', 'dialog');
+    head.setAttribute('aria-expanded', 'false');
   head.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="8" width="50" height="48" rx="12"/><path class="eye" d="M16 25 L29 29 L27 38 Q18 37 16 25Z M48 25 L35 29 L37 38 Q46 37 48 25Z"/><path class="mouth" d="M22 45 L28 42 L32 45 L36 42 L42 45"/></svg>`;
   const panel = document.createElement('section');
   panel.id = 'viktor-panel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Painel do Viktor');
   panel.innerHTML = `
     <header><div><strong>Viktor</strong><small id="viktor-status">Pronto para proteger seu foco.</small></div><button id="viktor-close" aria-label="Fechar painel">×</button></header>
     <div id="viktor-setup">
@@ -47,11 +56,50 @@
     try { return Boolean(chrome.runtime?.id && document.documentElement.contains(panel)); }
     catch { return false; }
   };
+  const canConfirmUnlock = ViktorUnlockState.canConfirmUnlock;
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+  const getPosition = () => {
+    const rect = head.getBoundingClientRect();
+    return { right: Math.max(0, Math.round(innerWidth - rect.right)), bottom: Math.max(0, Math.round(innerHeight - rect.bottom)) };
+  };
+  function applyPosition(position) {
+    if (!position || !Number.isFinite(position.right) || !Number.isFinite(position.bottom)) return;
+    const rect = head.getBoundingClientRect();
+    const right = clamp(position.right, 0, innerWidth - rect.width);
+    const bottom = clamp(position.bottom, 0, innerHeight - rect.height);
+    head.style.left = 'auto';
+    head.style.top = 'auto';
+    head.style.right = `${right}px`;
+    head.style.bottom = `${bottom}px`;
+    panel.style.right = `${right + rect.width + 12}px`;
+    panel.style.bottom = `${bottom}px`;
+  }
+  function persistPosition() {
+    if (!isCurrentContext()) return;
+    const rect = head.getBoundingClientRect();
+    const position = {
+      right: Math.max(0, Math.round(innerWidth - rect.right)),
+      bottom: Math.max(0, Math.round(innerHeight - rect.bottom))
+    };
+    if (session) {
+      void send({ type: 'VIKTOR_UPDATE_POSITION', position }).catch(() => {});
+    } else {
+      try { void chrome.storage.local.set({ [`viktorPosition:${location.origin}`]: position }).catch(() => {}); } catch {}
+    }
+  }
+  function schedulePositionSave() {
+    clearTimeout(savePositionTimer);
+    savePositionTimer = setTimeout(persistPosition, 180);
+  }
   const setSession = value => {
     session = value;
+    if (session?.position) applyPosition(session.position);
     if (session?.status !== 'unlock_pending') resetUnlockUi();
     render();
-    if (session?.status === 'unlock_pending' && panelOpen) showUnlockWait(0);
+    if (session?.status === 'unlock_pending' && panelOpen) {
+      const deadline = Number.isFinite(session.unlockRequestedAt) ? session.unlockRequestedAt + 10_000 : NaN;
+      showUnlockWait(Number.isFinite(deadline) ? Math.max(0, deadline - Date.now()) : NaN);
+    }
   };
   function showNotice(text) {
     $('viktor-notice').textContent = text;
@@ -60,6 +108,7 @@
   }
   function render() {
     head.classList.toggle('is-locked', !!session);
+    head.setAttribute('aria-label', session ? 'Viktor: sess?o protegida. Abrir painel.' : 'Abrir Viktor');
     $('viktor-setup').hidden = !!session;
     $('viktor-locked').hidden = !session;
     $('viktor-status').textContent = session ? 'Protegendo sua atenção.' : 'Pronto para proteger seu foco.';
@@ -78,7 +127,15 @@
     $('viktor-clock').textContent = `${mins}:${secs}`;
     if (left <= 0 && !timerFinalizing) {
       timerFinalizing = true;
-      send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
+      let storedPosition = null;
+  try {
+    const positionKey = `viktorPosition:${location.origin}`;
+    void chrome.storage.local.get(positionKey).then(data => {
+      storedPosition = data[positionKey] || null;
+      if (isCurrentContext() && !session?.position) applyPosition(storedPosition);
+    }).catch(() => {});
+  } catch {}
+  send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
         if (!isCurrentContext() || !result) return;
         if (!result?.session) {
           setSession(null);
@@ -109,6 +166,7 @@
     }
     panelOpen = open;
     panel.classList.toggle('is-open', open);
+    head.setAttribute('aria-expanded', String(open));
   }
   function resetUnlockUi() {
     if (unlockTimer) clearInterval(unlockTimer);
@@ -138,7 +196,7 @@
             setSession(result.session || null);
             return;
           }
-          if (result.unlockRemainingMs > 0) {
+          if (!canConfirmUnlock(session, result)) {
             showUnlockWait(result.unlockRemainingMs);
             return;
           }
@@ -158,7 +216,54 @@
     tick();
     if (!unlockReady) unlockTimer = setInterval(tick, 250);
   }
-  head.addEventListener('click', () => setPanel(!panelOpen));
+  head.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    dragging = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, rect: head.getBoundingClientRect() };
+    dragMoved = false;
+    head.setPointerCapture(event.pointerId);
+  });
+  head.addEventListener('pointermove', event => {
+    if (!dragging || dragging.pointerId !== event.pointerId) return;
+    const dx = event.clientX - dragging.startX;
+    const dy = event.clientY - dragging.startY;
+    if (!dragMoved && Math.hypot(dx, dy) < 5) return;
+    dragMoved = true;
+    const left = clamp(dragging.rect.left + dx, 0, innerWidth - dragging.rect.width);
+    const top = clamp(dragging.rect.top + dy, 0, innerHeight - dragging.rect.height);
+    head.style.left = `${left}px`;
+    head.style.top = `${top}px`;
+    head.style.right = 'auto';
+    head.style.bottom = 'auto';
+    panel.style.right = `${innerWidth - left + 12}px`;
+    panel.style.bottom = `${innerHeight - top - dragging.rect.height}px`;
+    head.classList.add('is-dragging');
+  });
+  const finishDrag = event => {
+    if (!dragging || (event && dragging.pointerId !== event.pointerId)) return;
+    if (event?.type === 'pointerup') lastPointerUpAt = Date.now();
+    if (dragMoved) {
+      suppressHeadClick = true;
+      schedulePositionSave();
+      setTimeout(() => { suppressHeadClick = false; }, 0);
+    }
+    dragging = null;
+    head.classList.remove('is-dragging');
+  };
+  head.addEventListener('pointerup', finishDrag);
+  head.addEventListener('pointercancel', finishDrag);
+  head.addEventListener('click', () => {
+    if (suppressHeadClick || Date.now() - lastPointerUpAt < 400) return;
+    setPanel(!panelOpen);
+  });
+  head.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    if (panelOpen) setPanel(false);
+  });
+  window.addEventListener('resize', () => {
+    applyPosition(getPosition());
+    schedulePositionSave();
+  });
   $('viktor-close').addEventListener('click', () => setPanel(false));
   panel.querySelectorAll('input[name="viktor-mode"]').forEach(r => r.addEventListener('change', () => {
     $('viktor-duration').hidden = panel.querySelector('input[name="viktor-mode"]:checked').value !== 'timer';
@@ -238,6 +343,8 @@
     }
   });
   window.addEventListener('pagehide', () => {
+    clearTimeout(savePositionTimer);
+    if (dragging) finishDrag();
     if (unlockTimer) clearInterval(unlockTimer);
     unlockTimer = null;
   }, { once: true });

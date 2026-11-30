@@ -1,5 +1,7 @@
 #viktor-head, #viktor-panel { all: initial; box-sizing: border-box; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-#viktor-head { position: fixed; z-index: 2147483646; right: 20px; bottom: 20px; width: 54px; height: 54px; border: 2px solid #fff; border-radius: 15px; background: #080808; color: #fff; padding: 7px; cursor: pointer; box-shadow: 0 5px 22px #0007; transition: transform .18s, border-color .18s; }
+#viktor-head { position: fixed; z-index: 2147483646; right: 20px; bottom: 20px; width: 54px; height: 54px; border: 2px solid #fff; border-radius: 15px; background: #080808; color: #fff; padding: 7px; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 5px 22px #0007; transition: transform .18s, border-color .18s; }
+#viktor-head.is-dragging { cursor: grabbing; transition: none; }
+#viktor-head:focus-visible, #viktor-panel button:focus-visible, #viktor-panel input:focus-visible { outline: 3px solid #f87171; outline-offset: 3px; }
 #viktor-head:hover { transform: translateY(-2px) scale(1.03); }
 #viktor-head svg { width: 100%; height: 100%; display: block; }
 #viktor-head svg rect { fill: #050505; stroke: #fff; stroke-width: 3; }
@@ -8,7 +10,7 @@
 #viktor-head.is-locked svg rect { stroke: #ef4444; }
 #viktor-head.is-locked svg path { fill: #ef4444; stroke: #ef4444; }
 #viktor-head.is-reacting { animation: viktor-shake .35s ease-in-out 2; }
-#viktor-panel { position: fixed; z-index: 2147483647; right: 84px; bottom: 20px; width: 280px; display: none; padding: 16px; border: 1px solid #343434; border-radius: 16px; background: #111; color: #f5f5f5; box-shadow: 0 12px 40px #0009; font-size: 13px; line-height: 1.4; }
+#viktor-panel { position: fixed; z-index: 2147483647; right: 84px; bottom: 20px; width: min(280px, calc(100vw - 92px)); max-height: calc(100vh - 24px); overflow: auto; display: none; padding: 16px; border: 1px solid #343434; border-radius: 16px; background: #111; color: #f5f5f5; box-shadow: 0 12px 40px #0009; font-size: 13px; line-height: 1.4; }
 #viktor-panel.is-open { display: block; animation: viktor-pop .16s ease-out; }
 #viktor-panel * { box-sizing: border-box; }
 #viktor-panel header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
@@ -34,3 +36,4 @@
 #viktor-panel [hidden] { display: none !important; }
 @keyframes viktor-shake { 0%,100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-3px) rotate(-4deg); } 75% { transform: translateX(3px) rotate(4deg); } }
 @keyframes viktor-pop { from { opacity: 0; transform: translateY(5px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #viktor-head, #viktor-panel.is-open { transition: none; animation: none; } #viktor-head.is-reacting { animation: none; } }

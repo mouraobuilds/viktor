@@ -26,11 +26,22 @@ This checklist covers real Chrome behavior that Node tests with mocked APIs cann
 | M3-10 | Test `chrome://extensions` and a regular HTTP/HTTPS page. | The regular page supports the extension; the restricted page causes neither an unhandled error nor a misleading protection message. | **Passed (user-reported).** |
 | M3-11 | Reload the page or invalidate the extension context during/before an unlock wait. Inspect the panel and console; try to confirm only if the request remains pending. | The UI re-reads persisted session state, never offers confirmation unless the session is still `unlock_pending` and the wait has elapsed, and does not remain stuck after context invalidation. | **Failure reported by the user:** `Uncaught (in promise) Error: Extension context invalidated` at `content/floating.js:35`; “Confirm Unlock” appeared without an unlock request, and clicking it left the “please wait” message indefinitely. A preventive fix has been applied; rerun this case in Chrome after reloading the extension. |
 
+## M2 acceptance tests (not yet run in Chrome)
+
+Keep this checklist separate from the M3 scenarios above; it validates the M2 UI work.
+
+| ID | Procedure | Expected result | Observed result |
+| --- | --- | --- | --- |
+| M2-01 | Drag the mascot with a mouse and touch input; test viewport edges and resize the window. | Mascot stays within the viewport, does not toggle the panel after a drag, and the panel remains adjacent. | **Not run.** |
+| M2-02 | Move the mascot, reload the page, and repeat during an active session. | Position restores for the same origin; active-session position is stored with that session and restored from worker state. | **Not run.** |
+| M2-03 | Operate the mascot and panel using keyboard only and inspect with a screen reader. | Controls have accessible names, focus is visible, expanded state is exposed, and reduced-motion preference is respected. | **Not run.** |
+
 ## Reported execution record
 
-- Automated tests: 13 passed, 0 failed (Node output provided by the user before the M3-11 fix).
+- Automated tests: the original user-reported run had 13 passed, 0 failed. Current automated verification after the regression coverage was added is tracked in the implementation summary; it does not establish browser behavior.
 - Manual cases M3-01 through M3-10 were reported as passed.
 - M3-11: the unlock/context-invalidation regression was reported after the initial run and is pending manual rerun with the current fix.
+- M2-01 through M2-03: implementation added; real-Chrome validation not run.
 - Results are recorded from the user's report. No execution date, Chrome version, operating system, screenshots, or browser logs were provided.
 
 ## Evidence and limitations

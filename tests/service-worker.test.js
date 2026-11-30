@@ -204,3 +204,18 @@ test('ignores stale alarms after the corresponding session has ended', async () 
   await mock.chrome.alarms.onAlarm.dispatch({ name: `viktor-session-${started.session.sessionId}` });
   assert.equal(mock.storage.viktorSessions[started.session.sessionId], undefined);
 });
+
+test('persists only finite, non-negative mascot position updates', async () => {
+  const mock = createChromeMock();
+  const worker = loadServiceWorker(mock);
+  await worker.settled();
+  const started = await worker.message({ type: 'VIKTOR_START', mode: 'indefinite' });
+  await worker.message({ type: 'VIKTOR_UPDATE_POSITION', position: { right: 42, bottom: 31 } });
+  assert.deepEqual(mock.storage.viktorSessions[started.session.sessionId].position, { right: 42, bottom: 31 });
+  const restored = await worker.message({ type: 'VIKTOR_GET_SESSION' });
+  assert.deepEqual(restored.session.position, { right: 42, bottom: 31 });
+  await worker.message({ type: 'VIKTOR_UPDATE_POSITION', position: { right: Infinity, bottom: -10 } });
+  assert.deepEqual(mock.storage.viktorSessions[started.session.sessionId].position, { right: 42, bottom: 31 });
+  await worker.message({ type: 'VIKTOR_UPDATE_POSITION', position: { right: -4, bottom: 12 } });
+  assert.deepEqual(mock.storage.viktorSessions[started.session.sessionId].position, { right: 0, bottom: 12 });
+});
