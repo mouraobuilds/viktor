@@ -20,20 +20,19 @@ Protótipo inicial de extensão Chrome Manifest V3.
 - Bloqueio inicial de links same-tab, formulários externos e atalhos Alt+seta.
 - Monitoramento complementar de navegação de documento.
 
-## Validar o modelo de sessões
+## Validar sessões
 
-Com Node.js instalado, execute `node tests/session-model.test.js`. Os testes cobrem identidade estável de sessão, migração de registros legados indexados por aba, criação de timer e cálculo do atraso de desbloqueio. O ciclo completo da extensão ainda deve ser validado no Chrome, incluindo reinício do service worker e reinício do navegador.
+Com Node.js 18 ou superior, execute `node --test tests/*.test.js`. A suíte automatizada cobre o modelo de sessão e o service worker usando mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, reinício do worker, timers e desbloqueio no Chrome. Os casos manuais ainda devem ser executados e registrados antes de considerar o milestone 3 concluído.
 
 ## Limitações conhecidas deste protótipo
 - A proteção é de melhor esforço, não inviolável. O Chrome não permite a extensões comuns impedir absolutamente o fechamento de abas, encerramento do navegador ou desativação da extensão.
 - A recuperação de aba pode não funcionar em todas as condições; fechar a aba original é detectado depois do fechamento.
 - Navegações SPA, redirecionamentos, páginas especiais (`chrome://`), páginas protegidas da Chrome Web Store, downloads e protocolos externos ainda exigem tratamento e testes específicos.
-- Os testes automatizados do modelo não substituem testes de integração no Chrome; esta versão ainda é um scaffold funcional para validação, não uma versão pronta para publicação.
+- Os testes automatizados usam mocks e não comprovam o ciclo de vida real do Chrome; executar e registrar o roteiro manual antes de considerar o milestone 3 concluído. Esta versão ainda não está pronta para publicação.
 - O protótipo usa permissões amplas de host para testar em sites HTTP/HTTPS. Antes de publicar, revisar permissões e solicitar acesso de host de forma mais restrita quando possível.
 
 ## Próximos passos técnicos
-1. Corrigir e testar o ciclo de vida do desbloqueio e do cronômetro em múltiplas abas.
-2. Criar um gerenciador de sessões robusto com identidade independente do `tabId`.
-3. Projetar e testar regras de navegação com `declarativeNetRequest` sem bloquear recursos legítimos.
-4. Adicionar opções e acessibilidade ao painel.
-5. Testar em uma matriz de sites e fluxos reais antes de qualquer distribuição.
+1. Executar e registrar todos os casos M3 em [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md), especialmente worker interrompido, timer expirado e unlock pendente.
+2. Concluir testes de integração do ciclo de sessão e corrigir defeitos encontrados no Chrome real.
+3. Em ciclo separado, completar arraste e acessibilidade visual (milestone 2), e validar recuperação idempotente (milestone 5).
+4. Só então avaliar compatibilidade de navegação e permissões antes de qualquer distribuição.
