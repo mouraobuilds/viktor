@@ -1,0 +1,189 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const test = require('node:test');
+
+const root = path.join(__dirname, '..');
+
+function createChromeMock({ initialStorage = {}, tabs = [{ id: 1, url: 'https://example.com/work' }] } = {}) {
+  const storage = { viktorSessions: structuredClone(initialStorage) };
+  let writeQueue = Promise.resolve();
+  const alarms = new Map();
+  const sentMessages = [];
+  let nextTabId = 100;
+  const event = () => {
+    const listeners = [];
+    return { listeners, addListener(listener) { listeners.push(listener); }, async dispatch(...args) {
+      const results = [];
+      for (const listener of listeners) results.push(await listener(...args));
+      return results;
+    } };
+  };
+  const chrome = {
+    storage: { local: {
+      async get(key) { return { [key]: structuredClone(storage[key]) }; },
+      async set(values) {
+        const snapshot = structuredClone(values);
+        writeQueue = writeQueue.then(() => Object.assign(storage, snapshot));
+        await writeQueue;
+      }
+    } },
+    alarms: {
+      onAlarm: event(),
+      async create(name, info) { alarms.set(name, { name, ...info }); },
+      async clear(name) { return alarms.delete(name); }
+    },
+    action: { onClicked: event() },
+    webNavigation: { onCommitted: event() },
+    runtime: { onMessage: event(), onStartup: event(), onInstalled: event() },
+    tabs: {
+      onRemoved: event(),
+      async get(tabId) { const tab = tabs.find(item => item.id === tabId); if (!tab) throw new Error('No tab'); return tab; },
+      async query() { return tabs.map(tab => ({ ...tab })); },
+      async sendMessage(tabId, message) { sentMessages.push({ tabId, message }); },
+      async create({ url }) { const tab = { id: nextTabId++, url }; tabs.push(tab); return tab; },
+      async update(tabId, changes) { Object.assign(tabs.find(tab => tab.id === tabId), changes); }
+    }
+  };
+  return { chrome, storage, alarms, sentMessages, tabs };
+}
+
+function loadServiceWorker(mock, { now = 1_000_000 } = {}) {
+  let clock = now;
+  class FakeDate extends Date { static now() { return clock; } }
+  const context = {
+    chrome: mock.chrome,
+    Date: FakeDate,
+    crypto: { randomUUID: (() => { let id = 0; return () => `test-session-${++id}`; })() },
+    console,
+    setTimeout,
+    clearTimeout
+  };
+  context.globalThis = context;
+  context.importScripts = (...files) => {
+    for (const file of files) {
+      const resolved = path.resolve(root, 'background', file);
+      vm.runInContext(fs.readFileSync(resolved, 'utf8'), context, { filename: file });
+    }
+  };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'background', 'service-worker.js'), 'utf8'), context, { filename: 'service-worker.js' });
+  return {
+    setNow(value) { clock = value; },
+    async message(message, tabId = 1) {
+      let response;
+      const [keepAlive] = await mock.chrome.runtime.onMessage.dispatch(message, { tab: { id: tabId } }, value => { response = value; });
+      if (keepAlive !== true) throw new Error('Async message listener did not keep the response channel open');
+      for (let attempt = 0; response === undefined && attempt < 20; attempt++) await new Promise(resolve => setImmediate(resolve));
+      return response;
+    },
+    async settled() { await new Promise(resolve => setImmediate(resolve)); }
+  };
+}
+
+test('registers Chrome event listeners synchronously during worker evaluation', () => {
+  const mock = createChromeMock();
+  loadServiceWorker(mock);
+  for (const [name, target] of [
+    ['onMessage', mock.chrome.runtime.onMessage],
+    ['onStartup', mock.chrome.runtime.onStartup],
+    ['onInstalled', mock.chrome.runtime.onInstalled],
+    ['onAlarm', mock.chrome.alarms.onAlarm],
+    ['onRemoved', mock.chrome.tabs.onRemoved],
+    ['onCommitted', mock.chrome.webNavigation.onCommitted]
+  ]) assert.equal(target.listeners.length, 1, `${name} listener should be registered synchronously`);
+});
+
+test('starts independent sessions and stores them by sessionId', async () => {
+  const mock = createChromeMock({ tabs: [{ id: 1, url: 'https://example.com/work' }, { id: 2, url: 'https://example.com/study' }] });
+  const worker = loadServiceWorker(mock);
+  await worker.settled();
+  const first = await worker.message({ type: 'VIKTOR_START', mode: 'indefinite' }, 1);
+  const second = await worker.message({ type: 'VIKTOR_START', mode: 'timer', durationMs: 60_000 }, 2);
+  assert.equal(first.ok, true);
+  assert.equal(second.ok, true);
+  assert.equal(Object.keys(mock.storage.viktorSessions).length, 2);
+  assert.ok(mock.storage.viktorSessions[first.session.sessionId]);
+  assert.ok(mock.storage.viktorSessions[second.session.sessionId]);
+  assert.equal(mock.alarms.has(`viktor-session-${second.session.sessionId}`), true);
+});
+
+test('preserves concurrent starts from separate tabs', async () => {
+  const mock = createChromeMock({ tabs: [{ id: 1, url: 'https://example.com/work' }, { id: 2, url: 'https://example.com/study' }] });
+  const worker = loadServiceWorker(mock);
+  await worker.settled();
+  const [first, second] = await Promise.all([
+    worker.message({ type: 'VIKTOR_START', mode: 'indefinite' }, 1),
+    worker.message({ type: 'VIKTOR_START', mode: 'indefinite' }, 2)
+  ]);
+  assert.equal(first.ok, true);
+  assert.equal(second.ok, true);
+  assert.equal(Object.keys(mock.storage.viktorSessions).length, 2);
+});
+
+test('rejects early unlock, persists pending state, cancels it, then permits after ten seconds', async () => {
+  const mock = createChromeMock();
+  const worker = loadServiceWorker(mock, { now: 50_000 });
+  await worker.settled();
+  const started = await worker.message({ type: 'VIKTOR_START', mode: 'indefinite' });
+  const requested = await worker.message({ type: 'VIKTOR_REQUEST_UNLOCK' });
+  assert.equal(requested.remainingMs, 10_000);
+  assert.equal(mock.storage.viktorSessions[started.session.sessionId].status, 'unlock_pending');
+  const early = await worker.message({ type: 'VIKTOR_UNLOCK' });
+  assert.equal(early.ok, false);
+  await worker.message({ type: 'VIKTOR_CANCEL_UNLOCK' });
+  assert.equal(mock.storage.viktorSessions[started.session.sessionId].status, 'locked');
+  assert.equal(mock.alarms.has(`viktor-unlock-${started.session.sessionId}`), false);
+
+  await worker.message({ type: 'VIKTOR_REQUEST_UNLOCK' });
+  worker.setNow(60_000);
+  const confirmed = await worker.message({ type: 'VIKTOR_UNLOCK' });
+  assert.equal(confirmed.ok, true);
+  assert.equal(mock.storage.viktorSessions[started.session.sessionId], undefined);
+  assert.ok(mock.sentMessages.some(item => item.message.type === 'VIKTOR_UNLOCKED'));
+});
+
+test('reconciles overdue timers from persisted timestamps after worker restart', async () => {
+  const persisted = {
+    sessionId: 'expired-session', tabId: 1, originalUrl: 'https://example.com/work', lastKnownUrl: 'https://example.com/work',
+    mode: 'timer', status: 'locked', startedAt: 10, endsAt: 20, recoveryEnabled: true,
+    position: { right: 20, bottom: 20 }, unlockRequestedAt: null, recoveryAttemptId: null
+  };
+  const mock = createChromeMock({ initialStorage: { 'expired-session': persisted } });
+  const worker = loadServiceWorker(mock, { now: 100 });
+  await worker.settled();
+  await mock.chrome.runtime.onStartup.dispatch();
+  const restored = await worker.message({ type: 'VIKTOR_GET_SESSION' });
+  assert.equal(restored.session, null);
+  assert.deepEqual(mock.storage.viktorSessions, {});
+  assert.ok(mock.sentMessages.some(item => item.message.type === 'VIKTOR_EXPIRED'));
+});
+
+test('uses persisted unlock timestamp again after worker restart', async () => {
+  const pending = {
+    sessionId: 'pending-session', tabId: 1, originalUrl: 'https://example.com/work', lastKnownUrl: 'https://example.com/work',
+    mode: 'indefinite', status: 'unlock_pending', startedAt: 1_000, endsAt: null, recoveryEnabled: true,
+    position: { right: 20, bottom: 20 }, unlockRequestedAt: 50_000, recoveryAttemptId: null
+  };
+  const mock = createChromeMock({ initialStorage: { 'pending-session': pending } });
+  const worker = loadServiceWorker(mock, { now: 55_000 });
+  await worker.settled();
+  await mock.chrome.runtime.onStartup.dispatch();
+  const result = await worker.message({ type: 'VIKTOR_GET_SESSION' });
+  assert.equal(result.session.status, 'unlock_pending');
+  assert.equal(result.unlockRemainingMs, 5_000);
+  assert.equal(mock.alarms.has('viktor-unlock-pending-session'), true);
+});
+
+test('ignores stale alarms after the corresponding session has ended', async () => {
+  const mock = createChromeMock();
+  const worker = loadServiceWorker(mock, { now: 10_000 });
+  await worker.settled();
+  const started = await worker.message({ type: 'VIKTOR_START', mode: 'timer', durationMs: 60_000 });
+  worker.setNow(started.session.endsAt);
+  await mock.chrome.alarms.onAlarm.dispatch({ name: `viktor-session-${started.session.sessionId}` });
+  assert.equal(mock.storage.viktorSessions[started.session.sessionId], undefined);
+  await mock.chrome.alarms.onAlarm.dispatch({ name: `viktor-session-${started.session.sessionId}` });
+  assert.equal(mock.storage.viktorSessions[started.session.sessionId], undefined);
+});

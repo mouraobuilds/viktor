@@ -4,6 +4,12 @@ const { STORAGE_KEY, normalizeSessions, findSessionIdByTab, makeSession, unlockR
 const ALARM_PREFIX = 'viktor-session-';
 const UNLOCK_ALARM_PREFIX = 'viktor-unlock-';
 const UNLOCK_DELAY_MS = 10_000;
+let sessionOperationQueue = Promise.resolve();
+
+function runSessionOperation(operation) {
+  sessionOperationQueue = sessionOperationQueue.then(operation, operation);
+  return sessionOperationQueue;
+}
 
 async function readSessions() {
   const data = await chrome.storage.local.get(STORAGE_KEY);
@@ -47,7 +53,7 @@ chrome.action.onClicked.addListener(async tab => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  (async () => {
+  runSessionOperation(async () => {
     const tabId = sender.tab?.id;
     if (message.type === 'VIKTOR_GET_SESSION' && tabId != null) {
       const sessions = await readSessions();
@@ -70,7 +76,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const session = makeSession({ tabId, url: tab.url, mode: message.mode, durationMs: message.durationMs, position: message.position });
       sessions[session.sessionId] = session;
       await writeSessions(sessions);
-      if (session.endsAt) await chrome.alarms.create(ALARM_PREFIX + session.sessionId, { when: session.endsAt });
+      if (session.endsAt) {
+        try { await chrome.alarms.create(ALARM_PREFIX + session.sessionId, { when: session.endsAt }); }
+        catch (error) {
+          delete sessions[session.sessionId];
+          await writeSessions(sessions);
+          throw error;
+        }
+      }
       sendResponse({ ok: true, session });
       return;
     }
@@ -131,11 +144,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return;
     }
     sendResponse({ ok: false, error: 'Mensagem desconhecida.' });
-  })().catch(error => sendResponse({ ok: false, error: error.message }));
+  }).catch(error => sendResponse({ ok: false, error: error.message }));
   return true;
 });
 
 chrome.alarms.onAlarm.addListener(async alarm => {
+  await runSessionOperation(async () => {
   const sessions = await readSessions();
   const isUnlock = alarm.name.startsWith(UNLOCK_ALARM_PREFIX);
   const isTimer = alarm.name.startsWith(ALARM_PREFIX) && !isUnlock;
@@ -147,9 +161,11 @@ chrome.alarms.onAlarm.addListener(async alarm => {
   if (isUnlock && session.status === 'unlock_pending' && unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS) === 0) {
     await sendToTab(session.tabId, { type: 'VIKTOR_UNLOCK_READY', sessionId });
   }
+  });
 });
 
 async function reconcileSessions() {
+  await runSessionOperation(async () => {
   const sessions = await readSessions();
   const tabs = await chrome.tabs.query({});
   const openTabIds = new Set(tabs.map(tab => tab.id));
@@ -161,17 +177,6 @@ async function reconcileSessions() {
     if (session.tabId != null && !openTabIds.has(session.tabId)) {
       session.tabId = null;
     }
-    if (session.status === 'recovery_pending' && session.recoveryAttemptId && session.recoveryUrl) {
-      try {
-        const replacement = await chrome.tabs.create({ url: session.recoveryUrl, active: true });
-        session.tabId = replacement.id;
-        session.status = 'locked';
-        session.recoveryAttemptId = null;
-        session.recoveryUrl = null;
-      } catch {
-        session.status = 'recovery_failed';
-      }
-    }
     if (session.endsAt) await chrome.alarms.create(ALARM_PREFIX + session.sessionId, { when: session.endsAt });
     if (session.status === 'unlock_pending' && session.unlockRequestedAt != null) {
       const remaining = unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS);
@@ -180,13 +185,14 @@ async function reconcileSessions() {
     }
   }
   await writeSessions(sessions);
+  });
 }
 
 chrome.runtime.onStartup.addListener(() => { void reconcileSessions(); });
 chrome.runtime.onInstalled.addListener(() => { void reconcileSessions(); });
-void reconcileSessions();
 
 chrome.webNavigation.onCommitted.addListener(async details => {
+  await runSessionOperation(async () => {
   if (details.frameId !== 0) return;
   const sessions = await readSessions();
   const session = sessionForTab(sessions, details.tabId);
@@ -197,9 +203,11 @@ chrome.webNavigation.onCommitted.addListener(async details => {
     await chrome.tabs.update(details.tabId, { url: session.originalUrl });
     await sendToTab(details.tabId, { type: 'VIKTOR_EXIT_ATTEMPT' });
   } catch {}
+  });
 });
 
 chrome.tabs.onRemoved.addListener(async tabId => {
+  await runSessionOperation(async () => {
   const sessions = await readSessions();
   const sessionId = findSessionIdByTab(sessions, tabId);
   const session = sessionId ? sessions[sessionId] : null;
@@ -225,4 +233,5 @@ chrome.tabs.onRemoved.addListener(async tabId => {
     session.status = 'recovery_failed';
     await writeSessions(sessions);
   }
+  });
 });
