@@ -8,10 +8,11 @@
   let unlockDeadline = null;
   let timerFinalizing = false;
   let dragging = null;
-  let lastPointerUpAt = 0;
   let dragMoved = false;
   let suppressHeadClick = false;
   let savePositionTimer = null;
+  let visible = false;
+  let visibleBeforeFullscreen = false;
 
   const head = document.createElement('button');
   head.id = 'viktor-head';
@@ -108,6 +109,9 @@
   }
   function render() {
     head.classList.toggle('is-locked', !!session);
+    const hidden = !visible || Boolean(document.fullscreenElement);
+    head.classList.toggle('viktor-hidden', hidden);
+    panel.classList.toggle('viktor-hidden', hidden);
     head.setAttribute('aria-label', session ? 'Viktor: sess?o protegida. Abrir painel.' : 'Abrir Viktor');
     $('viktor-setup').hidden = !!session;
     $('viktor-locked').hidden = !session;
@@ -127,15 +131,7 @@
     $('viktor-clock').textContent = `${mins}:${secs}`;
     if (left <= 0 && !timerFinalizing) {
       timerFinalizing = true;
-      let storedPosition = null;
-  try {
-    const positionKey = `viktorPosition:${location.origin}`;
-    void chrome.storage.local.get(positionKey).then(data => {
-      storedPosition = data[positionKey] || null;
-      if (isCurrentContext() && !session?.position) applyPosition(storedPosition);
-    }).catch(() => {});
-  } catch {}
-  send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
+      send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
         if (!isCurrentContext() || !result) return;
         if (!result?.session) {
           setSession(null);
@@ -147,6 +143,7 @@
     }
   }
   function setPanel(open) {
+    if (open) visible = true;
     if (open) {
       void send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
         if (!isCurrentContext() || !result) return;
@@ -167,6 +164,7 @@
     panelOpen = open;
     panel.classList.toggle('is-open', open);
     head.setAttribute('aria-expanded', String(open));
+    render();
   }
   function resetUnlockUi() {
     if (unlockTimer) clearInterval(unlockTimer);
@@ -240,11 +238,10 @@
   });
   const finishDrag = event => {
     if (!dragging || (event && dragging.pointerId !== event.pointerId)) return;
-    if (event?.type === 'pointerup') lastPointerUpAt = Date.now();
     if (dragMoved) {
       suppressHeadClick = true;
       schedulePositionSave();
-      setTimeout(() => { suppressHeadClick = false; }, 0);
+      setTimeout(() => { suppressHeadClick = false; }, 50);
     }
     dragging = null;
     head.classList.remove('is-dragging');
@@ -252,7 +249,7 @@
   head.addEventListener('pointerup', finishDrag);
   head.addEventListener('pointercancel', finishDrag);
   head.addEventListener('click', () => {
-    if (suppressHeadClick || Date.now() - lastPointerUpAt < 400) return;
+    if (suppressHeadClick) return;
     setPanel(!panelOpen);
   });
   head.addEventListener('keydown', event => {
@@ -264,6 +261,15 @@
     applyPosition(getPosition());
     schedulePositionSave();
   });
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement) {
+      visibleBeforeFullscreen = visible;
+      visible = false;
+    } else {
+      visible = visibleBeforeFullscreen;
+    }
+    render();
+  });
   $('viktor-close').addEventListener('click', () => setPanel(false));
   panel.querySelectorAll('input[name="viktor-mode"]').forEach(r => r.addEventListener('change', () => {
     $('viktor-duration').hidden = panel.querySelector('input[name="viktor-mode"]:checked').value !== 'timer';
@@ -274,7 +280,7 @@
     const mode = panel.querySelector('input[name="viktor-mode"]:checked').value;
     const minutes = Math.min(720, Math.max(1, Number($('viktor-minutes').value) || 25));
       let result;
-      try { result = await send({ type: 'VIKTOR_START', mode, durationMs: minutes * 60000, position: { right: 20, bottom: 20 } }); }
+      try { result = await send({ type: 'VIKTOR_START', mode, durationMs: minutes * 60000, position: getPosition() }); }
       catch { showNotice('Falha ao iniciar a sessão. Tente novamente.'); return; }
     if (!isCurrentContext()) return;
     if (result?.ok) { setSession(result.session); setPanel(false); showNotice('Viktor ativado. Seu foco está protegido.'); }
@@ -322,7 +328,24 @@
         }).catch(() => {});
       }
     }
-    if (message.type === 'VIKTOR_TOGGLE') setPanel(!panelOpen);
+    if (message.type === 'VIKTOR_TOGGLE') {
+      visible = !visible;
+      if (!visible) {
+        panelOpen = false;
+        panel.classList.remove('is-open');
+        head.setAttribute('aria-expanded', 'false');
+      } else {
+        const positionKey = `viktorPosition:${location.origin}`;
+        void chrome.storage.local.get(positionKey).then(data => {
+          if (!isCurrentContext() || !visible) return;
+          if (session?.position) applyPosition(session.position);
+          else if (data[positionKey]) applyPosition(data[positionKey]);
+          else applyPosition({ right: 20, bottom: 20 });
+          render();
+        }).catch(() => {});
+      }
+      render();
+    }
     if (message.type === 'VIKTOR_EXIT_ATTEMPT') {
       showNotice('Ei! Esta página está protegida pelo Viktor. Volte para sua tarefa.');
       head.classList.add('is-reacting');
