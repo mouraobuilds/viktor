@@ -152,7 +152,7 @@ test('reconciles overdue timers from persisted timestamps after worker restart',
   };
   const mock = createChromeMock({ initialStorage: { 'expired-session': persisted } });
   const worker = loadServiceWorker(mock, { now: 100 });
-  await worker.settled();
+  await new Promise(resolve => setTimeout(resolve, 10));
   await mock.chrome.runtime.onStartup.dispatch();
   const restored = await worker.message({ type: 'VIKTOR_GET_SESSION' });
   assert.equal(restored.session, null);
@@ -168,7 +168,7 @@ test('uses persisted unlock timestamp again after worker restart', async () => {
   };
   const mock = createChromeMock({ initialStorage: { 'pending-session': pending } });
   const worker = loadServiceWorker(mock, { now: 55_000 });
-  await worker.settled();
+  await new Promise(resolve => setTimeout(resolve, 10));
   await mock.chrome.runtime.onStartup.dispatch();
   const result = await worker.message({ type: 'VIKTOR_GET_SESSION' });
   assert.equal(result.session.status, 'unlock_pending');
