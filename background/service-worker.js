@@ -177,6 +177,17 @@ async function reconcileSessions() {
     if (session.tabId != null && !openTabIds.has(session.tabId)) {
       session.tabId = null;
     }
+    if (session.status === 'recovery_pending' && session.recoveryAttemptId && session.recoveryUrl) {
+      try {
+        const replacement = await chrome.tabs.create({ url: session.recoveryUrl, active: true });
+        session.tabId = replacement.id;
+        session.status = 'locked';
+        session.recoveryAttemptId = null;
+        session.recoveryUrl = null;
+      } catch {
+        session.status = 'recovery_failed';
+      }
+    }
     if (session.endsAt) await chrome.alarms.create(ALARM_PREFIX + session.sessionId, { when: session.endsAt });
     if (session.status === 'unlock_pending' && session.unlockRequestedAt != null) {
       const remaining = unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS);
@@ -190,6 +201,7 @@ async function reconcileSessions() {
 
 chrome.runtime.onStartup.addListener(() => { void reconcileSessions(); });
 chrome.runtime.onInstalled.addListener(() => { void reconcileSessions(); });
+void reconcileSessions();
 
 chrome.webNavigation.onCommitted.addListener(async details => {
   await runSessionOperation(async () => {
