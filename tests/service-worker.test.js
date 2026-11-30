@@ -144,6 +144,23 @@ test('rejects early unlock, persists pending state, cancels it, then permits aft
   assert.ok(mock.sentMessages.some(item => item.message.type === 'VIKTOR_UNLOCKED'));
 });
 
+test('notifies the content script after persisted unlock request and cancellation transitions', async () => {
+  const mock = createChromeMock();
+  const worker = loadServiceWorker(mock, { now: 50_000 });
+  await worker.settled();
+  await worker.message({ type: 'VIKTOR_START', mode: 'indefinite' });
+  await worker.message({ type: 'VIKTOR_REQUEST_UNLOCK' });
+  assert.ok(mock.sentMessages.some(item => item.message.type === 'VIKTOR_STATE_CHANGED' && item.message.sessionId));
+  mock.sentMessages.length = 0;
+  await worker.message({ type: 'VIKTOR_CANCEL_UNLOCK' });
+  assert.ok(mock.sentMessages.some(item => item.message.type === 'VIKTOR_STATE_CHANGED'));
+  mock.sentMessages.length = 0;
+  await worker.message({ type: 'VIKTOR_REQUEST_UNLOCK' });
+  worker.setNow(60_000);
+  await mock.chrome.alarms.onAlarm.dispatch({ name: 'viktor-unlock-test-session-1' });
+  assert.ok(mock.sentMessages.some(item => item.message.type === 'VIKTOR_UNLOCK_READY'));
+});
+
 test('reconciles overdue timers from persisted timestamps after worker restart', async () => {
   const persisted = {
     sessionId: 'expired-session', tabId: 1, originalUrl: 'https://example.com/work', lastKnownUrl: 'https://example.com/work',

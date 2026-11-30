@@ -39,6 +39,11 @@ async function sendToTab(tabId, message) {
   try { await chrome.tabs.sendMessage(tabId, message); } catch {}
 }
 
+async function notifySessionChanged(session) {
+  if (!session || !Number.isInteger(session.tabId)) return;
+  await sendToTab(session.tabId, { type: 'VIKTOR_STATE_CHANGED', sessionId: session.sessionId });
+}
+
 async function finalizeSession(sessions, session, messageType = 'VIKTOR_EXPIRED') {
   delete sessions[session.sessionId];
   await writeSessions(sessions);
@@ -100,6 +105,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         session.status = 'unlock_pending';
         session.unlockRequestedAt = Date.now();
         await writeSessions(sessions);
+        await notifySessionChanged(session);
       }
       const remainingMs = unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS);
       if (remainingMs) await chrome.alarms.create(UNLOCK_ALARM_PREFIX + session.sessionId, { when: session.unlockRequestedAt + UNLOCK_DELAY_MS });
@@ -115,6 +121,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         session.unlockRequestedAt = null;
         await writeSessions(sessions);
         await chrome.alarms.clear(UNLOCK_ALARM_PREFIX + session.sessionId);
+        await notifySessionChanged(session);
       }
       sendResponse({ ok: true });
       return;
@@ -159,6 +166,7 @@ chrome.alarms.onAlarm.addListener(async alarm => {
   if (!session) return;
   if (isTimer && session.endsAt && session.endsAt <= Date.now()) await finalizeSession(sessions, session);
   if (isUnlock && session.status === 'unlock_pending' && unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS) === 0) {
+    await sendToTab(session.tabId, { type: 'VIKTOR_STATE_CHANGED', sessionId });
     await sendToTab(session.tabId, { type: 'VIKTOR_UNLOCK_READY', sessionId });
   }
   });
@@ -192,7 +200,10 @@ async function reconcileSessions() {
     if (session.status === 'unlock_pending' && session.unlockRequestedAt != null) {
       const remaining = unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS);
       if (remaining) await chrome.alarms.create(UNLOCK_ALARM_PREFIX + session.sessionId, { when: session.unlockRequestedAt + UNLOCK_DELAY_MS });
-      else await sendToTab(session.tabId, { type: 'VIKTOR_UNLOCK_READY', sessionId: session.sessionId });
+      else {
+        await sendToTab(session.tabId, { type: 'VIKTOR_STATE_CHANGED', sessionId: session.sessionId });
+        await sendToTab(session.tabId, { type: 'VIKTOR_UNLOCK_READY', sessionId: session.sessionId });
+      }
     }
   }
   await writeSessions(sessions);
