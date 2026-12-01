@@ -2,54 +2,57 @@
 
 ## Overview
 
-Fix the floating Viktor UI so it preserves its chosen position through session start, supports reliable mouse click and drag, toggles visibility from the toolbar action, and hides during native page/player fullscreen.
+Resolve the M2 issues reported in real Chrome: restore mascot visibility on reload during an active session and prevent position shifts during session start, player fullscreen, browser fullscreen, and viewport resizing.
 
-Viktor is a Manifest V3 Chrome extension in plain JavaScript and CSS without a dependency/build manifest. The content script currently injects the mascot immediately, the start handler sends a fixed position, and toolbar clicks send `VIKTOR_TOGGLE`. Keep visibility local to the current injection (initially hidden), leave session state independent of hiding, and use the browser's native `fullscreenchange` event. Browser F11 fullscreen is explicitly out of scope.
+Viktor is a Manifest V3 extension using vanilla JavaScript/CSS and Node's built-in tests. The reported M2-02/M2-04 defects are recorded in `tests/chrome-acceptance.md`; preserve them as user-reported findings until retested in Chrome. The implementation now uses a viewport-position helper so resize events preserve the mascot's `left/top` anchor rather than recomputing a new anchor from altered viewport dimensions. Visibility remains local, except that an already-active persisted session causes the mascot to reappear on reload.
 
 ## Types
 
-No session schema change. Continue using `position: { right: number, bottom: number }`; keep mascot visibility and fullscreen state in content-script local variables only.
+No session schema changes. Persisted session position remains `{ right: number, bottom: number }`. `ViktorPositionModel.toViewportPosition(position, width, height, viewportWidth, viewportHeight)` normalizes a viewport `left/top` anchor and returns clamped `left`, `top`, `right`, and `bottom` offsets. The helper handles negative/oversized viewport bounds and rounds coordinates to whole CSS pixels.
 
 ## Files
 
-- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\content\floating.js`: initial hidden state; toolbar toggle; position restore and current-position session start; reliable click/drag discrimination; native fullscreen hide/restore.
-- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\content\floating.css`: hidden-state styling without changing stored coordinates; no pointer interception while hidden.
-- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\tests\chrome-acceptance.md`: accurate M2 outcomes and new visibility, position, click/drag, and fullscreen acceptance cases.
-- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\implementation_plan.md`: this implementation scope and its validation record.
-- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\tests\`: add automated UI tests only if feasible with the existing Node built-in harness; no new framework.
+- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\shared\position-model.js`: shared pure position/clamping helper loaded by the content script.
+- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\manifest.json`: include the shared position helper before `content/floating.js`.
+- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\content\floating.js`: restore visibility on active-session reload; preserve viewport anchor across resize/fullscreen; keep fullscreen visibility transitions; persist valid position only outside transient resize/fullscreen.
+- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\tests\position-model.test.js`: test clamping and stable viewport anchoring after dimension changes.
+- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\tests\chrome-acceptance.md`: preserve user findings, distinguish reported failures from validated outcomes, and record the new retest cases.
+- `C:\Users\p3dr0\OneDrive\Documents\PROJETOS\extensions\viktor\docs\PRD.md`: require consulting local `chrome-extensions` and `modern-web-guidance` skills when appropriate.
 
-No classes, dependencies, manifest permissions, or worker session messages are expected to change. Keep `service-worker.js` toolbar behavior as a per-current-tab `VIKTOR_TOGGLE` command.
+No classes, new packages, or service-worker protocol changes are planned.
 
 ## Functions
 
-- `render()` (`content/floating.js`): reflect local visibility and fullscreen suppression along with the session state.
-- `setPanel(open)` (`content/floating.js`): ensure opening implies visible, while hiding does not mutate/cancel session state.
-- Start button handler (`content/floating.js`): submit `getPosition()` rather than fixed `{right:20,bottom:20}`.
-- `VIKTOR_TOGGLE` runtime handler (`content/floating.js`): toggle visibility and restore session position or saved origin position when showing.
-- Pointer/click handlers (`content/floating.js`): suppress only the synthetic click resulting from actual drag; retain ordinary mouse click activation.
-- `fullscreenchange` listener (`content/floating.js`): hide while `document.fullscreenElement` is set and restore prior visibility when fullscreen exits.
+- `toViewportPosition()` (`shared/position-model.js`): clamp a `left/top` anchor and return corresponding right/bottom offsets.
+- `getPosition()` and `applyPosition()` (`content/floating.js`): translate between the persisted right/bottom representation and stable viewport anchor.
+- `persistPosition()` (`content/floating.js`): skip saves during fullscreen and transient resize; otherwise persist current normalized position.
+- `resize` handler (`content/floating.js`): clamp the preserved anchor to the new viewport without changing its relative placement due solely to viewport dimension changes.
+- `fullscreenchange` handler (`content/floating.js`): hide while the document has a fullscreen element and restore visibility/position afterward.
+- Initial `VIKTOR_GET_SESSION` handler (`content/floating.js`): restore session position and show the mascot if an active session exists; remain hidden when no session exists.
 
 ## Classes
 
-No classes are used or planned.
+None. The project uses plain functions and objects.
 
 ## Dependencies
 
-No new packages. Use DOM fullscreen APIs and current Node.js test facilities.
+No package dependencies. Use DOM APIs, existing Node.js built-in test tooling, and local skills under `.agents/skills/`.
 
 ## Testing
 
-- Run the full `node --test tests/*.test.js` suite, `node --check` for modified JavaScript, manifest/resource validation, and `git diff --check`.
-- Update the Chrome checklist; newly added browser cases remain **Not run** until actually exercised in Chrome.
-- Manually test fresh injection hidden, toolbar show/hide (also during active session), mouse click versus drag, chosen position across session start/reload, player fullscreen hide/restore, keyboard/accessibility, and viewport bounds. F11 fullscreen is not a requirement.
+- Run `node --test tests/*.test.js`.
+- Run `node --check` on each modified/new JavaScript file.
+- Validate `manifest.json` and every referenced resource/icon.
+- Run `git diff --check`.
+- Real Chrome retest remains necessary for active-session reload visibility, position on session start, player fullscreen hide/restore, F11 transitions, resize behavior, and console errors. Keep M2-02/M2-04 marked as reported defects pending retest until user evidence is available.
 
 ## Implementation Order
 
-1. Preserve pre-existing local changes and inspect the final diff.
-2. Implement visibility state and toolbar toggle.
-3. Fix current-position submission and position restoration.
-4. Fix click-versus-drag behavior.
-5. Add native player/page fullscreen suppression and restoration.
-6. Update acceptance cases and add feasible automated coverage.
-7. Run automated validation and review the diff.
-8. Create one local Conventional Commit; do not push.
+1. Preserve and inspect the pre-existing acceptance-checklist edits.
+2. Add and test the pure viewport position helper.
+3. Load the helper through the manifest and integrate it with position save/restore and resize.
+4. Restore mascot visibility and position when an active session is loaded.
+5. Preserve position and prior visibility across player fullscreen; stabilize F11-induced viewport resizes.
+6. Update acceptance documentation and PRD skill requirements.
+7. Run automated validation and inspect the final diff.
+8. Create small local commits; do not push.

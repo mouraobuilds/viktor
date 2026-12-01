@@ -804,14 +804,18 @@ rate. - User-reported usefulness.
 This PRD is the product-level source of truth.
 
 Before implementing a feature: 1. Read this document fully. 2. Inspect
-the existing repository and preserve working code. 3. Check installed
-Chrome extension skills and current official Chrome documentation. 4.
-Verify API availability, permissions, and Manifest V3 lifecycle behavior
-before relying on an API. 5. Do not invent Chrome APIs or assume an
-event can cancel an operation. 6. Implement one milestone at a time. 7.
-Keep the extension runnable after each milestone. 8. Add tests or a
-reproducible manual test plan for behavior changes. 9. Update the README
-when installation, permissions, or behavior changes. 10. Report
+the existing repository and preserve working code. 3. Consult both local
+skills at `.agents/skills/chrome-extensions/SKILL.md` and
+`.agents/skills/modern-web-guidance/SKILL.md`; for UI, CSS, accessibility,
+or client-side JavaScript work, run the Modern Web Guidance search and
+retrieve its relevant guide(s) before implementation. 4. Check current
+official Chrome documentation. 5. Verify API availability, permissions,
+and Manifest V3 lifecycle behavior
+before relying on an API. 6. Do not invent Chrome APIs or assume an
+event can cancel an operation. 7. Implement one milestone at a time. 8.
+Keep the extension runnable after each milestone. 9. Add tests or a
+reproducible manual test plan for behavior changes. 10. Update the README
+when installation, permissions, or behavior changes. 11. Report
 limitations explicitly rather than claiming unsupported guarantees.
 
 ### Engineering rules
