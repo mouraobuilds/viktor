@@ -15,7 +15,7 @@
   },
   "content_scripts": [{
     "matches": ["http://*/*", "https://*/*"],
-    "js": ["shared/session-model.js", "shared/unlock-state.js", "content/floating.js"],
+    "js": ["shared/session-model.js", "shared/unlock-state.js", "shared/position-model.js", "content/floating.js"],
     "css": ["content/floating.css"],
     "run_at": "document_idle"
   }]

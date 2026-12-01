@@ -13,6 +13,8 @@
   let savePositionTimer = null;
   let visible = false;
   let visibleBeforeFullscreen = false;
+  let lastPosition = { left: innerWidth - 74, top: innerHeight - 74 };
+  let resizing = false;
 
   const head = document.createElement('button');
   head.id = 'viktor-head';
@@ -58,30 +60,32 @@
     catch { return false; }
   };
   const canConfirmUnlock = ViktorUnlockState.canConfirmUnlock;
+  const toViewportPosition = ViktorPositionModel.toViewportPosition;
   const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
   const getPosition = () => {
     const rect = head.getBoundingClientRect();
-    return { right: Math.max(0, Math.round(innerWidth - rect.right)), bottom: Math.max(0, Math.round(innerHeight - rect.bottom)) };
+    const position = toViewportPosition({ left: rect.left, top: rect.top }, rect.width, rect.height, innerWidth, innerHeight);
+    lastPosition = { left: position.left, top: position.top };
+    return { right: position.right, bottom: position.bottom };
   };
   function applyPosition(position) {
     if (!position || !Number.isFinite(position.right) || !Number.isFinite(position.bottom)) return;
     const rect = head.getBoundingClientRect();
-    const right = clamp(position.right, 0, innerWidth - rect.width);
-    const bottom = clamp(position.bottom, 0, innerHeight - rect.height);
+    const normalized = toViewportPosition({
+      left: innerWidth - position.right - rect.width,
+      top: innerHeight - position.bottom - rect.height
+    }, rect.width, rect.height, innerWidth, innerHeight);
+    lastPosition = { left: normalized.left, top: normalized.top };
     head.style.left = 'auto';
     head.style.top = 'auto';
-    head.style.right = `${right}px`;
-    head.style.bottom = `${bottom}px`;
-    panel.style.right = `${right + rect.width + 12}px`;
-    panel.style.bottom = `${bottom}px`;
+    head.style.right = `${normalized.right}px`;
+    head.style.bottom = `${normalized.bottom}px`;
+    panel.style.right = `${normalized.right + rect.width + 12}px`;
+    panel.style.bottom = `${normalized.bottom}px`;
   }
   function persistPosition() {
-    if (!isCurrentContext()) return;
-    const rect = head.getBoundingClientRect();
-    const position = {
-      right: Math.max(0, Math.round(innerWidth - rect.right)),
-      bottom: Math.max(0, Math.round(innerHeight - rect.bottom))
-    };
+    if (!isCurrentContext() || resizing || document.fullscreenElement) return;
+    const position = getPosition();
     if (session) {
       void send({ type: 'VIKTOR_UPDATE_POSITION', position }).catch(() => {});
     } else {
@@ -216,6 +220,8 @@
   }
   head.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
+    const clickedControl = event.target.closest?.('input, select, textarea, a, #viktor-close, #viktor-start, #viktor-unlock');
+    if (clickedControl) return;
     dragging = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, rect: head.getBoundingClientRect() };
     dragMoved = false;
     head.setPointerCapture(event.pointerId);
@@ -226,14 +232,15 @@
     const dy = event.clientY - dragging.startY;
     if (!dragMoved && Math.hypot(dx, dy) < 5) return;
     dragMoved = true;
-    const left = clamp(dragging.rect.left + dx, 0, innerWidth - dragging.rect.width);
-    const top = clamp(dragging.rect.top + dy, 0, innerHeight - dragging.rect.height);
+    const position = toViewportPosition({ left: dragging.rect.left + dx, top: dragging.rect.top + dy }, dragging.rect.width, dragging.rect.height, innerWidth, innerHeight);
+    const { left, top, right, bottom } = position;
+    lastPosition = { left, top };
     head.style.left = `${left}px`;
     head.style.top = `${top}px`;
-    head.style.right = 'auto';
-    head.style.bottom = 'auto';
-    panel.style.right = `${innerWidth - left + 12}px`;
-    panel.style.bottom = `${innerHeight - top - dragging.rect.height}px`;
+    head.style.right = `${right}px`;
+    head.style.bottom = `${bottom}px`;
+    panel.style.right = `${right + dragging.rect.width + 12}px`;
+    panel.style.bottom = `${bottom}px`;
     head.classList.add('is-dragging');
   });
   const finishDrag = event => {
@@ -258,15 +265,36 @@
     if (panelOpen) setPanel(false);
   });
   window.addEventListener('resize', () => {
-    applyPosition(getPosition());
-    schedulePositionSave();
+    if (resizing) return;
+    resizing = true;
+    requestAnimationFrame(() => {
+      const rect = head.getBoundingClientRect();
+      const bounded = toViewportPosition(lastPosition, rect.width, rect.height, innerWidth, innerHeight);
+      lastPosition = { left: bounded.left, top: bounded.top };
+      head.style.left = `${bounded.left}px`;
+      head.style.top = `${bounded.top}px`;
+      head.style.right = 'auto';
+      head.style.bottom = 'auto';
+      panel.style.right = `${bounded.right + rect.width + 12}px`;
+      panel.style.bottom = `${bounded.bottom}px`;
+      resizing = false;
+    });
   });
   document.addEventListener('fullscreenchange', () => {
     if (document.fullscreenElement) {
       visibleBeforeFullscreen = visible;
       visible = false;
     } else {
-      visible = visibleBeforeFullscreen;
+      visible = visibleBeforeFullscreen || Boolean(session);
+      const rect = head.getBoundingClientRect();
+      const bounded = toViewportPosition(lastPosition, rect.width, rect.height, innerWidth, innerHeight);
+      lastPosition = { left: bounded.left, top: bounded.top };
+      head.style.left = `${bounded.left}px`;
+      head.style.top = `${bounded.top}px`;
+      head.style.right = 'auto';
+      head.style.bottom = 'auto';
+      panel.style.right = `${bounded.right + rect.width + 12}px`;
+      panel.style.bottom = `${bounded.bottom}px`;
     }
     render();
   });
@@ -404,6 +432,15 @@
   send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
     if (!isCurrentContext() || !result) return;
     setSession(result.session || null);
+    if (result.session) visible = true;
+    const positionKey = `viktorPosition:${location.origin}`;
+    if (result.session?.position) applyPosition(result.session.position);
+    else void chrome.storage.local.get(positionKey).then(data => {
+      if (!isCurrentContext() || session) return;
+      if (data[positionKey]) applyPosition(data[positionKey]);
+      render();
+    }).catch(() => {});
+    render();
     if (session?.status === 'unlock_pending') showUnlockWait(result.unlockRemainingMs || 0);
   }).catch(() => { if (isCurrentContext()) showNotice('Não foi possível recuperar o estado da sessão.'); });
   setInterval(() => { if (isCurrentContext()) updateClock(); }, 1000);
