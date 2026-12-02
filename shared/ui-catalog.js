@@ -3,7 +3,7 @@
   const DEFAULT_LOCALE = 'en-US';
   const LOCALE_STORAGE_KEY = 'viktorUiLocale';
   const AVAILABLE_LOCALES = Object.freeze([
-    Object.freeze({ code: 'en-US', nativeName: 'English' }),
+    Object.freeze({ code: 'en-US', nativeName: 'English (United States)' }),
     Object.freeze({ code: 'pt-BR', nativeName: 'Português (Brasil)' })
   ]);
 
