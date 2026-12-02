@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Viktor — Focus Lock",
+  "default_locale": "pt_BR",
+  "name": "__MSG_extensionName__",
   "version": "0.1.0",
-  "description": "Proteja sua concentração mantendo uma página em foco.",
-  "permissions": ["storage", "tabs", "scripting", "alarms", "webNavigation"],
+  "description": "__MSG_extensionDescription__",
+  "permissions": ["storage", "tabs", "alarms", "webNavigation", "scripting"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "background/service-worker.js" },
-  "action": { "default_title": "Mostrar Viktor" },
+  "action": { "default_title": "__MSG_actionTitle__" },
   "icons": {
     "16": "assets/viktor-16.png",
     "32": "assets/viktor-32.png",
@@ -15,8 +16,12 @@
   },
   "content_scripts": [{
     "matches": ["http://*/*", "https://*/*"],
-    "js": ["shared/session-model.js", "shared/unlock-state.js", "shared/position-model.js", "content/floating.js"],
+    "js": ["shared/session-model.js", "shared/unlock-state.js", "shared/position-model.js", "shared/navigation-policy.js", "shared/ui-catalog.js", "content/floating.js"],
     "css": ["content/floating.css"],
     "run_at": "document_idle"
+  }],
+  "web_accessible_resources": [{
+    "resources": ["data/*/ui.json"],
+    "matches": ["http://*/*", "https://*/*"]
   }]
 }
