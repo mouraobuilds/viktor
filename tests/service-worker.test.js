@@ -12,6 +12,7 @@ function createChromeMock({ initialStorage = {}, tabs = [{ id: 1, url: 'https://
   const alarms = new Map();
   const sentMessages = [];
   let nextTabId = 100;
+  let tabCreationFails = false;
   const event = () => {
     const listeners = [];
     return { listeners, addListener(listener) { listeners.push(listener); }, async dispatch(...args) {
@@ -34,7 +35,11 @@ function createChromeMock({ initialStorage = {}, tabs = [{ id: 1, url: 'https://
       async create(name, info) { alarms.set(name, { name, ...info }); },
       async clear(name) { return alarms.delete(name); }
     },
-    action: { onClicked: event() },
+    action: {
+      onClicked: event(), badgeText: '', title: '',
+      async setBadgeText({ text }) { this.badgeText = text; },
+      async setTitle({ title }) { this.title = title; }
+    },
     webNavigation: { onCommitted: event() },
     runtime: { onMessage: event(), onStartup: event(), onInstalled: event() },
     tabs: {
@@ -42,11 +47,14 @@ function createChromeMock({ initialStorage = {}, tabs = [{ id: 1, url: 'https://
       async get(tabId) { const tab = tabs.find(item => item.id === tabId); if (!tab) throw new Error('No tab'); return tab; },
       async query() { return tabs.map(tab => ({ ...tab })); },
       async sendMessage(tabId, message) { sentMessages.push({ tabId, message }); },
-      async create({ url }) { const tab = { id: nextTabId++, url }; tabs.push(tab); return tab; },
+      async create({ url, active = true }) {
+        if (tabCreationFails) throw new Error('tab creation denied');
+        const tab = { id: nextTabId++, url, active }; tabs.push(tab); return tab;
+      },
       async update(tabId, changes) { Object.assign(tabs.find(tab => tab.id === tabId), changes); }
     }
   };
-  return { chrome, storage, alarms, sentMessages, tabs };
+  return { chrome, storage, alarms, sentMessages, tabs, failTabCreation(value) { tabCreationFails = value; } };
 }
 
 function loadServiceWorker(mock, { now = 1_000_000 } = {}) {
@@ -175,6 +183,107 @@ test('reconciles overdue timers from persisted timestamps after worker restart',
   assert.equal(restored.session, null);
   assert.deepEqual(mock.storage.viktorSessions, {});
   assert.ok(mock.sentMessages.some(item => item.message.type === 'VIKTOR_EXPIRED'));
+});
+
+test('recovers an orphaned active session on startup and preserves its identity and timer', async () => {
+  const persisted = {
+    sessionId: 'orphan-session', tabId: 1, originalUrl: 'https://example.com/work', lastKnownUrl: 'https://example.com/work',
+    mode: 'timer', status: 'locked', startedAt: 10, endsAt: 90_000, recoveryEnabled: true,
+    position: { right: 20, bottom: 20 }, unlockRequestedAt: null, recoveryAttemptId: null
+  };
+  const mock = createChromeMock({ initialStorage: { 'orphan-session': persisted }, tabs: [] });
+  const worker = loadServiceWorker(mock, { now: 1_000 });
+  await worker.settled();
+  await mock.chrome.runtime.onStartup.dispatch();
+  await mock.chrome.runtime.onStartup.dispatch();
+
+  const restored = await worker.message({ type: 'VIKTOR_GET_SESSION' }, 100);
+  const session = mock.storage.viktorSessions['orphan-session'];
+  assert.equal(restored.session.sessionId, 'orphan-session');
+  assert.equal(session.tabId, 100);
+  assert.equal(session.endsAt, 90_000);
+  assert.equal(mock.tabs.length, 1);
+  assert.equal(mock.tabs[0].url, 'https://example.com/work');
+  assert.ok(mock.alarms.has('viktor-session-orphan-session'));
+});
+
+test('reconciles a recovery tab created before a worker restart without opening a duplicate', async () => {
+  const pending = {
+    sessionId: 'pending-recovery', tabId: null, originalUrl: 'https://example.com/work', lastKnownUrl: 'https://example.com/work',
+    recoveryUrl: 'https://example.com/work', recoveryAttemptId: 'attempt-1',
+    mode: 'indefinite', status: 'recovery_pending', startedAt: 10, endsAt: null, recoveryEnabled: true,
+    position: { right: 20, bottom: 20 }, unlockRequestedAt: null
+  };
+  const mock = createChromeMock({
+    initialStorage: { 'pending-recovery': pending },
+    tabs: [{ id: 101, url: 'https://example.com/work' }]
+  });
+  const worker = loadServiceWorker(mock, { now: 1_000 });
+  await worker.settled();
+  await mock.chrome.runtime.onStartup.dispatch();
+
+  assert.equal(mock.tabs.length, 1);
+  assert.equal(mock.storage.viktorSessions['pending-recovery'].tabId, 101);
+  await mock.chrome.runtime.onStartup.dispatch();
+  assert.equal(mock.tabs.length, 1);
+  assert.equal(mock.storage.viktorSessions['pending-recovery'].tabId, 101);
+});
+
+test('startup reconciliation does not duplicate a replacement already created for a pending recovery', async () => {
+  const pending = {
+    sessionId: 'pending-recovery', tabId: null, originalUrl: 'https://example.com/work', lastKnownUrl: 'https://example.com/work',
+    recoveryUrl: 'https://example.com/work', recoveryAttemptId: 'attempt-1',
+    mode: 'indefinite', status: 'recovery_pending', startedAt: 10, endsAt: null, recoveryEnabled: true,
+    position: { right: 20, bottom: 20 }, unlockRequestedAt: null
+  };
+  const mock = createChromeMock({
+    initialStorage: { 'pending-recovery': pending },
+    tabs: [{ id: 101, url: 'https://example.com/work' }]
+  });
+  const worker = loadServiceWorker(mock, { now: 1_000 });
+  await worker.settled();
+  await mock.chrome.runtime.onStartup.dispatch();
+
+  assert.equal(mock.tabs.length, 1);
+  assert.equal(mock.storage.viktorSessions['pending-recovery'].tabId, 101);
+  await mock.chrome.runtime.onStartup.dispatch();
+  assert.equal(mock.tabs.length, 1);
+  assert.equal(mock.storage.viktorSessions['pending-recovery'].tabId, 101);
+});
+
+test('persists recovery failure and exposes it through the toolbar badge', async () => {
+  const persisted = {
+    sessionId: 'failed-recovery', tabId: 1, originalUrl: 'https://example.com/work', lastKnownUrl: 'https://example.com/work',
+    mode: 'indefinite', status: 'locked', startedAt: 10, endsAt: null, recoveryEnabled: true,
+    position: { right: 20, bottom: 20 }, unlockRequestedAt: null, recoveryAttemptId: null
+  };
+  const mock = createChromeMock({ initialStorage: { 'failed-recovery': persisted }, tabs: [] });
+  mock.failTabCreation(true);
+  const worker = loadServiceWorker(mock, { now: 1_000 });
+  await worker.settled();
+  await mock.chrome.runtime.onStartup.dispatch();
+
+  assert.equal(mock.storage.viktorSessions['failed-recovery'].status, 'recovery_failed');
+  assert.equal(mock.chrome.action.badgeText, 'ERR');
+  assert.match(mock.chrome.action.title, /falha/i);
+});
+
+test('adopts an existing matching tab for a locked session orphaned at browser startup', async () => {
+  const persisted = {
+    sessionId: 'orphan-with-open-tab', tabId: 1, originalUrl: 'https://example.com/work', lastKnownUrl: 'https://example.com/work',
+    mode: 'indefinite', status: 'locked', startedAt: 10, endsAt: null, recoveryEnabled: true,
+    position: { right: 20, bottom: 20 }, unlockRequestedAt: null, recoveryAttemptId: null
+  };
+  const mock = createChromeMock({
+    initialStorage: { 'orphan-with-open-tab': persisted },
+    tabs: [{ id: 101, url: 'https://example.com/work' }]
+  });
+  const worker = loadServiceWorker(mock, { now: 1_000 });
+  await worker.settled();
+  await mock.chrome.runtime.onStartup.dispatch();
+
+  assert.equal(mock.tabs.length, 1);
+  assert.equal(mock.storage.viktorSessions['orphan-with-open-tab'].tabId, 101);
 });
 
 test('uses persisted unlock timestamp again after worker restart', async () => {

@@ -181,6 +181,8 @@ async function reconcileSessions() {
   const sessions = await readSessions();
   const tabs = await chrome.tabs.query({});
   const openTabIds = new Set(tabs.map(tab => tab.id));
+  const claimedTabIds = new Set(Object.values(sessions).map(session => session.tabId).filter(Number.isInteger));
+  let recoveryFailed = false;
   for (const session of Object.values(sessions)) {
     if (session.endsAt && session.endsAt <= Date.now()) {
       await finalizeSession(sessions, session);
@@ -190,14 +192,29 @@ async function reconcileSessions() {
       session.tabId = null;
     }
     if (session.status === 'recovery_pending' && session.recoveryAttemptId && session.recoveryUrl) {
+      const existingReplacement = tabs.find(tab => !claimedTabIds.has(tab.id) && tab.url === session.recoveryUrl);
       try {
-        const replacement = await chrome.tabs.create({ url: session.recoveryUrl, active: true });
+        const replacement = existingReplacement || await chrome.tabs.create({ url: session.recoveryUrl, active: true });
         session.tabId = replacement.id;
+        claimedTabIds.add(replacement.id);
         session.status = 'locked';
         session.recoveryAttemptId = null;
         session.recoveryUrl = null;
       } catch {
         session.status = 'recovery_failed';
+        recoveryFailed = true;
+      }
+    } else if ((session.status === 'locked' || session.status === 'unlock_pending') && session.tabId == null && session.recoveryEnabled) {
+      try {
+        const recoveryUrl = session.lastKnownUrl || session.originalUrl;
+        const existingTab = tabs.find(tab => !claimedTabIds.has(tab.id) && tab.url === recoveryUrl);
+        const replacement = existingTab || await chrome.tabs.create({ url: recoveryUrl, active: true });
+        session.tabId = replacement.id;
+        session.status = 'locked';
+        claimedTabIds.add(replacement.id);
+      } catch {
+        session.status = 'recovery_failed';
+        recoveryFailed = true;
       }
     }
     if (session.endsAt) await chrome.alarms.create(ALARM_PREFIX + session.sessionId, { when: session.endsAt });
@@ -211,6 +228,9 @@ async function reconcileSessions() {
     }
   }
   await writeSessions(sessions);
+  const hasRecoveryFailure = recoveryFailed || Object.values(sessions).some(session => session.status === 'recovery_failed');
+  await chrome.action.setBadgeText({ text: hasRecoveryFailure ? 'ERR' : '' });
+  await chrome.action.setTitle({ title: hasRecoveryFailure ? 'Viktor: falha ao recuperar uma sessão' : 'Viktor' });
   });
 }
 
