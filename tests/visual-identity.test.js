@@ -46,3 +46,8 @@ test('panel header uses angular decorative SVGs and retains accessible button na
   assert.match(floating, /\$\('viktor-settings-toggle'\)\.setAttribute\('aria-label', t\('common\.settings'\)\)/);
   assert.match(floating, /\$\('viktor-close'\)\.setAttribute\('aria-label', t\('panel\.closePanel'\)\)/);
 });
+
+test('opening settings does not force focus into the language selector', () => {
+  assert.match(floating, /settings\.hidden = !settings\.hidden;[\s\S]*?setAttribute\('aria-expanded', String\(!settings\.hidden\)\);/);
+  assert.doesNotMatch(floating, /viktor-language'\)\.focus\(\)/);
+});

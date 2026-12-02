@@ -417,7 +417,6 @@
     const settings = $('viktor-settings');
     settings.hidden = !settings.hidden;
     $('viktor-settings-toggle').setAttribute('aria-expanded', String(!settings.hidden));
-    if (!settings.hidden) $('viktor-language').focus();
   });
   $('viktor-language').addEventListener('change', event => { void changeLocale(event.target.value); });
   chrome.storage.onChanged.addListener((changes, areaName) => {
