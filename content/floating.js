@@ -113,6 +113,7 @@
       left: innerWidth - position.right - rect.width,
       top: innerHeight - position.bottom - rect.height
     }, rect.width, rect.height, innerWidth, innerHeight);
+    if (head.style.right === `${normalized.right}px` && head.style.bottom === `${normalized.bottom}px`) return;
     lastPosition = { left: normalized.left, top: normalized.top };
     head.style.left = 'auto';
     head.style.top = 'auto';
