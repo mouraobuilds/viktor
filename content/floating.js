@@ -414,6 +414,15 @@
     if (!settings.hidden) $('viktor-language').focus();
   });
   $('viktor-language').addEventListener('change', event => { void changeLocale(event.target.value); });
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    const change = changes[ViktorUiCatalog.LOCALE_STORAGE_KEY];
+    if (areaName === 'local' && change && change.newValue !== selectedLocale) {
+      const locale = ViktorUiCatalog.AVAILABLE_LOCALES.some(entry => entry.code === change.newValue)
+        ? change.newValue
+        : ViktorUiCatalog.getLocale();
+      void changeLocale(locale, false);
+    }
+  });
   panel.querySelectorAll('input[name="viktor-mode"]').forEach(r => r.addEventListener('change', () => {
     $('viktor-duration').hidden = panel.querySelector('input[name="viktor-mode"]:checked').value !== 'timer';
   }));
