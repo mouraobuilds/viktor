@@ -1,6 +1,7 @@
 (() => {
   const LOCALE_PATTERN = /^[a-z]{2}-[A-Z]{2}$/;
   const DEFAULT_LOCALE = 'en-US';
+  const LOCALE_STORAGE_KEY = 'viktorUiLocale';
   const AVAILABLE_LOCALES = Object.freeze([
     Object.freeze({ code: 'en-US', nativeName: 'English' }),
     Object.freeze({ code: 'pt-BR', nativeName: 'Português (Brasil)' })

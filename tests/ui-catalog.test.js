@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const dataRoot = path.join(root, 'data');
@@ -36,6 +37,22 @@ test('explicit UI locale registry matches every application catalog directory', 
   const registry = [...source.matchAll(/code: '([a-z]{2}-[A-Z]{2})'/g)].map(match => match[1]).sort();
   const directories = fs.readdirSync(dataRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
   assert.deepEqual(registry, directories);
+});
+
+test('saved locale wins, unsupported saved locale falls back to Chrome locale, then English', async () => {
+  const source = fs.readFileSync(path.join(root, 'shared/ui-catalog.js'), 'utf8');
+  async function resolveLocale(saved, chromeLocale) {
+    const context = {
+      chrome: { storage: { local: { get: async () => ({ viktorUiLocale: saved }) } }, i18n: { getUILanguage: () => chromeLocale }, runtime: { getURL: value => value } },
+      fetch: async url => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(dataRoot, url.match(/data\/(.*)\/ui\.json/)[1], 'ui.json'), 'utf8')) }),
+      console: { warn() {} }
+    };
+    vm.runInNewContext(source, context);
+    return (await context.ViktorUiCatalog.loadPreferredUiCatalog()).locale;
+  }
+  assert.equal(await resolveLocale('pt-BR', 'en-US'), 'pt-BR');
+  assert.equal(await resolveLocale('fr-FR', 'pt-BR'), 'pt-BR');
+  assert.equal(await resolveLocale(undefined, 'fr-FR'), 'en-US');
 });
 
 test('Chrome manifest locale catalog has required fields and the manifest points to its messages', () => {
