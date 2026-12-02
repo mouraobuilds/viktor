@@ -132,16 +132,16 @@ test('updates toolbar icon for the active tab without affecting another tab sess
   const mock = createChromeMock({ tabs: [{ id: 1, url: 'https://example.com/work' }, { id: 2, url: 'https://example.com/study', active: true }] });
   const worker = loadServiceWorker(mock);
   await worker.settled();
-  assert.equal(mock.chrome.action.icons.get(2)[16], 'assets/icon16-ready.png');
+  assert.equal(mock.chrome.action.icons.get(2)[16], '/assets/icon16-ready.png');
 
   await worker.message({ type: 'VIKTOR_START', mode: 'indefinite' }, 1);
-  assert.equal(mock.chrome.action.icons.get(1)[16], 'assets/icon16-locked.png');
-  assert.equal(mock.chrome.action.icons.get(2)[16], 'assets/icon16-ready.png');
+  assert.equal(mock.chrome.action.icons.get(1)[16], '/assets/icon16-locked.png');
+  assert.equal(mock.chrome.action.icons.get(2)[16], '/assets/icon16-ready.png');
 
   await mock.chrome.tabs.onActivated.dispatch({ tabId: 1, windowId: 1 });
-  assert.equal(mock.chrome.action.icons.get(1)[16], 'assets/icon16-locked.png');
+  assert.equal(mock.chrome.action.icons.get(1)[16], '/assets/icon16-locked.png');
   await mock.chrome.tabs.onActivated.dispatch({ tabId: 2, windowId: 1 });
-  assert.equal(mock.chrome.action.icons.get(2)[16], 'assets/icon16-ready.png');
+  assert.equal(mock.chrome.action.icons.get(2)[16], '/assets/icon16-ready.png');
 });
 
 test('restores the ready toolbar icon for a tab after its session is unlocked', async () => {
@@ -149,11 +149,11 @@ test('restores the ready toolbar icon for a tab after its session is unlocked', 
   const worker = loadServiceWorker(mock, { now: 50_000 });
   await worker.settled();
   const started = await worker.message({ type: 'VIKTOR_START', mode: 'indefinite' });
-  assert.equal(mock.chrome.action.icons.get(1)[16], 'assets/icon16-locked.png');
+  assert.equal(mock.chrome.action.icons.get(1)[16], '/assets/icon16-locked.png');
   await worker.message({ type: 'VIKTOR_REQUEST_UNLOCK' });
   worker.setNow(60_000);
   await worker.message({ type: 'VIKTOR_UNLOCK' });
-  assert.equal(mock.chrome.action.icons.get(1)[16], 'assets/icon16-ready.png');
+  assert.equal(mock.chrome.action.icons.get(1)[16], '/assets/icon16-ready.png');
   assert.equal(mock.storage.viktorSessions[started.session.sessionId], undefined);
 });
 

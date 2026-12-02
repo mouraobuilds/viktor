@@ -57,10 +57,10 @@ async function updateActionIcon(tabId) {
   await chrome.action.setIcon({
     tabId,
     path: {
-      16: `assets/icon16-${state}.png`,
-      32: `assets/icon32-${state}.png`,
-      48: `assets/icon48-${state}.png`,
-      128: `assets/icon128-${state}.png`
+      16: `/assets/icon16-${state}.png`,
+      32: `/assets/icon32-${state}.png`,
+      48: `/assets/icon48-${state}.png`,
+      128: `/assets/icon128-${state}.png`
     }
   });
 }
