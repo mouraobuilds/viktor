@@ -13,6 +13,7 @@ function createChromeMock({ initialStorage = {}, tabs = [{ id: 1, url: 'https://
   const sentMessages = [];
   let nextTabId = 100;
   let tabCreationFails = false;
+  const importedScripts = [];
   const event = () => {
     const listeners = [];
     return { listeners, addListener(listener) { listeners.push(listener); }, async dispatch(...args) {
@@ -60,7 +61,7 @@ function createChromeMock({ initialStorage = {}, tabs = [{ id: 1, url: 'https://
       async update(tabId, changes) { Object.assign(tabs.find(tab => tab.id === tabId), changes); }
     }
   };
-  return { chrome, storage, alarms, sentMessages, tabs, failTabCreation(value) { tabCreationFails = value; } };
+  return { chrome, storage, alarms, sentMessages, tabs, importedScripts, failTabCreation(value) { tabCreationFails = value; } };
 }
 
 function loadServiceWorker(mock, { now = 1_000_000 } = {}) {
@@ -81,7 +82,9 @@ function loadServiceWorker(mock, { now = 1_000_000 } = {}) {
   context.globalThis = context;
   context.importScripts = (...files) => {
       for (const file of files) {
-        const resolved = path.resolve(root, file === '../shared/ui-catalog.js' ? 'shared/ui-catalog.js' : path.join('background', file));
+        mock.importedScripts.push(file);
+        const resource = new URL(file).pathname.replace(/^\//, '').replaceAll('/', path.sep);
+        const resolved = path.resolve(root, resource);
       vm.runInContext(fs.readFileSync(resolved, 'utf8'), context, { filename: file });
     }
   };
@@ -112,6 +115,15 @@ test('registers Chrome event listeners synchronously during worker evaluation', 
     ['onActivated', mock.chrome.tabs.onActivated],
     ['onCommitted', mock.chrome.webNavigation.onCommitted]
   ]) assert.equal(target.listeners.length, 1, `${name} listener should be registered synchronously`);
+});
+
+test('loads shared worker scripts from absolute extension URLs', () => {
+  const mock = createChromeMock();
+  loadServiceWorker(mock);
+  assert.deepEqual(mock.importedScripts, [
+    'chrome-extension://test/shared/session-model.js',
+    'chrome-extension://test/shared/ui-catalog.js'
+  ]);
 });
 
 test('starts independent sessions and stores them by sessionId', async () => {

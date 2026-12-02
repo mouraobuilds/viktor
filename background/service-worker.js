@@ -1,5 +1,5 @@
-importScripts('../shared/session-model.js');
-importScripts('../shared/ui-catalog.js');
+importScripts(chrome.runtime.getURL('shared/session-model.js'));
+importScripts(chrome.runtime.getURL('shared/ui-catalog.js'));
 let uiCatalogPromise;
 const getUiCatalog = () => {
   uiCatalogPromise ||= ViktorUiCatalog.loadUiCatalog().catch(error => {
