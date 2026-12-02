@@ -31,6 +31,13 @@ test('every application locale has the same complete string-key schema', () => {
   }
 });
 
+test('explicit UI locale registry matches every application catalog directory', () => {
+  const source = fs.readFileSync(path.join(root, 'shared/ui-catalog.js'), 'utf8');
+  const registry = [...source.matchAll(/code: '([a-z]{2}-[A-Z]{2})'/g)].map(match => match[1]).sort();
+  const directories = fs.readdirSync(dataRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+  assert.deepEqual(registry, directories);
+});
+
 test('Chrome manifest locale catalog has required fields and the manifest points to its messages', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   const chromeMessages = JSON.parse(fs.readFileSync(path.join(root, '_locales', manifest.default_locale, 'messages.json'), 'utf8'));
