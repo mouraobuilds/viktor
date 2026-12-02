@@ -7,12 +7,20 @@
   "permissions": ["storage", "tabs", "alarms", "webNavigation", "scripting"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "background/service-worker.js" },
-  "action": { "default_title": "__MSG_actionTitle__" },
+  "action": {
+    "default_title": "__MSG_actionTitle__",
+    "default_icon": {
+      "16": "assets/icon16-ready.png",
+      "32": "assets/icon32-ready.png",
+      "48": "assets/icon48-ready.png",
+      "128": "assets/icon128-ready.png"
+    }
+  },
   "icons": {
-    "16": "assets/viktor-16.png",
-    "32": "assets/viktor-32.png",
-    "48": "assets/viktor-48.png",
-    "128": "assets/viktor-128.png"
+    "16": "assets/icon16-ready.png",
+    "32": "assets/icon32-ready.png",
+    "48": "assets/icon48-ready.png",
+    "128": "assets/icon128-ready.png"
   },
   "content_scripts": [{
     "matches": ["http://*/*", "https://*/*"],
