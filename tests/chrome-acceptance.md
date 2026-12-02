@@ -10,6 +10,12 @@ This checklist covers real Chrome behavior that Node tests with mocked APIs cann
 4. In `chrome://extensions`, open the extension details and keep **Inspect views: service worker** available.
 5. To inspect persisted state, use the service worker DevTools: `Application` → `Storage` → `Extension Storage` (or inspect `chrome.storage.local` in the worker console). Do not edit stored data during a case unless explicitly instructed.
 
+## Toolbar icon assets (not run)
+
+| ID | Procedure | Expected result |
+| --- | --- | --- |
+| ICON-01 | On a supported page with no active session, inspect the pinned toolbar icon. Start a session, switch to another unprotected tab and back, then unlock the session. | The ready icon appears without a session; the locked icon appears for the protected tab; switching tabs shows each tab's own state; unlocking restores the ready icon. |
+
 ## Localization acceptance (not run)
 
 | ID | Procedure | Expected result |
