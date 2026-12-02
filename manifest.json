@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "default_locale": "pt_BR",
+  "default_locale": "en_US",
   "name": "__MSG_extensionName__",
   "version": "0.1.0",
   "description": "__MSG_extensionDescription__",
