@@ -2,6 +2,12 @@
 
 Protótipo inicial de extensão Chrome Manifest V3.
 
+## Idiomas e catálogos
+
+Os textos da interface ficam em `data/<locale>/ui.json`. Atualmente há `data/pt-BR/` e `data/en-US/`; a preferência escolhida no painel é salva em `chrome.storage.local` e aplicada às páginas abertas no mesmo perfil. Sem preferência válida, usa-se o idioma da UI do Chrome quando há catálogo correspondente e, por fim, inglês (`en-US`). O seletor é alimentado por um registro explícito em `shared/ui-catalog.js`: ao adicionar idioma, crie o catálogo e registre o locale com seu nome nativo. Os testes comparam automaticamente o registro e os diretórios, além das chaves e placeholders (`{nome}`). Os textos do manifest usam o mecanismo próprio do Chrome em `_locales/pt_BR/messages.json` e `_locales/en_US/messages.json`; o padrão do manifest é inglês (`en_US`). Os nomes com sublinhado são exigidos pelo Chrome e não substituem a convenção `pt-BR`/`en-US` em `data/`.
+
+Para adicionar um idioma, crie a pasta `data/<locale>/` com `ui.json` contendo o mesmo schema, adicione a pasta Chrome correspondente em `_locales/<locale_com_sublinhado>/messages.json` e execute `node --test tests/*.test.js`. Os testes descobrem os diretórios de locale automaticamente e comparam chaves e placeholders; não precisam ser alterados para cada nova língua.
+
 ## Instalação para testes
 1. Extraia o ZIP.
 2. Abra `chrome://extensions` no Google Chrome.
@@ -17,23 +23,21 @@ Protótipo inicial de extensão Chrome Manifest V3.
 - Desbloqueio manual com espera de 10 segundos.
 - Persistência básica em `chrome.storage.local`.
 - Alarme de término e tentativa de recuperação de abas fechadas ou sessões órfãs após inicialização do worker/navegador, com preservação do identificador e prazo da sessão.
-- Bloqueio inicial de links same-tab, formulários externos e atalhos Alt+seta.
-- Monitoramento complementar de navegação de documento.
+- Proteção de melhor esforço para navegações same-tab: links simples e formulários que saem do documento são interceptados, preservando âncoras, submissões same-document, downloads, protocolos externos, novas abas e cliques modificados do navegador.
+- Monitoramento complementar de navegação de documento via `webNavigation`; não é um mecanismo de cancelamento universal.
 
 ## Validar sessões
 
-Com Node.js 18 ou superior, execute `node --test tests/*.test.js`. A suíte automatizada cobre o modelo de sessão, desbloqueio e recuperação usando mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, reinício do worker/navegador, timers, desbloqueio e recuperação no Chrome. Os casos manuais ainda devem ser executados e registrados antes de considerar os milestones concluídos.
+Com Node.js 18 ou superior, execute `node --test tests/*.test.js`. A suíte automatizada cobre políticas de navegação, modelo de sessão, desbloqueio e recuperação com mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, worker/navegador, timers, desbloqueio, proteção e recuperação em Chrome.
 
 ## Limitações conhecidas deste protótipo
 - A proteção é de melhor esforço, não inviolável. O Chrome não permite a extensões comuns impedir absolutamente o fechamento de abas, encerramento do navegador ou desativação da extensão.
 - A recuperação de aba pode não funcionar em todas as condições; fechar a aba original é detectado depois do fechamento.
-- Navegações SPA, redirecionamentos, páginas especiais (`chrome://`), páginas protegidas da Chrome Web Store, downloads e protocolos externos ainda exigem tratamento e testes específicos.
-- Os testes automatizados usam mocks e não comprovam o ciclo de vida real do Chrome; recuperação após reabertura do navegador e exibição de falha ainda precisam ser testadas e registradas no roteiro manual. Esta versão ainda não está pronta para publicação.
-- O protótipo usa permissões amplas de host para testar em sites HTTP/HTTPS. Antes de publicar, revisar permissões e solicitar acesso de host de forma mais restrita quando possível.
+- Proteção contra navegação não é universal: SPA/history, redirects, ações disparadas diretamente por scripts/páginas, páginas especiais (`chrome://`), páginas da Chrome Web Store e protocolos externos podem escapar à interceptação. `webNavigation` observa commits e pode reverter navegação, mas não garante cancelamento antes da saída.
+- O comportamento real em categorias de site e os casos novos de M4 precisam ser exercitados em Chrome; mocks não reproduzem o ciclo de navegação do navegador.
+- A injeção automática em HTTP/HTTPS usa host permissions amplas (`http://*/*`, `https://*/*`). Revisar permissões opcionais ou escopo mais restrito antes da distribuição.
+- Esta versão ainda não está pronta para publicação até completar e registrar a matriz M4/M6.
 
 ## Próximos passos técnicos
-1. Executar e registrar todos os casos M3 em [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md), especialmente worker interrompido, timer expirado e unlock pendente.
-2. Concluir testes de integração do ciclo de sessão e corrigir defeitos encontrados no Chrome real.
-3. Retestar M2-02/M2-04 e M5-01–M5-05 no Chrome, registrando resultados reais.
-4. Revisar riscos e cenários do milestone 4 em etapa separada; a proteção de navegação é de melhor esforço e não pode ser tratada como bloqueio universal.
-5. Só então avaliar compatibilidade e permissões antes de qualquer distribuição.
+1. Executar e registrar os cenários M4 em [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md), incluindo SPA/history, formulários, links modificados, downloads e redirecionamentos.
+2. Completar a validação de categorias de site e revisão de permissões (M6); registrar limitações e resultados antes de considerar distribuição.
