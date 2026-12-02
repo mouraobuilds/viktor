@@ -44,6 +44,10 @@ function sessionForTab(sessions, tabId) {
   return sessionId ? sessions[sessionId] : null;
 }
 
+function isSessionProtectingNavigation(session) {
+  return Boolean(session && ['locked', 'unlock_pending', 'recovery_pending', 'recovery_failed'].includes(session.status));
+}
+
 async function updateActionIcon(tabId) {
   if (!Number.isInteger(tabId)) {
     const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
@@ -285,7 +289,7 @@ chrome.webNavigation.onCommitted.addListener(async details => {
   if (details.frameId !== 0) return;
   const sessions = await readSessions();
   const session = sessionForTab(sessions, details.tabId);
-  if (!session || session.status !== 'locked' || details.url === session.originalUrl) return;
+  if (!isSessionProtectingNavigation(session) || details.url === session.originalUrl) return;
   session.lastKnownUrl = details.url;
   await writeSessions(sessions);
   try {

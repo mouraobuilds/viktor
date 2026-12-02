@@ -230,6 +230,25 @@ test('notifies the content script after persisted unlock request and cancellatio
   assert.ok(mock.sentMessages.some(item => item.message.type === 'VIKTOR_UNLOCK_READY'));
 });
 
+test('keeps navigation protection active while unlock is pending', async () => {
+  const mock = createChromeMock();
+  const worker = loadServiceWorker(mock);
+  await worker.settled();
+  const started = await worker.message({ type: 'VIKTOR_START', mode: 'indefinite' });
+  await worker.message({ type: 'VIKTOR_REQUEST_UNLOCK' });
+  assert.equal(mock.storage.viktorSessions[started.session.sessionId].status, 'unlock_pending');
+
+  await mock.chrome.webNavigation.onCommitted.dispatch({
+    tabId: 1,
+    frameId: 0,
+    url: 'https://example.com/another-page'
+  });
+
+  assert.equal(mock.tabs[0].url, started.session.originalUrl);
+  assert.equal(mock.storage.viktorSessions[started.session.sessionId].lastKnownUrl, 'https://example.com/another-page');
+  assert.ok(mock.sentMessages.some(item => item.message.type === 'VIKTOR_EXIT_ATTEMPT'));
+});
+
 test('reconciles overdue timers from persisted timestamps after worker restart', async () => {
   const persisted = {
     sessionId: 'expired-session', tabId: 1, originalUrl: 'https://example.com/work', lastKnownUrl: 'https://example.com/work',
