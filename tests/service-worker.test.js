@@ -38,15 +38,20 @@ function createChromeMock({ initialStorage = {}, tabs = [{ id: 1, url: 'https://
     action: {
       onClicked: event(), badgeText: '', title: '',
       async setBadgeText({ text }) { this.badgeText = text; },
-      async setTitle({ title }) { this.title = title; }
+      async setTitle({ title }) { this.title = title; },
+      icons: new Map(),
+      async setIcon({ tabId, path }) { this.icons.set(tabId, path); }
     },
     i18n: { getUILanguage() { return 'pt-BR'; } },
     webNavigation: { onCommitted: event() },
     runtime: { onMessage: event(), onStartup: event(), onInstalled: event(), getURL(resource) { return `chrome-extension://test/${resource}`; } },
     tabs: {
-      onRemoved: event(),
+      onRemoved: event(), onActivated: event(),
       async get(tabId) { const tab = tabs.find(item => item.id === tabId); if (!tab) throw new Error('No tab'); return tab; },
-      async query() { return tabs.map(tab => ({ ...tab })); },
+      async query(queryInfo = {}) {
+        const matching = queryInfo.active ? tabs.filter(tab => tab.active) : tabs;
+        return matching.map(tab => ({ ...tab }));
+      },
       async sendMessage(tabId, message) { sentMessages.push({ tabId, message }); },
       async create({ url, active = true }) {
         if (tabCreationFails) throw new Error('tab creation denied');
@@ -104,6 +109,7 @@ test('registers Chrome event listeners synchronously during worker evaluation', 
     ['onInstalled', mock.chrome.runtime.onInstalled],
     ['onAlarm', mock.chrome.alarms.onAlarm],
     ['onRemoved', mock.chrome.tabs.onRemoved],
+    ['onActivated', mock.chrome.tabs.onActivated],
     ['onCommitted', mock.chrome.webNavigation.onCommitted]
   ]) assert.equal(target.listeners.length, 1, `${name} listener should be registered synchronously`);
 });
@@ -120,6 +126,35 @@ test('starts independent sessions and stores them by sessionId', async () => {
   assert.ok(mock.storage.viktorSessions[first.session.sessionId]);
   assert.ok(mock.storage.viktorSessions[second.session.sessionId]);
   assert.equal(mock.alarms.has(`viktor-session-${second.session.sessionId}`), true);
+});
+
+test('updates toolbar icon for the active tab without affecting another tab session', async () => {
+  const mock = createChromeMock({ tabs: [{ id: 1, url: 'https://example.com/work' }, { id: 2, url: 'https://example.com/study', active: true }] });
+  const worker = loadServiceWorker(mock);
+  await worker.settled();
+  assert.equal(mock.chrome.action.icons.get(2)[16], 'assets/icon16-ready.png');
+
+  await worker.message({ type: 'VIKTOR_START', mode: 'indefinite' }, 1);
+  assert.equal(mock.chrome.action.icons.get(1)[16], 'assets/icon16-locked.png');
+  assert.equal(mock.chrome.action.icons.get(2)[16], 'assets/icon16-ready.png');
+
+  await mock.chrome.tabs.onActivated.dispatch({ tabId: 1, windowId: 1 });
+  assert.equal(mock.chrome.action.icons.get(1)[16], 'assets/icon16-locked.png');
+  await mock.chrome.tabs.onActivated.dispatch({ tabId: 2, windowId: 1 });
+  assert.equal(mock.chrome.action.icons.get(2)[16], 'assets/icon16-ready.png');
+});
+
+test('restores the ready toolbar icon for a tab after its session is unlocked', async () => {
+  const mock = createChromeMock();
+  const worker = loadServiceWorker(mock, { now: 50_000 });
+  await worker.settled();
+  const started = await worker.message({ type: 'VIKTOR_START', mode: 'indefinite' });
+  assert.equal(mock.chrome.action.icons.get(1)[16], 'assets/icon16-locked.png');
+  await worker.message({ type: 'VIKTOR_REQUEST_UNLOCK' });
+  worker.setNow(60_000);
+  await worker.message({ type: 'VIKTOR_UNLOCK' });
+  assert.equal(mock.chrome.action.icons.get(1)[16], 'assets/icon16-ready.png');
+  assert.equal(mock.storage.viktorSessions[started.session.sessionId], undefined);
 });
 
 test('preserves concurrent starts from separate tabs', async () => {

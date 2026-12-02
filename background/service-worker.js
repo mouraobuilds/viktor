@@ -44,6 +44,27 @@ function sessionForTab(sessions, tabId) {
   return sessionId ? sessions[sessionId] : null;
 }
 
+async function updateActionIcon(tabId) {
+  if (!Number.isInteger(tabId)) {
+    const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    tabId = activeTab?.id;
+  }
+  if (!Number.isInteger(tabId)) return;
+  const sessions = await readSessions();
+  const session = sessionForTab(sessions, tabId);
+  const isLocked = session && ['locked', 'unlock_pending', 'recovery_pending', 'recovery_failed'].includes(session.status);
+  const state = isLocked ? 'locked' : 'ready';
+  await chrome.action.setIcon({
+    tabId,
+    path: {
+      16: `assets/icon16-${state}.png`,
+      32: `assets/icon32-${state}.png`,
+      48: `assets/icon48-${state}.png`,
+      128: `assets/icon128-${state}.png`
+    }
+  });
+}
+
 async function sendToTab(tabId, message) {
   if (!Number.isInteger(tabId)) return;
   try { await chrome.tabs.sendMessage(tabId, message); } catch {}
@@ -60,7 +81,10 @@ async function finalizeSession(sessions, session, messageType = 'VIKTOR_EXPIRED'
   await chrome.alarms.clear(ALARM_PREFIX + session.sessionId);
   await chrome.alarms.clear(UNLOCK_ALARM_PREFIX + session.sessionId);
   await sendToTab(session.tabId, { type: messageType, sessionId: session.sessionId });
+  await updateActionIcon(session.tabId);
 }
+
+chrome.tabs.onActivated.addListener(({ tabId }) => { void updateActionIcon(tabId); });
 
 chrome.action.onClicked.addListener(async tab => {
   if (!Number.isInteger(tab.id) || !isSupportedUrl(tab.url)) return;
@@ -99,6 +123,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           throw error;
         }
       }
+      await updateActionIcon(tabId);
       sendResponse({ ok: true, session });
       return;
     }
@@ -241,6 +266,7 @@ async function reconcileSessions() {
   const hasRecoveryFailure = recoveryFailed || Object.values(sessions).some(session => session.status === 'recovery_failed');
   const badgeText = hasRecoveryFailure ? await t('background.recoveryBadge').catch(() => 'ERR') : '';
   await chrome.action.setBadgeText({ text: badgeText });
+  await updateActionIcon();
   try {
     const catalog = await getUiCatalog();
     await chrome.action.setTitle({ title: hasRecoveryFailure ? ViktorUiCatalog.getMessage(catalog, 'errors.recoveryFailed') : ViktorUiCatalog.getMessage(catalog, 'background.actionTitle') });
