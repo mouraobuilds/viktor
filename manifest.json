@@ -29,7 +29,7 @@
     "run_at": "document_idle"
   }],
   "web_accessible_resources": [{
-    "resources": ["data/*/ui.json"],
+    "resources": ["data/*/ui.json", "assets/icon-ready.svg", "assets/icon-locked.svg"],
     "matches": ["http://*/*", "https://*/*"]
   }]
 }

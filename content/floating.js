@@ -25,7 +25,11 @@
   head.type = 'button';
   head.setAttribute('aria-haspopup', 'dialog');
   head.setAttribute('aria-expanded', 'false');
-  head.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="8" width="50" height="48" rx="12"/><path class="eye" d="M16 25 L29 29 L27 38 Q18 37 16 25Z M48 25 L35 29 L37 38 Q46 37 48 25Z"/><path class="mouth" d="M22 45 L28 42 L32 45 L36 42 L42 45"/></svg>`;
+  const mascot = document.createElement('img');
+  mascot.id = 'viktor-mascot';
+  mascot.alt = '';
+  mascot.setAttribute('aria-hidden', 'true');
+  head.append(mascot);
   const panel = document.createElement('section');
   panel.id = 'viktor-panel';
   panel.setAttribute('role', 'dialog');
@@ -175,6 +179,7 @@
   };
   function render() {
     head.classList.toggle('is-locked', !!session);
+    mascot.src = chrome.runtime.getURL(`assets/icon-${session ? 'locked' : 'ready'}.svg`);
     const hidden = !visible || Boolean(document.fullscreenElement);
     head.classList.toggle('viktor-hidden', hidden);
     panel.classList.toggle('viktor-hidden', hidden);
