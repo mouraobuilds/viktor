@@ -34,6 +34,11 @@ test('floating interface follows the documented typography, palette, and square-
   }
 });
 
+test('floating mascot has a white ready border and Viktor red locked border', () => {
+  assert.match(css, /#viktor-head\s*\{[^}]*border:\s*1px solid var\(--viktor-color-white\)/s);
+  assert.match(css, /#viktor-head\.is-locked\s*\{\s*border-color:\s*var\(--viktor-color-locked\)/);
+});
+
 test('panel header uses angular decorative SVGs and retains accessible button names', () => {
   assert.doesNotMatch(floating, /[⚙×]/);
   assert.match(floating, /id="viktor-settings-toggle"[^>]*aria-expanded="false"><svg[^>]*aria-hidden="true"/);

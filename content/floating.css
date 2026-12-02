@@ -41,7 +41,7 @@
   height: 56px;
   padding: 0;
   overflow: hidden;
-  border: 0;
+  border: 1px solid var(--viktor-color-white);
   border-radius: 0;
   background: var(--viktor-color-background);
   cursor: grab;
@@ -56,6 +56,7 @@
   outline-offset: 2px;
 }
 #viktor-head:hover { transform: translateY(-2px); }
+#viktor-head.is-locked { border-color: var(--viktor-color-locked); }
 #viktor-mascot { display: block; width: 100%; height: 100%; }
 #viktor-head.is-reacting { animation: viktor-shake 350ms ease-in-out 2; }
 
