@@ -39,6 +39,16 @@ test('explicit UI locale registry matches every application catalog directory', 
   assert.deepEqual(registry, directories);
 });
 
+test('every locale catalog contains the language settings messages', () => {
+  const locales = fs.readdirSync(dataRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
+  for (const locale of locales) {
+    const catalog = JSON.parse(fs.readFileSync(path.join(dataRoot, locale, 'ui.json'), 'utf8'));
+    for (const key of ['settings', 'language', 'settingsSaved', 'settingsSaveFailed']) {
+      assert.equal(typeof catalog.common?.[key], 'string', `Missing ${locale}.common.${key}`);
+    }
+  }
+});
+
 test('saved locale wins, unsupported saved locale falls back to Chrome locale, then English', async () => {
   const source = fs.readFileSync(path.join(root, 'shared/ui-catalog.js'), 'utf8');
   async function resolveLocale(saved, chromeLocale) {
