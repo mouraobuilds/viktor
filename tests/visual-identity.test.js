@@ -32,3 +32,11 @@ test('floating interface follows the documented typography, palette, and square-
     assert.equal(family.trim(), 'var(--viktor-font)', 'all interface text uses the brand font');
   }
 });
+
+test('panel header uses angular decorative SVGs and retains accessible button names', () => {
+  assert.doesNotMatch(floating, /[⚙×]/);
+  assert.match(floating, /id="viktor-settings-toggle"[^>]*aria-expanded="false"><svg[^>]*aria-hidden="true"/);
+  assert.match(floating, /id="viktor-close"[^>]*><svg[^>]*aria-hidden="true"/);
+  assert.match(floating, /\$\('viktor-settings-toggle'\)\.setAttribute\('aria-label', t\('common\.settings'\)\)/);
+  assert.match(floating, /\$\('viktor-close'\)\.setAttribute\('aria-label', t\('panel\.closePanel'\)\)/);
+});

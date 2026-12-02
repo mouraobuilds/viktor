@@ -91,9 +91,11 @@
   background: var(--viktor-color-secondary);
   color: var(--viktor-color-text);
 }
-#viktor-settings-toggle { font-size: 17px; }
+#viktor-settings-toggle svg, #viktor-close svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+#viktor-settings-toggle svg path + path { fill: none; stroke: currentColor; stroke-width: 2; }
+#viktor-settings-toggle { color: var(--viktor-color-text-secondary); }
 #viktor-panel button { font: inherit; cursor: pointer; }
-#viktor-close { font-size: 20px; line-height: 1; }
+#viktor-close { color: var(--viktor-color-text-secondary); }
 
 #viktor-settings {
   padding: var(--viktor-space-4);

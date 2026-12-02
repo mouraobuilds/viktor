@@ -35,7 +35,7 @@
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', '');
   panel.innerHTML = `
-    <header><div><strong id="viktor-title"></strong><small id="viktor-status"></small></div><div class="viktor-header-actions"><button id="viktor-settings-toggle" type="button" aria-expanded="false">⚙</button><button id="viktor-close" type="button">×</button></div></header>
+    <header><div><strong id="viktor-title"></strong><small id="viktor-status"></small></div><div class="viktor-header-actions"><button id="viktor-settings-toggle" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l1 3 3-1 3 3-2 3 3 2-1 4-3 0-1 4h-4l-1-3-3 1-3-3 2-3-3-2 1-4 3 0z"/><path d="M12 8v8M8 12h8"/></svg></button><button id="viktor-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l8 7 8-7 1 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z"/></svg></button></div></header>
     <section id="viktor-settings" hidden><label id="viktor-language-label" for="viktor-language"></label><select id="viktor-language"></select><p id="viktor-settings-status" role="status" hidden></p></section>
     <div id="viktor-setup">
       <label class="viktor-option"><input type="radio" name="viktor-mode" value="indefinite" checked><span><b id="viktor-indefinite-label"></b><small id="viktor-indefinite-description"></small></span></label>
