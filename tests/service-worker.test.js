@@ -80,16 +80,23 @@ function loadServiceWorker(mock, { now = 1_000_000 } = {}) {
     clearTimeout
   };
   context.globalThis = context;
+  vm.createContext(context);
   context.importScripts = (...files) => {
-      for (const file of files) {
-        mock.importedScripts.push(file);
-        const resource = new URL(file).pathname.replace(/^\//, '').replaceAll('/', path.sep);
-        const resolved = path.resolve(root, resource);
+    for (const file of files) {
+      mock.importedScripts.push(file);
+      const resource = new URL(file).pathname.replace(/^\//, '').replaceAll('/', path.sep);
+      const resolved = path.resolve(root, resource);
       vm.runInContext(fs.readFileSync(resolved, 'utf8'), context, { filename: file });
     }
   };
-  vm.createContext(context);
-  vm.runInContext(fs.readFileSync(path.join(root, 'background', 'service-worker.js'), 'utf8'), context, { filename: 'service-worker.js' });
+  for (const file of ['shared/session-model.js', 'shared/ui-catalog.js']) {
+    const resolved = path.join(root, file);
+    mock.importedScripts.push(file);
+    vm.runInContext(fs.readFileSync(resolved, 'utf8'), context, { filename: file });
+  }
+  const workerSource = fs.readFileSync(path.join(root, 'background', 'service-worker.js'), 'utf8')
+    .replace(/^import ['"]\.\.\/shared\/(?:session-model|ui-catalog)\.js['"];\r?\n/gm, '');
+  vm.runInContext(workerSource, context, { filename: 'service-worker.js' });
   return {
     setNow(value) { clock = value; },
     async message(message, tabId = 1) {
@@ -117,13 +124,15 @@ test('registers Chrome event listeners synchronously during worker evaluation', 
   ]) assert.equal(target.listeners.length, 1, `${name} listener should be registered synchronously`);
 });
 
-test('loads shared worker scripts from absolute extension URLs', () => {
+test('declares an ES module service worker and imports shared scripts with relative module specifiers', () => {
   const mock = createChromeMock();
   loadServiceWorker(mock);
-  assert.deepEqual(mock.importedScripts, [
-    'chrome-extension://test/shared/session-model.js',
-    'chrome-extension://test/shared/ui-catalog.js'
-  ]);
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+  const worker = fs.readFileSync(path.join(root, 'background', 'service-worker.js'), 'utf8');
+  assert.equal(manifest.background.type, 'module');
+  assert.match(worker, /^import ['"]\.\.\/shared\/session-model\.js['"];$/m);
+  assert.match(worker, /^import ['"]\.\.\/shared\/ui-catalog\.js['"];$/m);
+  assert.deepEqual(mock.importedScripts, ['shared/session-model.js', 'shared/ui-catalog.js']);
 });
 
 test('starts independent sessions and stores them by sessionId', async () => {
