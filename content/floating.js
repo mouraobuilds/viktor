@@ -349,8 +349,8 @@
     const position = toViewportPosition({ left: dragging.rect.left + dx, top: dragging.rect.top + dy }, dragging.rect.width, dragging.rect.height, innerWidth, innerHeight);
     const { left, top, right, bottom } = position;
     lastPosition = { left, top };
-    head.style.left = `${left}px`;
-    head.style.top = `${top}px`;
+    head.style.left = 'auto';
+    head.style.top = 'auto';
     head.style.right = `${right}px`;
     head.style.bottom = `${bottom}px`;
     panel.style.right = `${right + dragging.rect.width + 12}px`;
