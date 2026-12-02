@@ -34,7 +34,7 @@ test('every application locale has the same complete string-key schema', () => {
 test('Chrome manifest locale catalog has required fields and the manifest points to its messages', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   const chromeMessages = JSON.parse(fs.readFileSync(path.join(root, '_locales', manifest.default_locale, 'messages.json'), 'utf8'));
-  assert.equal(manifest.default_locale, 'pt_BR');
+  assert.equal(manifest.default_locale, 'en_US');
   for (const [field, key] of [['name', 'extensionName'], ['description', 'extensionDescription'], ['action.default_title', 'actionTitle']]) {
     const value = field.split('.').reduce((node, part) => node?.[part], manifest);
     assert.equal(value, `__MSG_${key}__`);
