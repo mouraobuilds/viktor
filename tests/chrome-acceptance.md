@@ -16,6 +16,14 @@ This checklist covers real Chrome behavior that Node tests with mocked APIs cann
 | --- | --- | --- |
 | ICON-01 | On a supported page with no active session, inspect the pinned toolbar icon. Start a session, switch to another unprotected tab and back, then unlock the session. | The ready icon appears without a session; the locked icon appears for the protected tab; switching tabs shows each tab's own state; unlocking restores the ready icon. |
 
+## Visual identity acceptance (not run)
+
+| ID | Procedure | Expected result |
+| --- | --- | --- |
+| VISUAL-01 | Open the floating Viktor interface in ready and locked states. Inspect the mascot, panel, settings, mode choices, buttons, inputs, and notice. | The mascot uses the approved square SVG, white in ready state and red in locked state. All surfaces and controls have square corners, dark backgrounds, high-contrast light text, and Roboto Mono (or its monospace fallback); the panel remains compact and adjacent to the mascot. |
+| VISUAL-02 | Navigate the mascot and panel controls using only the keyboard; inspect at normal and 200% zoom. | Focus remains clearly visible; settings and close buttons have accessible names; decorative geometric icons add no redundant announcement; controls remain usable without clipping or overlap. |
+| VISUAL-03 | Enable `prefers-reduced-motion` and trigger panel open and a supported exit-attempt reaction. | Motion is disabled or reduced; state remains understandable through text and shape, not color alone. |
+
 ## Localization acceptance (not run)
 
 | ID | Procedure | Expected result |
