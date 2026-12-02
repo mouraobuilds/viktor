@@ -16,6 +16,7 @@ test('floating mascot uses the approved ready and locked SVG assets', () => {
     assert.ok(manifest.web_accessible_resources.some(entry => entry.resources.includes(resource)));
   }
   assert.match(floating, /mascot\.alt = ''/);
+  assert.match(floating, /mascot\.draggable = false/);
   assert.match(floating, /mascot\.setAttribute\('aria-hidden', 'true'\)/);
 });
 

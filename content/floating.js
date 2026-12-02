@@ -28,6 +28,7 @@
   const mascot = document.createElement('img');
   mascot.id = 'viktor-mascot';
   mascot.alt = '';
+  mascot.draggable = false;
   mascot.setAttribute('aria-hidden', 'true');
   head.append(mascot);
   const panel = document.createElement('section');
