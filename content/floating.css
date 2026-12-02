@@ -150,6 +150,10 @@
 #viktor-panel p { color: var(--viktor-color-text-secondary); font-size: 12px; text-align: center; }
 #viktor-panel .viktor-hint { color: var(--viktor-color-text); }
 #viktor-notice { margin-top: var(--viktor-space-5); padding: var(--viktor-space-3); border-left: 3px solid var(--viktor-color-locked); background: var(--viktor-color-notice); color: var(--viktor-color-text); font-size: 11px; }
+#viktor-support { margin-top: var(--viktor-space-5); padding: var(--viktor-space-3); border: 1px solid var(--viktor-color-border); background: var(--viktor-color-secondary); font-size: 11px; line-height: 1.4; }
+#viktor-support a { color: var(--viktor-color-text); text-decoration: none; display: inline-flex; align-items: center; gap: var(--viktor-space-2); }
+#viktor-support a:hover { color: var(--viktor-color-white); }
+#viktor-support-icon { width: 16px; height: 16px; display: block; fill: currentColor; }
 #viktor-panel [hidden] { display: none !important; }
 
 @keyframes viktor-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }

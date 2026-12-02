@@ -50,7 +50,8 @@
       <button class="viktor-secondary" id="viktor-unlock"></button>
       <p class="viktor-hint" id="viktor-wait" hidden></p>
     </div>
-    <div id="viktor-notice" role="status" hidden></div>`;
+    <div id="viktor-notice" role="status" hidden></div>
+    <div id="viktor-support"><a id="viktor-support-link" href="https://ko-fi.com/mouraobuilds" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="viktor-support-icon"><path d="M6 4h12v2h-4v8h4v2H6v-2H2v-2ZM8 16h8v2H8Z" fill="currentColor"/></svg><span id="viktor-support-text"></span></a></div>`;
   document.documentElement.append(head, panel);
 
   const $ = id => panel.querySelector('#' + id);
@@ -73,6 +74,7 @@
     $('viktor-settings').setAttribute('aria-label', t('common.settings'));
     $('viktor-language-label').textContent = t('common.language');
     $('viktor-settings-status').textContent = t('common.settingsSaved');
+    $('viktor-support-text').textContent = t('common.support');
     const language = $('viktor-language');
     language.replaceChildren(...ViktorUiCatalog.AVAILABLE_LOCALES.map(({ code, nativeName }) => {
       const option = document.createElement('option');
@@ -195,6 +197,7 @@
     $('viktor-settings').setAttribute('aria-label', t('common.settings'));
     $('viktor-language-label').textContent = t('common.language');
     $('viktor-settings-status').textContent = t('common.settingsSaved');
+    $('viktor-support-text').textContent = t('common.support');
     const language = $('viktor-language');
     language.replaceChildren(...ViktorUiCatalog.AVAILABLE_LOCALES.map(({ code, nativeName }) => {
       const option = document.createElement('option');

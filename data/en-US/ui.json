@@ -1,5 +1,5 @@
 {
-  "common": { "close": "Close", "loading": "Loading…", "settings": "Settings", "language": "Language", "settingsSaved": "Language preference saved.", "settingsSaveFailed": "Could not save language preference." },
+  "common": { "close": "Close", "loading": "Loading…", "settings": "Settings", "language": "Language", "settingsSaved": "Language preference saved.", "settingsSaveFailed": "Could not save language preference.", "support": "Help Viktor's development" },
   "panel": {
     "mascotOpen": "Open Viktor", "mascotLocked": "Viktor: session protected. Open panel.", "title": "Viktor", "panelLabel": "Viktor panel", "closePanel": "Close panel",
     "readyStatus": "Ready to protect your focus.", "lockedStatus": "Protecting your attention.", "indefiniteMode": "Indefinite", "manualUnlockDescription": "Unlock manually.", "timerMode": "Timer", "timerDescription": "Choose the session duration.", "durationLabel": "Duration (minutes)", "start": "Lock page", "protected": "Protected", "protectedMessage": "This page is protected. Stay on your task.", "requestUnlock": "Request unlock", "confirmUnlock": "Confirm unlock", "waiting": "Waiting…", "waitSeconds": "Wait {seconds} seconds before confirming.", "unlockReady": "You can now confirm the unlock.", "checkUnlock": "Could not verify. Reopen the panel."

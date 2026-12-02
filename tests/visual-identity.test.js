@@ -51,3 +51,10 @@ test('opening settings does not force focus into the language selector', () => {
   assert.match(floating, /settings\.hidden = !settings\.hidden;[\s\S]*?setAttribute\('aria-expanded', String\(!settings\.hidden\)\);/);
   assert.doesNotMatch(floating, /viktor-language'\)\.focus\(\)/);
 });
+
+test('floating panel has a localized ko-fi support link', () => {
+  assert.match(floating, /id="viktor-support-link"/);
+  assert.match(floating, /ko-fi\.com\/mouraobuilds/);
+  assert.match(floating, /id="viktor-support-text"/);
+  assert.match(floating, /viktor-support-icon/);
+});
