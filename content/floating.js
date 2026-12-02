@@ -202,6 +202,38 @@
     if (!session || session.status !== 'unlock_pending') $('viktor-wait').hidden = true;
     if (session) updateClock();
   }
+  async function changeLocale(locale, persist = true) {
+    if (!ViktorUiCatalog.AVAILABLE_LOCALES.some(entry => entry.code === locale)) return;
+    const previousLocale = selectedLocale || uiCatalog?.locale || ViktorUiCatalog.DEFAULT_LOCALE;
+    try {
+      uiCatalog = await ViktorUiCatalog.loadUiCatalog(locale);
+      if (!isCurrentContext()) return;
+      selectedLocale = locale;
+      applyCatalog();
+      if (persist) await chrome.storage.local.set({ [ViktorUiCatalog.LOCALE_STORAGE_KEY]: locale });
+      if (uiReady) {
+        render();
+        if (session?.status === 'unlock_pending' && unlockDeadline != null) {
+          const remaining = Math.max(0, unlockDeadline - Date.now());
+          $('viktor-wait').textContent = remaining > 0
+            ? t('panel.waitSeconds', { seconds: Math.ceil(remaining / 1000) })
+            : t('panel.unlockReady');
+        }
+        $('viktor-settings-status').textContent = t('common.settingsSaved');
+        $('viktor-settings-status').hidden = !persist;
+      }
+    } catch {
+      if (!isCurrentContext() || !uiReady) return;
+      if (persist) {
+        selectedLocale = previousLocale;
+        uiCatalog = await ViktorUiCatalog.loadUiCatalog(previousLocale);
+        applyCatalog();
+        render();
+        $('viktor-settings-status').textContent = t('common.settingsSaveFailed');
+        $('viktor-settings-status').hidden = false;
+      }
+    }
+  }
   function updateClock() {
     if (!session) return;
     if (!session.endsAt) { $('viktor-clock').textContent = '∞'; return; }
@@ -375,6 +407,13 @@
     render();
   });
   $('viktor-close').addEventListener('click', () => setPanel(false));
+  $('viktor-settings-toggle').addEventListener('click', () => {
+    const settings = $('viktor-settings');
+    settings.hidden = !settings.hidden;
+    $('viktor-settings-toggle').setAttribute('aria-expanded', String(!settings.hidden));
+    if (!settings.hidden) $('viktor-language').focus();
+  });
+  $('viktor-language').addEventListener('change', event => { void changeLocale(event.target.value); });
   panel.querySelectorAll('input[name="viktor-mode"]').forEach(r => r.addEventListener('change', () => {
     $('viktor-duration').hidden = panel.querySelector('input[name="viktor-mode"]:checked').value !== 'timer';
   }));
