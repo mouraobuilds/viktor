@@ -15,6 +15,13 @@
 #viktor-panel.is-open { display: block; animation: viktor-pop .16s ease-out; }
 #viktor-panel * { box-sizing: border-box; }
 #viktor-panel header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+#viktor-panel .viktor-header-actions { display: flex; align-items: center; gap: 6px; }
+#viktor-settings-toggle, #viktor-close { min-width: 28px; min-height: 28px; border: 0; border-radius: 6px; background: transparent; color: #ddd; }
+#viktor-settings-toggle { font-size: 17px; }
+#viktor-settings { padding: 10px; margin: -4px 0 12px; border: 1px solid #333; border-radius: 10px; }
+#viktor-settings label { display: block; margin-bottom: 6px; color: #bbb; }
+#viktor-language { width: 100%; padding: 8px; border: 1px solid #444; border-radius: 7px; background: #202020; color: white; font: inherit; }
+#viktor-settings-status { margin: 6px 0 0; text-align: left; }
 #viktor-panel header strong { display: block; font-size: 18px; letter-spacing: .02em; }
 #viktor-panel small { display: block; color: #aaa; font-size: 11px; margin-top: 2px; }
 #viktor-panel button { font: inherit; cursor: pointer; }

@@ -30,7 +30,8 @@
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', '');
   panel.innerHTML = `
-    <header><div><strong id="viktor-title"></strong><small id="viktor-status"></small></div><button id="viktor-close" type="button">×</button></header>
+    <header><div><strong id="viktor-title"></strong><small id="viktor-status"></small></div><div class="viktor-header-actions"><button id="viktor-settings-toggle" type="button" aria-expanded="false">⚙</button><button id="viktor-close" type="button">×</button></div></header>
+    <section id="viktor-settings" hidden><label id="viktor-language-label" for="viktor-language"></label><select id="viktor-language"></select><p id="viktor-settings-status" role="status" hidden></p></section>
     <div id="viktor-setup">
       <label class="viktor-option"><input type="radio" name="viktor-mode" value="indefinite" checked><span><b id="viktor-indefinite-label"></b><small id="viktor-indefinite-description"></small></span></label>
       <label class="viktor-option"><input type="radio" name="viktor-mode" value="timer"><span><b id="viktor-timer-label"></b><small id="viktor-timer-description"></small></span></label>
@@ -267,7 +268,7 @@
   }
   head.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
-    const clickedControl = event.target.closest?.('input, select, textarea, a, #viktor-close, #viktor-start, #viktor-unlock');
+    const clickedControl = event.target.closest?.('input, select, textarea, a, #viktor-close, #viktor-settings-toggle, #viktor-start, #viktor-unlock');
     if (clickedControl) return;
     dragging = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, rect: head.getBoundingClientRect() };
     dragMoved = false;
