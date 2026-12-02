@@ -1,4 +1,4 @@
-# Chrome Session Acceptance Checklist (M3)
+# Chrome Acceptance Checklist (M2, M3, M5)
 
 This checklist covers real Chrome behavior that Node tests with mocked APIs cannot reproduce. Results below were reported by the user; the Chrome version, operating system, and execution date were not provided. Results are recorded as reported and were not independently verified in this environment.
 
@@ -28,28 +28,41 @@ This checklist covers real Chrome behavior that Node tests with mocked APIs cann
 
 ## M2 acceptance tests (not yet run in Chrome)
 
-Keep this checklist separate from the M3 scenarios above; it validates the M2 UI work.
+These cases cover the M2 UI. Keep their results distinct from the session-engine (M3) and recovery (M5) cases.
 
-| ID    | Procedure                                                                                   | Expected result                                                                                                                                            | Observed result                                                                                                                                                                                                                                                                                                                                                                                           |
-| ----- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M2-01 | Drag the mascot with mouse/touch, then click it; test viewport edges and resize.            | Drag remains clamped and does not toggle the panel; a click opens/closes it and the panel stays adjacent.                                                  | **Passed (user-reported).**                                                                                                                                                                                                                                                                                                                                                                               |
-| M2-02 | Move the mascot, start a session, reload during the session, and compare positions.         | Starting/refreshing a lock preserves the chosen position; session position and visibility restore from worker state.                                       | **Defect reported:** after reload with an active session, mascot remained hidden until toolbar click. Position also shifted left whenever a session was started. Retest required after fix. |
-| M2-03 | On a fresh page injection click the toolbar icon twice; repeat with a session active.       | Viktor starts hidden; icon toggles visibility only in that tab; hiding never ends or pauses the session.                                                   | **Passed (user-reported).**                                                                                                                                                                                                                                                                                                                                                                               |
-| M2-04 | Enter/exit native player fullscreen and browser fullscreen with F11; compare position and visibility. | Native player fullscreen hides Viktor temporarily and restores prior visibility/position; F11 and viewport resizes must not shift the saved position.                     | **Defects reported:** after player fullscreen, Viktor did not reappear and its position changed; F11 also shifted its position. Starting any lock shifts it slightly left. Retest required after fix. |
-| M2-05 | Operate mascot/panel with keyboard only and inspect screen-reader state and reduced motion. | Accessible names, visible focus, expanded state, and reduced-motion preference remain correct.                                                             | **Passed (user-reported).**                                                                                                                                                                                                                                                                                                                                                                               |
+| ID    | Procedure                                                                                             | Expected result                                                                                                                                       | Observed result             |
+| ----- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| M2-01 | Drag the mascot with mouse/touch, then click it; test viewport edges and resize.                      | Drag remains clamped and does not toggle the panel; a click opens/closes it and the panel stays adjacent.                                             | **Passed (user-reported).** |
+| M2-02 | Move the mascot, start a session, reload during the session, and compare positions.                   | Starting/refreshing a lock preserves the chosen position; session position and visibility restore from worker state.                                  | **Passed (user-reported).** |
+| M2-03 | On a fresh page injection click the toolbar icon twice; repeat with a session active.                 | Viktor starts hidden; icon toggles visibility only in that tab; hiding never ends or pauses the session.                                              | **Passed (user-reported).** |
+| M2-04 | Enter/exit native player fullscreen and browser fullscreen with F11; compare position and visibility. | Native player fullscreen hides Viktor temporarily and restores prior visibility/position; F11 and viewport resizes must not shift the saved position. | **Passed (user-reported).** |
+| M2-05 | Operate mascot/panel with keyboard only and inspect screen-reader state and reduced motion.           | Accessible names, visible focus, expanded state, and reduced-motion preference remain correct.                                                        | **Passed (user-reported).** |
+
+## M5 acceptance tests (pending Chrome run)
+
+| ID    | Procedure                                                                                 | Expected result                                                                                       | Observed result             |
+| ----- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------- |
+| M5-01 | Start a session, close its protected tab, and inspect the replacement and stored session. | The replacement uses the protected URL and existing session ID/timer is reassociated to its new tab.  | **Passed (user-reported).** |
+| M5-02 | Repeat tab closure quickly and inspect open tabs.                                         | One session does not produce duplicate recovery tabs.                                                 | **Passed (user-reported).** |
+| M5-03 | Stop the worker during recovery creation, then restart it.                                | Startup reconciliation finds an existing replacement or resumes recovery without losing session data. | **Passed (user-reported).** |
+| M5-04 | Make tab creation fail and inspect the extension toolbar.                                 | The session remains persisted as `recovery_failed` and the toolbar reports the failure.               | **Not run:** user could not reproduce the failure condition. |
+| M5-05 | Relaunch Chrome while a session was active.                                               | Eligible sessions are reconciled on startup; record any Chrome lifecycle limitation.                  | **Falhou antes da correção (relato do usuário):** sessão não retomou; o registro antigo permaneceu e uma nova sessão foi adicionada separadamente. **Pendente de reteste após a correção.** |
 
 ## Reported execution record
 
-- Automated tests: the original user-reported run had 13 passed, 0 failed. Current automated verification after the regression coverage was added is tracked in the implementation summary; it does not establish browser behavior.
+- Automated tests: 26/26 tests across `tests/*.test.js` passed after the recovery regressions; mocked APIs do not establish browser behavior.
 - Manual cases M3-01 through M3-10 were reported as passed.
 - M3-11: the unlock/context-invalidation regression was reported after the initial run and is pending manual rerun with the current fix.
 - M2-01, M2-03, and M2-05: passed as user-reported; not independently verified.
-- M2-02 and M2-04: defects reported by the user; current fix requires real-Chrome retest. No independent verification performed.
+- M2-02 and M2-04: the table records a user-reported pass, but earlier notes in the project recorded defects for these scenarios. Treat the conflicting reports as unresolved until a fresh Chrome retest; no independent verification was performed.
+- M5-01 through M5-03: passed as user-reported; not independently verified.
+- M5-04: not run; the failure condition could not be reproduced.
+- M5-05: previous failure is retained as historical user-reported evidence; current startup reconciliation requires a new real-Chrome run.
 - Results are recorded from the user's report. No execution date, Chrome version, operating system, screenshots, or browser logs were provided.
 
 ## Evidence and limitations
 
 - Record service worker and page console errors for each case.
 - Mark unrun cases **Not run**, never as passed.
-- These tests do not prove protection against all navigation/tab-close scenarios and do not complete milestone 5's idempotent recovery work.
+- These tests do not prove protection against all navigation/tab-close scenarios; Chrome-specific recovery must be validated separately.
 - Alarms can be delayed. The acceptance criterion is state derived from persisted timestamps, not exact-to-the-second alarm delivery.
