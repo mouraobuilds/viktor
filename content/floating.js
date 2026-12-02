@@ -4,6 +4,7 @@
   let session = null;
   let uiCatalog;
   let uiReady = false;
+  let selectedLocale = null;
   const t = (key, substitutions) => ViktorUiCatalog.getMessage(uiCatalog, key, substitutions);
   let panelOpen = false;
   let unlockTimer = null;
@@ -62,6 +63,19 @@
     $('viktor-message').textContent = t('panel.protectedMessage');
     $('viktor-unlock').textContent = t('panel.requestUnlock');
     $('viktor-close').setAttribute('aria-label', t('panel.closePanel'));
+    $('viktor-settings-toggle').setAttribute('aria-label', t('common.settings'));
+    $('viktor-settings-toggle').title = t('common.settings');
+    $('viktor-settings').setAttribute('aria-label', t('common.settings'));
+    $('viktor-language-label').textContent = t('common.language');
+    $('viktor-settings-status').textContent = t('common.settingsSaved');
+    const language = $('viktor-language');
+    language.replaceChildren(...ViktorUiCatalog.AVAILABLE_LOCALES.map(({ code, nativeName }) => {
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = nativeName;
+      return option;
+    }));
+    language.value = selectedLocale || uiCatalog.locale;
   };
   const send = async message => {
     try {
@@ -132,8 +146,9 @@
   }
   const initializeUi = async () => {
     try {
-      uiCatalog = await ViktorUiCatalog.loadUiCatalog();
+      uiCatalog = await ViktorUiCatalog.loadPreferredUiCatalog();
       if (!isCurrentContext()) return;
+      selectedLocale = uiCatalog.locale;
       applyCatalog();
       uiReady = true;
       await send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
@@ -168,6 +183,19 @@
     $('viktor-locked').hidden = !session;
     if (!uiReady) return;
     $('viktor-status').textContent = session ? t('panel.lockedStatus') : t('panel.readyStatus');
+    $('viktor-settings-toggle').setAttribute('aria-label', t('common.settings'));
+    $('viktor-settings-toggle').title = t('common.settings');
+    $('viktor-settings').setAttribute('aria-label', t('common.settings'));
+    $('viktor-language-label').textContent = t('common.language');
+    $('viktor-settings-status').textContent = t('common.settingsSaved');
+    const language = $('viktor-language');
+    language.replaceChildren(...ViktorUiCatalog.AVAILABLE_LOCALES.map(({ code, nativeName }) => {
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = nativeName;
+      return option;
+    }));
+    language.value = selectedLocale || uiCatalog.locale;
     $('viktor-unlock').textContent = session?.status === 'unlock_pending' && unlockReady
       ? t('panel.confirmUnlock')
       : session?.status === 'unlock_pending' ? t('panel.waiting') : t('panel.requestUnlock');
