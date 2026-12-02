@@ -2,7 +2,7 @@
 #viktor-head.viktor-hidden, #viktor-panel.viktor-hidden { display: none !important; pointer-events: none !important; }
 #viktor-head { position: fixed; z-index: 2147483646; right: 20px; bottom: 20px; width: 54px; height: 54px; border: 2px solid #fff; border-radius: 15px; background: #080808; color: #fff; padding: 7px; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 5px 22px #0007; transition: transform .18s, border-color .18s; }
 #viktor-head.is-dragging { cursor: grabbing; transition: none; }
-#viktor-head:focus-visible, #viktor-panel button:focus-visible, #viktor-panel input:focus-visible { outline: 3px solid #f87171; outline-offset: 3px; }
+#viktor-head:focus-visible, #viktor-panel button:focus-visible, #viktor-panel input:focus-visible, #viktor-panel select:focus-visible { outline: 3px solid #f87171; outline-offset: 3px; }
 #viktor-head:hover { transform: translateY(-2px) scale(1.03); }
 #viktor-head svg { width: 100%; height: 100%; display: block; }
 #viktor-head svg rect { fill: #050505; stroke: #fff; stroke-width: 3; }
