@@ -40,8 +40,9 @@ function createChromeMock({ initialStorage = {}, tabs = [{ id: 1, url: 'https://
       async setBadgeText({ text }) { this.badgeText = text; },
       async setTitle({ title }) { this.title = title; }
     },
+    i18n: { getUILanguage() { return 'pt-BR'; } },
     webNavigation: { onCommitted: event() },
-    runtime: { onMessage: event(), onStartup: event(), onInstalled: event() },
+    runtime: { onMessage: event(), onStartup: event(), onInstalled: event(), getURL(resource) { return `chrome-extension://test/${resource}`; } },
     tabs: {
       onRemoved: event(),
       async get(tabId) { const tab = tabs.find(item => item.id === tabId); if (!tab) throw new Error('No tab'); return tab; },
@@ -62,6 +63,10 @@ function loadServiceWorker(mock, { now = 1_000_000 } = {}) {
   class FakeDate extends Date { static now() { return clock; } }
   const context = {
     chrome: mock.chrome,
+    fetch: async url => {
+      const resourcePath = new URL(url).pathname.replace(/^\//, '').replaceAll('/', path.sep);
+      return { ok: true, status: 200, async json() { return JSON.parse(fs.readFileSync(path.join(root, resourcePath), 'utf8')); } };
+    },
     Date: FakeDate,
     crypto: { randomUUID: (() => { let id = 0; return () => `test-session-${++id}`; })() },
     console,
@@ -70,8 +75,8 @@ function loadServiceWorker(mock, { now = 1_000_000 } = {}) {
   };
   context.globalThis = context;
   context.importScripts = (...files) => {
-    for (const file of files) {
-      const resolved = path.resolve(root, 'background', file);
+      for (const file of files) {
+        const resolved = path.resolve(root, file === '../shared/ui-catalog.js' ? 'shared/ui-catalog.js' : path.join('background', file));
       vm.runInContext(fs.readFileSync(resolved, 'utf8'), context, { filename: file });
     }
   };

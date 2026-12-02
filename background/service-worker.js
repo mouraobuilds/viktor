@@ -1,4 +1,14 @@
 importScripts('../shared/session-model.js');
+importScripts('../shared/ui-catalog.js');
+let uiCatalogPromise;
+const getUiCatalog = () => {
+  uiCatalogPromise ||= ViktorUiCatalog.loadUiCatalog().catch(error => {
+    uiCatalogPromise = null;
+    throw error;
+  });
+  return uiCatalogPromise;
+};
+const t = async (key, substitutions) => ViktorUiCatalog.getMessage(await getUiCatalog(), key, substitutions);
 
 const { STORAGE_KEY, normalizeSessions, findSessionIdByTab, makeSession, unlockRemainingMs } = ViktorSessionModel;
 const ALARM_PREFIX = 'viktor-session-';
@@ -74,10 +84,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     if (message.type === 'VIKTOR_START' && tabId != null) {
       const tab = await chrome.tabs.get(tabId);
-      if (!isSupportedUrl(tab.url)) return sendResponse({ ok: false, error: 'Página não compatível.' });
+      if (!isSupportedUrl(tab.url)) return sendResponse({ ok: false, error: await t('errors.unsupportedPage') });
       const sessions = await readSessions();
       const existing = sessionForTab(sessions, tabId);
-      if (existing) return sendResponse({ ok: false, error: 'Esta página já possui uma sessão ativa.' });
+      if (existing) return sendResponse({ ok: false, error: await t('errors.alreadyActive') });
       const session = makeSession({ tabId, url: tab.url, mode: message.mode, durationMs: message.durationMs, position: message.position });
       sessions[session.sessionId] = session;
       await writeSessions(sessions);
@@ -96,10 +106,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type === 'VIKTOR_REQUEST_UNLOCK' && tabId != null) {
       const sessions = await readSessions();
       const session = sessionForTab(sessions, tabId);
-      if (!session) return sendResponse({ ok: false, error: 'Não há sessão ativa.' });
+      if (!session) return sendResponse({ ok: false, error: await t('errors.noActiveSession') });
       if (session.endsAt && session.endsAt <= Date.now()) {
         await finalizeSession(sessions, session);
-        return sendResponse({ ok: false, error: 'A sessão já expirou.' });
+        return sendResponse({ ok: false, error: await t('errors.expiredSession') });
       }
       if (session.status !== 'unlock_pending') {
         session.status = 'unlock_pending';
@@ -133,10 +143,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       if (!session) return sendResponse({ ok: true });
       if (session.endsAt && session.endsAt <= Date.now()) {
         await finalizeSession(sessions, session);
-        return sendResponse({ ok: false, error: 'A sessão já expirou.' });
+        return sendResponse({ ok: false, error: await t('errors.expiredSession') });
       }
       if (session.status !== 'unlock_pending' || unlockRemainingMs(session, Date.now(), UNLOCK_DELAY_MS) > 0) {
-        return sendResponse({ ok: false, error: 'Aguarde o fim dos 10 segundos antes de confirmar.' });
+        return sendResponse({ ok: false, error: await t('errors.unlockDelay') });
       }
       await finalizeSession(sessions, session, 'VIKTOR_UNLOCKED');
       sendResponse({ ok: true });
@@ -154,7 +164,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse({ ok: true });
       return;
     }
-    sendResponse({ ok: false, error: 'Mensagem desconhecida.' });
+    sendResponse({ ok: false, error: await t('errors.unknownMessage') });
   }).catch(error => sendResponse({ ok: false, error: error.message }));
   return true;
 });
@@ -229,8 +239,14 @@ async function reconcileSessions() {
   }
   await writeSessions(sessions);
   const hasRecoveryFailure = recoveryFailed || Object.values(sessions).some(session => session.status === 'recovery_failed');
-  await chrome.action.setBadgeText({ text: hasRecoveryFailure ? 'ERR' : '' });
-  await chrome.action.setTitle({ title: hasRecoveryFailure ? 'Viktor: falha ao recuperar uma sessão' : 'Viktor' });
+  const badgeText = hasRecoveryFailure ? await t('background.recoveryBadge').catch(() => 'ERR') : '';
+  await chrome.action.setBadgeText({ text: badgeText });
+  try {
+    const catalog = await getUiCatalog();
+    await chrome.action.setTitle({ title: hasRecoveryFailure ? ViktorUiCatalog.getMessage(catalog, 'errors.recoveryFailed') : ViktorUiCatalog.getMessage(catalog, 'background.actionTitle') });
+  } catch (error) {
+    console.error('Viktor action title localization unavailable', error);
+  }
   });
 }
 

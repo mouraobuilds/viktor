@@ -2,6 +2,9 @@
   if (window.__viktorInjected) return;
   window.__viktorInjected = true;
   let session = null;
+  let uiCatalog;
+  let uiReady = false;
+  const t = (key, substitutions) => ViktorUiCatalog.getMessage(uiCatalog, key, substitutions);
   let panelOpen = false;
   let unlockTimer = null;
   let unlockReady = false;
@@ -19,32 +22,46 @@
   const head = document.createElement('button');
   head.id = 'viktor-head';
   head.type = 'button';
-  head.setAttribute('aria-label', 'Abrir Viktor');
-    head.setAttribute('aria-haspopup', 'dialog');
-    head.setAttribute('aria-expanded', 'false');
+  head.setAttribute('aria-haspopup', 'dialog');
+  head.setAttribute('aria-expanded', 'false');
   head.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="8" width="50" height="48" rx="12"/><path class="eye" d="M16 25 L29 29 L27 38 Q18 37 16 25Z M48 25 L35 29 L37 38 Q46 37 48 25Z"/><path class="mouth" d="M22 45 L28 42 L32 45 L36 42 L42 45"/></svg>`;
   const panel = document.createElement('section');
   panel.id = 'viktor-panel';
   panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', 'Painel do Viktor');
+  panel.setAttribute('aria-label', '');
   panel.innerHTML = `
-    <header><div><strong>Viktor</strong><small id="viktor-status">Pronto para proteger seu foco.</small></div><button id="viktor-close" aria-label="Fechar painel">×</button></header>
+    <header><div><strong id="viktor-title"></strong><small id="viktor-status"></small></div><button id="viktor-close" type="button">×</button></header>
     <div id="viktor-setup">
-      <label class="viktor-option"><input type="radio" name="viktor-mode" value="indefinite" checked><span><b>Tempo indefinido</b><small>Desbloqueie manualmente.</small></span></label>
-      <label class="viktor-option"><input type="radio" name="viktor-mode" value="timer"><span><b>Cronômetro</b><small>Escolha a duração da sessão.</small></span></label>
-      <div id="viktor-duration"><label for="viktor-minutes">Duração (minutos)</label><input id="viktor-minutes" type="number" min="1" max="720" value="25"></div>
-      <button class="viktor-primary" id="viktor-start">Bloquear página</button>
+      <label class="viktor-option"><input type="radio" name="viktor-mode" value="indefinite" checked><span><b id="viktor-indefinite-label"></b><small id="viktor-indefinite-description"></small></span></label>
+      <label class="viktor-option"><input type="radio" name="viktor-mode" value="timer"><span><b id="viktor-timer-label"></b><small id="viktor-timer-description"></small></span></label>
+      <div id="viktor-duration"><label id="viktor-duration-label" for="viktor-minutes"></label><input id="viktor-minutes" type="number" min="1" max="720" value="25"></div>
+      <button class="viktor-primary" id="viktor-start"></button>
     </div>
     <div id="viktor-locked" hidden>
-      <div class="viktor-clock" id="viktor-clock">Protegido</div>
-      <p id="viktor-message">Esta página está protegida. Continue com sua tarefa.</p>
-      <button class="viktor-secondary" id="viktor-unlock">Solicitar desbloqueio</button>
+      <div class="viktor-clock" id="viktor-clock"></div>
+      <p id="viktor-message"></p>
+      <button class="viktor-secondary" id="viktor-unlock"></button>
       <p class="viktor-hint" id="viktor-wait" hidden></p>
     </div>
     <div id="viktor-notice" role="status" hidden></div>`;
   document.documentElement.append(head, panel);
 
   const $ = id => panel.querySelector('#' + id);
+  const applyCatalog = () => {
+    head.setAttribute('aria-label', t('panel.mascotOpen'));
+    panel.setAttribute('aria-label', t('panel.panelLabel'));
+    $('viktor-title').textContent = t('panel.title');
+    $('viktor-indefinite-label').textContent = t('panel.indefiniteMode');
+    $('viktor-indefinite-description').textContent = t('panel.manualUnlockDescription');
+    $('viktor-timer-label').textContent = t('panel.timerMode');
+    $('viktor-timer-description').textContent = t('panel.timerDescription');
+    $('viktor-duration-label').textContent = t('panel.durationLabel');
+    $('viktor-start').textContent = t('panel.start');
+    $('viktor-clock').textContent = t('panel.protected');
+    $('viktor-message').textContent = t('panel.protectedMessage');
+    $('viktor-unlock').textContent = t('panel.requestUnlock');
+    $('viktor-close').setAttribute('aria-label', t('panel.closePanel'));
+  };
   const send = async message => {
     try {
       const response = await chrome.runtime.sendMessage(message);
@@ -61,6 +78,7 @@
   };
   const canConfirmUnlock = ViktorUnlockState.canConfirmUnlock;
   const toViewportPosition = ViktorPositionModel.toViewportPosition;
+  const { shouldBlockLink, shouldBlockForm } = ViktorNavigationPolicy;
   const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
   const getPosition = () => {
     const rect = head.getBoundingClientRect();
@@ -111,18 +129,47 @@
     $('viktor-notice').hidden = false;
     setTimeout(() => { if (isCurrentContext()) $('viktor-notice').hidden = true; }, 4500);
   }
+  const initializeUi = async () => {
+    try {
+      uiCatalog = await ViktorUiCatalog.loadUiCatalog();
+      if (!isCurrentContext()) return;
+      applyCatalog();
+      uiReady = true;
+      await send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
+        if (!isCurrentContext() || !result) return;
+        setSession(result.session || null);
+        if (result.session) visible = true;
+        const positionKey = `viktorPosition:${location.origin}`;
+        if (result.session?.position) applyPosition(result.session.position);
+        else void chrome.storage.local.get(positionKey).then(data => {
+          if (!isCurrentContext() || session) return;
+          if (data[positionKey]) applyPosition(data[positionKey]);
+          render();
+        }).catch(() => {});
+        render();
+        if (session?.status === 'unlock_pending') showUnlockWait(result.unlockRemainingMs || 0);
+      }).catch(() => { if (isCurrentContext()) showNotice(t('errors.sessionState')); });
+      setInterval(() => { if (isCurrentContext()) updateClock(); }, 1000);
+    } catch (error) {
+      console.error('Viktor UI catalog failed to load', error);
+      panel.remove();
+      head.remove();
+      window.__viktorInjected = false;
+    }
+  };
   function render() {
     head.classList.toggle('is-locked', !!session);
     const hidden = !visible || Boolean(document.fullscreenElement);
     head.classList.toggle('viktor-hidden', hidden);
     panel.classList.toggle('viktor-hidden', hidden);
-    head.setAttribute('aria-label', session ? 'Viktor: sess?o protegida. Abrir painel.' : 'Abrir Viktor');
+    head.setAttribute('aria-label', session ? t('panel.mascotLocked') : t('panel.mascotOpen'));
     $('viktor-setup').hidden = !!session;
     $('viktor-locked').hidden = !session;
-    $('viktor-status').textContent = session ? 'Protegendo sua atenção.' : 'Pronto para proteger seu foco.';
+    if (!uiReady) return;
+    $('viktor-status').textContent = session ? t('panel.lockedStatus') : t('panel.readyStatus');
     $('viktor-unlock').textContent = session?.status === 'unlock_pending' && unlockReady
-      ? 'Confirmar desbloqueio'
-      : session?.status === 'unlock_pending' ? 'Aguardando…' : 'Solicitar desbloqueio';
+      ? t('panel.confirmUnlock')
+      : session?.status === 'unlock_pending' ? t('panel.waiting') : t('panel.requestUnlock');
     if (!session || session.status !== 'unlock_pending') $('viktor-wait').hidden = true;
     if (session) updateClock();
   }
@@ -139,7 +186,7 @@
         if (!isCurrentContext() || !result) return;
         if (!result?.session) {
           setSession(null);
-          showNotice('Missão cumprida! Sua sessão terminou.');
+        showNotice(t('notices.taskComplete'));
         } else {
           setSession(result.session);
         }
@@ -157,13 +204,13 @@
         }
         setSession(result.session || null);
         if (session?.status === 'unlock_pending') showUnlockWait(result.unlockRemainingMs || 0);
-      }).catch(() => { if (isCurrentContext()) showNotice('Não foi possível atualizar o estado da sessão.'); });
+      }).catch(() => { if (isCurrentContext()) showNotice(t('errors.stateRefresh')); });
     }
     if (!open && panelOpen && session?.status === 'unlock_pending') {
       void send({ type: 'VIKTOR_CANCEL_UNLOCK' }).then(result => {
         if (!isCurrentContext() || !result?.ok || !session) return;
         setSession({ ...session, status: 'locked', unlockRequestedAt: null });
-      }).catch(() => { if (isCurrentContext()) showNotice('Não foi possível cancelar o pedido. Abra o painel para conferir o estado.'); });
+      }).catch(() => { if (isCurrentContext()) showNotice(t('errors.cancelUnlock')); });
     }
     panelOpen = open;
     panel.classList.toggle('is-open', open);
@@ -176,7 +223,7 @@
     unlockReady = false;
     unlockDeadline = null;
     $('viktor-wait').hidden = true;
-    $('viktor-unlock').textContent = 'Solicitar desbloqueio';
+    $('viktor-unlock').textContent = t('panel.requestUnlock');
     $('viktor-unlock').disabled = false;
   }
   function showUnlockWait(remainingMs) {
@@ -184,10 +231,10 @@
     unlockDeadline = Date.now() + remainingMs;
     $('viktor-wait').hidden = false;
     $('viktor-unlock').disabled = true;
-    $('viktor-unlock').textContent = 'Aguardando…';
+    $('viktor-unlock').textContent = t('panel.waiting');
     const tick = () => {
       const seconds = Math.ceil(Math.max(0, unlockDeadline - Date.now()) / 1000);
-      if (seconds > 0) $('viktor-wait').textContent = `Aguarde ${seconds} segundos para confirmar.`;
+      if (seconds > 0) $('viktor-wait').textContent = t('panel.waitSeconds', { seconds });
       else {
         if (unlockTimer) clearInterval(unlockTimer);
         unlockTimer = null;
@@ -203,14 +250,14 @@
             return;
           }
           unlockReady = true;
-          $('viktor-wait').textContent = 'Agora você pode confirmar o desbloqueio.';
-          $('viktor-unlock').textContent = 'Confirmar desbloqueio';
+          $('viktor-wait').textContent = t('panel.unlockReady');
+          $('viktor-unlock').textContent = t('panel.confirmUnlock');
           $('viktor-unlock').disabled = false;
         }).catch(() => {
           if (!isCurrentContext()) return;
           unlockReady = false;
-          $('viktor-wait').textContent = 'Não foi possível verificar. Abra o painel novamente.';
-          $('viktor-unlock').textContent = 'Aguardando…';
+          $('viktor-wait').textContent = t('panel.checkUnlock');
+          $('viktor-unlock').textContent = t('panel.waiting');
           $('viktor-unlock').disabled = true;
         });
       }
@@ -309,20 +356,20 @@
     const minutes = Math.min(720, Math.max(1, Number($('viktor-minutes').value) || 25));
       let result;
       try { result = await send({ type: 'VIKTOR_START', mode, durationMs: minutes * 60000, position: getPosition() }); }
-      catch { showNotice('Falha ao iniciar a sessão. Tente novamente.'); return; }
+      catch { showNotice(t('errors.startSession')); return; }
     if (!isCurrentContext()) return;
-    if (result?.ok) { setSession(result.session); setPanel(false); showNotice('Viktor ativado. Seu foco está protegido.'); }
-    else showNotice(result?.error || 'Não foi possível iniciar a sessão nesta página.');
+    if (result?.ok) { setSession(result.session); setPanel(false); showNotice(t('notices.activated')); }
+    else showNotice(result?.error || t('errors.requestUnlockFailed'));
   });
 
   $('viktor-unlock').addEventListener('click', async () => {
     if (unlockReady) {
       let result;
       try { result = await send({ type: 'VIKTOR_UNLOCK' }); }
-      catch { showNotice('Falha ao confirmar o desbloqueio. Tente novamente.'); return; }
+      catch { showNotice(t('errors.confirmUnlock')); return; }
       if (!isCurrentContext()) return;
       if (!result?.ok) {
-        showNotice(result?.error || 'Não foi possível desbloquear.');
+        showNotice(result?.error || t('errors.unlock'));
         const current = await send({ type: 'VIKTOR_GET_SESSION' }).catch(() => null);
         if (isCurrentContext() && current) {
           setSession(current.session || null);
@@ -331,16 +378,16 @@
         return;
       }
       setSession(null);
-      $('viktor-unlock').textContent = 'Solicitar desbloqueio';
+      $('viktor-unlock').textContent = t('panel.requestUnlock');
       $('viktor-unlock').disabled = false;
-      showNotice('Página desbloqueada.');
+      showNotice(t('notices.unlocked'));
       return;
     }
     let result;
     try { result = await send({ type: 'VIKTOR_REQUEST_UNLOCK' }); }
-    catch { showNotice('Falha ao solicitar o desbloqueio. Tente novamente.'); return; }
+    catch { showNotice(t('errors.requestUnlock')); return; }
     if (!isCurrentContext()) return;
-    if (!result?.ok) { showNotice(result?.error || 'Não foi possível solicitar o desbloqueio.'); return; }
+    if (!result?.ok) { showNotice(result?.error || t('errors.requestUnlockFailed')); return; }
     setSession({ ...session, status: 'unlock_pending', unlockRequestedAt: Date.now() - (10_000 - result.remainingMs) });
     showUnlockWait(result.remainingMs);
   });
@@ -375,12 +422,12 @@
       render();
     }
     if (message.type === 'VIKTOR_EXIT_ATTEMPT') {
-      showNotice('Ei! Esta página está protegida pelo Viktor. Volte para sua tarefa.');
+      showNotice(t('notices.exitAttempt'));
       head.classList.add('is-reacting');
       setTimeout(() => head.classList.remove('is-reacting'), 1200);
     }
     if (message.type === 'VIKTOR_EXPIRED') {
-      session = null; render(); showNotice('Missão cumprida! O tempo acabou.');
+      session = null; render(); showNotice(t('notices.expired'));
     }
     if (message.type === 'VIKTOR_UNLOCK_READY' && session?.sessionId === message.sessionId && session.status === 'unlock_pending' && panelOpen) {
       void send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
@@ -390,7 +437,7 @@
       }).catch(() => {});
     }
     if (message.type === 'VIKTOR_UNLOCKED' && session?.sessionId === message.sessionId) {
-      setSession(null); showNotice('Página desbloqueada.');
+      setSession(null); showNotice(t('notices.unlocked'));
     }
   });
   window.addEventListener('pagehide', () => {
@@ -405,43 +452,43 @@
     if (!session) return;
     const link = event.target.closest?.('a[href]');
     if (!link) return;
-    const target = link.getAttribute('target');
-    const destination = new URL(link.href, location.href);
-    if ((!target || target === '_self') && destination.href !== location.href) {
+    if (shouldBlockLink({
+      currentUrl: location.href,
+      href: link.href,
+      target: link.getAttribute('target'),
+      download: link.hasAttribute('download'),
+      button: event.button,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey,
+      altKey: event.altKey
+    })) {
       event.preventDefault(); event.stopImmediatePropagation();
-      showNotice('Ei! Ainda não. Esta página está protegida pelo Viktor.');
+      showNotice(t('notices.exitAttempt'));
       head.classList.add('is-reacting'); setTimeout(() => head.classList.remove('is-reacting'), 1200);
     }
   }, true);
   document.addEventListener('submit', event => {
     if (!session) return;
     const form = event.target;
-    const action = form.getAttribute('action');
-    if (action && new URL(action, location.href).href !== location.href) {
+    const submitter = event.submitter;
+    if (shouldBlockForm({
+      currentUrl: location.href,
+      action: form.action,
+      target: form.target,
+      submitterAction: submitter?.hasAttribute('formaction') ? submitter.formAction : null,
+      submitterTarget: submitter?.hasAttribute('formtarget') ? submitter.formTarget : null
+    })) {
       event.preventDefault(); event.stopImmediatePropagation();
-      showNotice('Este formulário tentaria sair da página protegida.');
+      showNotice(t('notices.formExit'));
     }
   }, true);
   document.addEventListener('keydown', event => {
     if (session && event.altKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
       event.preventDefault(); event.stopImmediatePropagation();
-      showNotice('Ei! Ainda não. O Viktor está protegendo esta página.');
+      showNotice(t('notices.shortcutExit'));
     }
   }, true);
 
-  send({ type: 'VIKTOR_GET_SESSION' }).then(result => {
-    if (!isCurrentContext() || !result) return;
-    setSession(result.session || null);
-    if (result.session) visible = true;
-    const positionKey = `viktorPosition:${location.origin}`;
-    if (result.session?.position) applyPosition(result.session.position);
-    else void chrome.storage.local.get(positionKey).then(data => {
-      if (!isCurrentContext() || session) return;
-      if (data[positionKey]) applyPosition(data[positionKey]);
-      render();
-    }).catch(() => {});
-    render();
-    if (session?.status === 'unlock_pending') showUnlockWait(result.unlockRemainingMs || 0);
-  }).catch(() => { if (isCurrentContext()) showNotice('Não foi possível recuperar o estado da sessão.'); });
-  setInterval(() => { if (isCurrentContext()) updateClock(); }, 1000);
+  void initializeUi();
 })();
