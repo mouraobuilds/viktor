@@ -5,6 +5,7 @@ const test = require('node:test');
 
 const root = path.join(__dirname, '..');
 const floating = fs.readFileSync(path.join(root, 'content', 'floating.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'content', 'floating.css'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 
 test('floating mascot uses the approved ready and locked SVG assets', () => {
@@ -16,4 +17,18 @@ test('floating mascot uses the approved ready and locked SVG assets', () => {
   }
   assert.match(floating, /mascot\.alt = ''/);
   assert.match(floating, /mascot\.setAttribute\('aria-hidden', 'true'\)/);
+});
+
+test('floating interface follows the documented typography, palette, and square-corner system', () => {
+  assert.match(css, /--viktor-font:\s*"Roboto Mono",\s*monospace/);
+  assert.match(css, /--viktor-color-background:\s*#0a0a0a/i);
+  assert.match(css, /--viktor-color-secondary:\s*#141414/i);
+  assert.match(css, /--viktor-color-elevated:\s*#1c1c1c/i);
+  assert.match(css, /--viktor-color-locked:\s*#e53935/i);
+  for (const [, radius] of css.matchAll(/border-radius\s*:\s*([^;]+);/gi)) {
+    assert.equal(radius.trim(), '0', 'all interface corners remain square');
+  }
+  for (const [, family] of css.matchAll(/font-family\s*:\s*([^;]+);/gi)) {
+    assert.equal(family.trim(), 'var(--viktor-font)', 'all interface text uses the brand font');
+  }
 });
