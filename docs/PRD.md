@@ -372,14 +372,16 @@ documentation and permission requirements during implementation.
 viktor/
 ├── manifest.json
 ├── assets/
-│   ├── icons/
-│   │   ├── viktor-16.png
-│   │   ├── viktor-32.png
-│   │   ├── viktor-48.png
-│   │   ├── viktor-128.png
-│   │   ├── viktor-locked-16.png
-│   │   └── viktor-locked-128.png
-│   └── illustrations/
+│   ├── icon-ready.svg
+│   ├── icon-locked.svg
+│   ├── icon16-ready.png
+│   ├── icon32-ready.png
+│   ├── icon48-ready.png
+│   ├── icon128-ready.png
+│   ├── icon16-locked.png
+│   ├── icon32-locked.png
+│   ├── icon48-locked.png
+│   └── icon128-locked.png
 ├── popup/
 │   ├── popup.html
 │   ├── popup.css
