@@ -52,9 +52,13 @@ test('opening settings does not force focus into the language selector', () => {
   assert.doesNotMatch(floating, /viktor-language'\)\.focus\(\)/);
 });
 
-test('floating panel has a localized ko-fi support link', () => {
+test('panel header has an accessible localized ko-fi support action with extra spacing', () => {
   assert.match(floating, /id="viktor-support-link"/);
+  assert.match(floating, /<div class="viktor-header-actions"><a id="viktor-support-link"[^>]*aria-label=""[^>]*><svg[^>]*aria-hidden="true" class="viktor-support-icon"/);
   assert.match(floating, /ko-fi\.com\/mouraobuilds/);
-  assert.match(floating, /id="viktor-support-text"/);
   assert.match(floating, /viktor-support-icon/);
+  assert.match(floating, /\$\('viktor-support-link'\)\.setAttribute\('aria-label', t\('common\.support'\)\)/);
+  assert.match(floating, /\$\('viktor-support-link'\)\.title = t\('common\.support'\)/);
+  assert.doesNotMatch(floating, /<div id="viktor-support">/);
+  assert.match(css, /#viktor-support-link\s*\{[^}]*margin-right:\s*var\(--viktor-space-4\)/s);
 });
