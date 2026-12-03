@@ -25,15 +25,10 @@ All rights not expressly granted under this license are reserved by the Owner.
 Subject to compliance with this license, the Owner grants authorized individuals a limited, non-exclusive, non-transferable, non-sublicensable, and revocable permission to:
 
 - Access and view the Software's source code.
-
 - Study and understand its architecture, implementation, and functionality.
-
 - Evaluate the Software for educational, research, or development purposes.
-
 - Identify bugs, vulnerabilities, and potential improvements.
-
 - Prepare and submit bug fixes, patches, documentation improvements, and feature proposals to the Owner.
-
 - Make temporary or local copies strictly to the extent reasonably necessary to prepare, test, and submit contributions to the Software.
 
 These permissions are granted solely to facilitate collaboration on the original Software.
@@ -47,37 +42,27 @@ Unless expressly authorized in writing by the Owner, you may NOT:
 ### 3.1. Copying and Redistribution
 
 - Reproduce, copy, or distribute the Software, in whole or in substantial part, outside the limited activities permitted under Section 2.
-
 - Publish, upload, mirror, share, or otherwise make the source code available to third parties.
-
 - Distribute modified, unmodified, or compiled versions of the Software.
-
 - Make the Software available through another repository, platform, website, or distribution channel.
 
 ### 3.2. Commercial Use
 
 - Sell, license, sublicense, rent, lease, or otherwise commercially exploit the Software.
-
 - Incorporate the Software or substantial portions of its code into commercial products or services.
-
 - Offer the Software, or derivative versions of it, as a paid or monetized service.
 
 ### 3.3. Derivative Works and Independent Projects
 
 - Create, develop, or distribute independent projects based on the Software.
-
 - Use the Software's source code, or substantial portions thereof, as the foundation for another software product.
-
 - Reuse, adapt, or incorporate substantial portions of the Software's implementation into unrelated projects.
-
 - Develop competing products using the Software's proprietary source code or implementation.
 
 ### 3.4. Intellectual Property and Attribution
 
 - Remove, alter, or obscure copyright notices, proprietary notices, or attribution statements.
-
 - Claim authorship or ownership of the Software or any portion of the Owner's original work.
-
 - Register or claim intellectual property rights in the Owner's original Software.
 
 ## 4. Contributions
@@ -97,15 +82,10 @@ Submitting a contribution does not transfer ownership of the contributor's intel
 The contributor grants the Owner a perpetual, worldwide, non-exclusive, irrevocable, royalty-free, transferable, and sublicensable license to:
 
 - Use and reproduce the contribution.
-
 - Modify and adapt the contribution.
-
 - Create derivative works based on the contribution.
-
 - Incorporate the contribution into the Software.
-
 - Distribute, publish, license, commercialize, and otherwise exploit the contribution as part of the Software or its future versions.
-
 - Use the contribution in commercial and non-commercial versions of the Software.
 
 This grant allows the Owner to maintain, develop, distribute, and commercialize the Software without requiring additional permission or payment to the contributor.
@@ -115,11 +95,8 @@ This grant allows the Owner to maintain, develop, distribute, and commercialize 
 By submitting a contribution, the contributor represents that:
 
 - They have the legal right to submit the contribution.
-
 - The contribution is their original work or they have sufficient authorization to submit it.
-
 - The contribution does not knowingly infringe the intellectual property rights of third parties.
-
 - They have disclosed any applicable third-party licenses or restrictions.
 
 ### 4.4. No Automatic Right to Distribute Contributions
@@ -151,9 +128,7 @@ Any violation of this license automatically terminates the permissions granted t
 Upon termination, the individual or entity must:
 
 - Stop accessing and using the Software under this license.
-
 - Stop reproducing or modifying the Software.
-
 - Delete unauthorized copies of the Software under their control, subject to applicable legal obligations.
 
 Termination does not revoke the contribution license granted to the Owner under Section 4.2.
@@ -198,6 +173,6 @@ If any provision of this license is found unenforceable, the remaining provision
 
 **Viktor Source-Available Collaboration License (VSACL) — Version 1.0**
 
-Copyright (c) 2026 Pedro Victor Braga Mourão. All rights reserved.
+Copyright (c) 2027 Pedro Victor Braga Mourão. All rights reserved.
 
 For commercial licensing, additional permissions, or other authorization, contact the Owner.
