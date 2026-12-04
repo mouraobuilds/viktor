@@ -12,5 +12,9 @@
     "prettier-plugin-css-order",
     "prettier-plugin-packagejson",
     "prettier-plugin-sort-json"
-  ]
+  ],
+  "semi": true,
+  "singleQuote": false,
+  "tabWidth": 2,
+  "trailingComma": "all"
 }
