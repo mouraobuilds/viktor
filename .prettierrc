@@ -4,7 +4,7 @@
       "files": "manifest.json",
       "options": {
         "jsonRecursiveSort": true,
-        "jsonSortOrder": "{\"manifest_version\": \"none\", \"name\": \"none\", \"short_name\": \"none\", \"version\": \"none\", \"/.*/\": \"lexical\"}"
+        "jsonSortOrder": "{\"manifest_version\": \"none\", \"name\": \"none\", \"short_name\": \"none\", \"description\": \"none\", \"version\": \"none\", \"/.*/\": \"lexical\"}"
       }
     }
   ],
