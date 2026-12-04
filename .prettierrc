@@ -1,4 +1,13 @@
 {
+  "overrides": [
+    {
+      "files": "manifest.json",
+      "options": {
+        "jsonRecursiveSort": true,
+        "jsonSortOrder": "{\"manifest_version\": \"none\", \"name\": \"none\", \"short_name\": \"none\", \"version\": \"none\", \"/.*/\": \"lexical\"}"
+      }
+    }
+  ],
   "plugins": [
     "prettier-plugin-css-order",
     "prettier-plugin-packagejson",
