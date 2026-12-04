@@ -1,33 +1,24 @@
 {
   "manifest_version": 3,
-  "default_locale": "en_US",
   "name": "__MSG_extensionName__",
   "version": "0.1.0",
-  "description": "__MSG_extensionDescription__",
-  "permissions": ["storage", "tabs", "alarms", "webNavigation", "scripting"],
-  "host_permissions": ["http://*/*", "https://*/*"],
+  "short-name": "Viktor",
+  "action": {
+    "default_icon": {
+      "128": "assets/icon128-ready.png",
+      "16": "assets/icon16-ready.png",
+      "32": "assets/icon32-ready.png",
+      "48": "assets/icon48-ready.png"
+    },
+    "default_title": "__MSG_actionTitle__"
+  },
   "background": {
     "service_worker": "background/service-worker.js",
     "type": "module"
   },
-  "action": {
-    "default_title": "__MSG_actionTitle__",
-    "default_icon": {
-      "16": "assets/icon16-ready.png",
-      "32": "assets/icon32-ready.png",
-      "48": "assets/icon48-ready.png",
-      "128": "assets/icon128-ready.png"
-    }
-  },
-  "icons": {
-    "16": "assets/icon16-ready.png",
-    "32": "assets/icon32-ready.png",
-    "48": "assets/icon48-ready.png",
-    "128": "assets/icon128-ready.png"
-  },
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*"],
+      "css": ["content/floating.css"],
       "js": [
         "shared/session-model.js",
         "shared/unlock-state.js",
@@ -36,18 +27,28 @@
         "shared/ui-catalog.js",
         "content/floating.js"
       ],
-      "css": ["content/floating.css"],
+      "matches": ["http://*/*", "https://*/*"],
       "run_at": "document_idle"
     }
   ],
+  "default_locale": "en_US",
+  "description": "__MSG_extensionDescription__",
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "icons": {
+    "128": "assets/icon128-ready.png",
+    "16": "assets/icon16-ready.png",
+    "32": "assets/icon32-ready.png",
+    "48": "assets/icon48-ready.png"
+  },
+  "permissions": ["storage", "tabs", "alarms", "webNavigation", "scripting"],
   "web_accessible_resources": [
     {
+      "matches": ["http://*/*", "https://*/*"],
       "resources": [
         "data/*/ui.json",
         "assets/icon-ready.svg",
         "assets/icon-locked.svg"
-      ],
-      "matches": ["http://*/*", "https://*/*"]
+      ]
     }
   ]
 }
