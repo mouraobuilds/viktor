@@ -1,4 +1,6 @@
 {
+  "accessibility": { "closePanel": "Close panel", "panel": "Viktor panel" },
+  "background": { "actionTitle": "Viktor", "recoveryBadge": "ERR" },
   "common": {
     "close": "Close",
     "loading": "Loading…",
@@ -7,6 +9,32 @@
     "settingsSaved": "Language preference saved.",
     "settingsSaveFailed": "Could not save language preference.",
     "support": "Help Viktor's development"
+  },
+  "errors": {
+    "stateRefresh": "Could not refresh the session state.",
+    "cancelUnlock": "Could not cancel the request. Reopen the panel to check the state.",
+    "startSession": "Could not start the session. Try again.",
+    "confirmUnlock": "Could not confirm the unlock. Try again.",
+    "unlock": "Could not unlock the page.",
+    "requestUnlock": "Could not request an unlock. Try again.",
+    "requestUnlockFailed": "Could not request an unlock.",
+    "sessionState": "Could not restore the session state.",
+    "unsupportedPage": "This page is not supported.",
+    "alreadyActive": "This page already has an active session.",
+    "noActiveSession": "There is no active session.",
+    "expiredSession": "The session has already expired.",
+    "unlockDelay": "Wait until the 10-second delay ends before confirming.",
+    "unknownMessage": "Unknown message.",
+    "recoveryFailed": "Viktor: failed to recover a session"
+  },
+  "notices": {
+    "exitAttempt": "Hey! This page is protected by Viktor. Get back to your task.",
+    "formExit": "This form would leave the protected page.",
+    "shortcutExit": "Not yet! Viktor is protecting this page.",
+    "taskComplete": "Well done! Your session is complete.",
+    "activated": "Viktor is on. Your focus is protected.",
+    "unlocked": "Page unlocked.",
+    "expired": "Well done! Time is up."
   },
   "panel": {
     "mascotOpen": "Open Viktor",
@@ -30,33 +58,5 @@
     "waitSeconds": "Wait {seconds} seconds before confirming.",
     "unlockReady": "You can now confirm the unlock.",
     "checkUnlock": "Could not verify. Reopen the panel."
-  },
-  "notices": {
-    "exitAttempt": "Hey! This page is protected by Viktor. Get back to your task.",
-    "formExit": "This form would leave the protected page.",
-    "shortcutExit": "Not yet! Viktor is protecting this page.",
-    "taskComplete": "Well done! Your session is complete.",
-    "activated": "Viktor is on. Your focus is protected.",
-    "unlocked": "Page unlocked.",
-    "expired": "Well done! Time is up."
-  },
-  "errors": {
-    "stateRefresh": "Could not refresh the session state.",
-    "cancelUnlock": "Could not cancel the request. Reopen the panel to check the state.",
-    "startSession": "Could not start the session. Try again.",
-    "confirmUnlock": "Could not confirm the unlock. Try again.",
-    "unlock": "Could not unlock the page.",
-    "requestUnlock": "Could not request an unlock. Try again.",
-    "requestUnlockFailed": "Could not request an unlock.",
-    "sessionState": "Could not restore the session state.",
-    "unsupportedPage": "This page is not supported.",
-    "alreadyActive": "This page already has an active session.",
-    "noActiveSession": "There is no active session.",
-    "expiredSession": "The session has already expired.",
-    "unlockDelay": "Wait until the 10-second delay ends before confirming.",
-    "unknownMessage": "Unknown message.",
-    "recoveryFailed": "Viktor: failed to recover a session"
-  },
-  "accessibility": { "closePanel": "Close panel", "panel": "Viktor panel" },
-  "background": { "actionTitle": "Viktor", "recoveryBadge": "ERR" }
+  }
 }

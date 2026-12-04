@@ -1,5 +1,4 @@
 {
-  "version": 2,
   "skills": {
     "chrome-extensions": {
       "source": "GoogleChrome/modern-web-guidance",
@@ -99,5 +98,6 @@
       "skillPath": "skills/using-agent-skills/SKILL.md",
       "computedHash": "741fa4facdd7970231184d621f4c5eaa5c52dedc3cf53e87b25f9daf4873d2cc"
     }
-  }
+  },
+  "version": 2
 }

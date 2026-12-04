@@ -36,22 +36,22 @@ O projeto não usa TypeScript; portanto, não serão adicionados interfaces/clas
 
 ```json
 {
+  "accessibility": {},
+  "background": {},
   "common": {
     "close": "Fechar",
     "loading": "Carregando…"
+  },
+  "errors": {},
+  "notices": {
+    "unlockWait": "Aguarde {seconds} segundos para confirmar."
   },
   "panel": {
     "title": "Viktor",
     "readyStatus": "Pronto para proteger seu foco.",
     "lockedStatus": "Protegendo sua atenção.",
     "timerLabel": "Cronômetro"
-  },
-  "notices": {
-    "unlockWait": "Aguarde {seconds} segundos para confirmar."
-  },
-  "errors": {},
-  "accessibility": {},
-  "background": {}
+  }
 }
 ```
 
