@@ -2,7 +2,7 @@
   "name": "Viktor - Focus Lock",
   "version": "1.0.0",
   "description": "Chrome manifest-v3 extension to focus lock on a specific webpage.",
-  "main": "index.js",
+  "main": "background/service-worker.js",
   "directories": {
     "doc": "docs",
     "test": "tests"
@@ -29,7 +29,7 @@
     "lock",
     "manifest-v3"
   ],
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/mouraobuilds/viktor/issues"
   },
