@@ -1,5 +1,4 @@
 (() => {
-  const LOCALE_PATTERN = /^[a-z]{2}-[A-Z]{2}$/;
   const DEFAULT_LOCALE = "en-US";
   const LOCALE_STORAGE_KEY = "viktorUiLocale";
   const AVAILABLE_LOCALES = Object.freeze([
