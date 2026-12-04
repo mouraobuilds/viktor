@@ -8,16 +8,36 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "format": "prettier --write \"**/*.{js,json,css,md}\"",
+    "lint": "eslint \"**/*.{js,mjs,cjs}\" --quiet",
+    "lint:fix": "eslint \"**/*.{js,mjs,cjs}\" --fix --quiet"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mouraobuilds/viktor.git"
   },
-  "keywords": ["css"],
+  "keywords": [
+    "chrome",
+    "chrome-extension",
+    "chrome-extensions",
+    "css",
+    "extension",
+    "extension-chrome",
+    "focus",
+    "javascript",
+    "lock",
+    "manifest-v3"
+  ],
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/mouraobuilds/viktor/issues"
   },
-  "homepage": "https://github.com/mouraobuilds/viktor#readme"
+  "homepage": "https://github.com/mouraobuilds/viktor#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "3.10.2"
+  }
 }
