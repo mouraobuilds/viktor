@@ -39,13 +39,13 @@ protect your focus."
 
 ### 1.4 Target audience
 
--   Students studying from online materials.
--   University students working with research papers and learning
-    platforms.
--   Professionals using browser-based tools and documents.
--   Writers and researchers who need to remain on a specific page.
--   Anyone doing long browser tasks who wants fewer impulsive navigation
-    exits.
+- Students studying from online materials.
+- University students working with research papers and learning
+  platforms.
+- Professionals using browser-based tools and documents.
+- Writers and researchers who need to remain on a specific page.
+- Anyone doing long browser tasks who wants fewer impulsive navigation
+  exits.
 
 ## 2. Product Principles
 
@@ -69,29 +69,29 @@ protect your focus."
 
 ### 3.1 MVP goals
 
--   Recognizable Viktor mascot.
--   Toolbar action to activate Viktor on the current tab.
--   Floating mascot on supported web pages.
--   Compact panel that opens beside the mascot.
--   Indefinite and timed focus modes.
--   Ten-second deliberate manual-unlock flow.
--   Persistent session state.
--   Best-effort navigation protection.
--   Best-effort recovery after tab closure or browser restart.
--   Clear messages when protection is triggered or recovery is
-    attempted.
+- Recognizable Viktor mascot.
+- Toolbar action to activate Viktor on the current tab.
+- Floating mascot on supported web pages.
+- Compact panel that opens beside the mascot.
+- Indefinite and timed focus modes.
+- Ten-second deliberate manual-unlock flow.
+- Persistent session state.
+- Best-effort navigation protection.
+- Best-effort recovery after tab closure or browser restart.
+- Clear messages when protection is triggered or recovery is
+  attempted.
 
 ### 3.2 Out of scope for MVP
 
--   Guaranteed prevention of closing Chrome or terminating its process.
--   Guaranteed prevention of extension disablement or removal.
--   Operating-system-level controls.
--   Account creation, cloud sync, or remote session storage.
--   Social features, leaderboards, or public productivity profiles.
--   Advanced analytics and achievements.
--   Browsers other than Chrome.
--   Blocking normal interaction with page content (typing, selecting
-    text, scrolling, or using site controls).
+- Guaranteed prevention of closing Chrome or terminating its process.
+- Guaranteed prevention of extension disablement or removal.
+- Operating-system-level controls.
+- Account creation, cloud sync, or remote session storage.
+- Social features, leaderboards, or public productivity profiles.
+- Advanced analytics and achievements.
+- Browsers other than Chrome.
+- Blocking normal interaction with page content (typing, selecting
+  text, scrolling, or using site controls).
 
 ### 3.3 Roadmap
 
@@ -129,18 +129,18 @@ on the current tab. It must not automatically lock the page.
 
 ### 4.2 Mascot activation and persistence
 
--   The mascot is injected into the current tab after the toolbar action
-    is clicked.
--   It remains visible when the panel is closed.
--   It should reappear after same-tab navigation when the destination
-    allows content-script injection.
--   It should retain its position across supported same-tab navigations.
--   It should be draggable.
--   Default position: near the bottom-right corner, with safe viewport
-    spacing.
--   Position should be stored per tab/session where practical.
--   On restricted Chrome pages or pages that disallow injection, Viktor
-    must explain that the page is unsupported.
+- The mascot is injected into the current tab after the toolbar action
+  is clicked.
+- It remains visible when the panel is closed.
+- It should reappear after same-tab navigation when the destination
+  allows content-script injection.
+- It should retain its position across supported same-tab navigations.
+- It should be draggable.
+- Default position: near the bottom-right corner, with safe viewport
+  spacing.
+- Position should be stored per tab/session where practical.
+- On restricted Chrome pages or pages that disallow injection, Viktor
+  must explain that the page is unsupported.
 
 ### 4.3 Floating panel
 
@@ -156,14 +156,14 @@ Closing the panel must not end or pause a session.
 
 ### 4.4 Indefinite mode
 
--   No end time or countdown.
--   Session remains active until manually unlocked or handled through a
-    documented exception/recovery path.
--   Reloading the page must not reset the session.
--   Switching tabs must not pause the session.
--   Same-tab navigation should be blocked or reverted where supported.
--   Closing the tab triggers best-effort recovery.
--   Restarting Chrome triggers best-effort restoration.
+- No end time or countdown.
+- Session remains active until manually unlocked or handled through a
+  documented exception/recovery path.
+- Reloading the page must not reset the session.
+- Switching tabs must not pause the session.
+- Same-tab navigation should be blocked or reverted where supported.
+- Closing the tab triggers best-effort recovery.
+- Restarting Chrome triggers best-effort restoration.
 
 ### 4.5 Timer mode
 
@@ -255,55 +255,58 @@ user.
 
 ### 5.2 Visual states
 
-  ------------------------------------------------------------------------
-  State                   Appearance               Meaning
-  ----------------------- ------------------------ -----------------------
-  Ready / prepared        Black head, white facial Available to start a
-                          details                  session
+---
 
-  Locked                  Black head, red facial   Protection is active
-                          details                  
+State Appearance Meaning
 
-  Exit attempt            Red reaction or subtle   Viktor detected an
-                          animation                attempted exit
+---
 
-  Unlock pending          Subtle                   User requested an
-                          countdown/confirmation   unlock
-                          treatment                
+Ready / prepared Black head, white facial Available to start a
+details session
 
-  Completed               Return to white facial   Session ended
-                          details                  
-  ------------------------------------------------------------------------
+Locked Black head, red facial Protection is active
+details
+
+Exit attempt Red reaction or subtle Viktor detected an
+animation attempted exit
+
+Unlock pending Subtle User requested an
+countdown/confirmation unlock
+treatment
+
+Completed Return to white facial Session ended
+details
+------------------------------------------------------------------------
 
 Do not rely on color alone; provide accessible status labels.
 
 ### 5.3 Interface direction
 
--   Dark, minimal, modern, geometric.
--   Black and charcoal surfaces.
--   White text and facial details.
--   Red as the primary locked-state accent.
--   High contrast and readable typography.
--   Compact panels and short animations.
--   Avoid visual clutter and large overlays.
+- Dark, minimal, modern, geometric.
+- Black and charcoal surfaces.
+- White text and facial details.
+- Red as the primary locked-state accent.
+- High contrast and readable typography.
+- Compact panels and short animations.
+- Avoid visual clutter and large overlays.
 
 ### 5.4 Accessibility
 
--   Maintain readable contrast.
--   Provide text labels for state changes.
--   Do not communicate status only through color.
--   Give controls clear accessible names.
--   Support keyboard access to extension controls where practical.
--   Respect reduced-motion preferences.
+- Maintain readable contrast.
+- Provide text labels for state changes.
+- Do not communicate status only through color.
+- Give controls clear accessible names.
+- Support keyboard access to extension controls where practical.
+- Respect reduced-motion preferences.
 
 ## 6. Technical Architecture
 
 ### 6.1 Platform and stack
 
--   Google Chrome.
--   Chrome Extensions Manifest V3.
--   JavaScript, HTML, and CSS initially.
--   No backend required for core functionality.
+- Google Chrome.
+- Chrome Extensions Manifest V3.
+- JavaScript, HTML, and CSS initially.
+- No backend required for core functionality.
 
 ### 6.2 Components
 
@@ -331,44 +334,44 @@ of truth, not in-memory variables.
 Use only APIs required by implemented features. Verify current Chrome
 documentation and permission requirements during implementation.
 
--   `chrome.storage` --- persistent settings and sessions.
--   `chrome.alarms` --- timer and recovery scheduling.
--   `chrome.tabs` --- tab lookup, creation, update, and removal events.
--   `chrome.scripting` --- programmatic injection where permitted.
--   `chrome.webNavigation` --- navigation event observation.
--   `chrome.declarativeNetRequest` --- carefully scoped request rules
-    where suitable.
--   `chrome.runtime` --- messaging and lifecycle events.
--   `chrome.action` --- toolbar action and icon state.
--   `chrome.notifications` --- notifications, if needed.
+- `chrome.storage` --- persistent settings and sessions.
+- `chrome.alarms` --- timer and recovery scheduling.
+- `chrome.tabs` --- tab lookup, creation, update, and removal events.
+- `chrome.scripting` --- programmatic injection where permitted.
+- `chrome.webNavigation` --- navigation event observation.
+- `chrome.declarativeNetRequest` --- carefully scoped request rules
+  where suitable.
+- `chrome.runtime` --- messaging and lifecycle events.
+- `chrome.action` --- toolbar action and icon state.
+- `chrome.notifications` --- notifications, if needed.
 
 ### 6.4 Manifest V3 constraints
 
--   The background service worker may be terminated while idle. Never
-    rely on in-memory state as the only session record.
--   Persist state and reconstruct it when the service worker starts.
--   Use absolute timestamps for timers.
--   Verify API permissions, lifecycle rules, and restrictions before
-    implementation.
--   Content scripts cannot be injected into all pages. Restricted pages
-    such as `chrome://` pages and some Chrome Web Store pages are not
-    normal injection targets.
--   `chrome.webNavigation` reports navigation events; it is not a
-    universal cancellation API.
--   `chrome.tabs.onRemoved` detects a tab after it has been removed; it
-    cannot prevent closing.
--   `beforeunload` and similar page mechanisms are not reliable
-    guarantees.
--   `declarativeNetRequest` has scope and capability constraints. Do not
-    assume it can cancel every navigation or distinguish every browser
-    navigation scenario.
--   Users can disable or uninstall the extension, close Chrome,
-    terminate the browser process, or use external mechanisms. Viktor
-    cannot prevent these actions.
+- The background service worker may be terminated while idle. Never
+  rely on in-memory state as the only session record.
+- Persist state and reconstruct it when the service worker starts.
+- Use absolute timestamps for timers.
+- Verify API permissions, lifecycle rules, and restrictions before
+  implementation.
+- Content scripts cannot be injected into all pages. Restricted pages
+  such as `chrome://` pages and some Chrome Web Store pages are not
+  normal injection targets.
+- `chrome.webNavigation` reports navigation events; it is not a
+  universal cancellation API.
+- `chrome.tabs.onRemoved` detects a tab after it has been removed; it
+  cannot prevent closing.
+- `beforeunload` and similar page mechanisms are not reliable
+  guarantees.
+- `declarativeNetRequest` has scope and capability constraints. Do not
+  assume it can cancel every navigation or distinguish every browser
+  navigation scenario.
+- Users can disable or uninstall the extension, close Chrome,
+  terminate the browser process, or use external mechanisms. Viktor
+  cannot prevent these actions.
 
 ### 6.5 Suggested project structure
 
-``` text
+```text
 viktor/
 ├── manifest.json
 ├── assets/
@@ -413,61 +416,64 @@ implementation over premature abstraction.
 
 ### 7.1 Session record
 
-  -----------------------------------------------------------------------
-  Field                   Type                    Description
-  ----------------------- ----------------------- -----------------------
-  `sessionId`             string                  Stable unique session
-                                                  identifier
+---
 
-  `tabId`                 number or null          Current associated tab
-                                                  ID
+Field Type Description
 
-  `originalUrl`           string                  URL selected for
-                                                  protection
+---
 
-  `mode`                  enum                    `indefinite` or `timer`
+`sessionId` string Stable unique session
+identifier
 
-  `status`                enum                    `prepared`, `locked`,
-                                                  `unlock_pending`,
-                                                  `completed`,
-                                                  `recovery_pending`,
-                                                  `recovery_failed`
+`tabId` number or null Current associated tab
+ID
 
-  `startedAt`             number                  Start timestamp in
-                                                  epoch milliseconds
+`originalUrl` string URL selected for
+protection
 
-  `endsAt`                number or null          Timer end timestamp;
-                                                  null for indefinite
+`mode` enum `indefinite` or `timer`
 
-  `recoveryEnabled`       boolean                 Whether recovery is
-                                                  enabled
+`status` enum `prepared`, `locked`,
+`unlock_pending`,
+`completed`,
+`recovery_pending`,
+`recovery_failed`
 
-  `position`              object                  Mascot position,
-                                                  preferably
-                                                  viewport-relative
+`startedAt` number Start timestamp in
+epoch milliseconds
 
-  `unlockRequestedAt`     number or null          Timestamp when unlock
-                                                  wait began
+`endsAt` number or null Timer end timestamp;
+null for indefinite
 
-  `lastKnownUrl`          string                  Most recently known
-                                                  protected URL
+`recoveryEnabled` boolean Whether recovery is
+enabled
 
-  `recoveryAttemptId`     string or null          Idempotency key for a
-                                                  recovery attempt
-  -----------------------------------------------------------------------
+`position` object Mascot position,
+preferably
+viewport-relative
+
+`unlockRequestedAt` number or null Timestamp when unlock
+wait began
+
+`lastKnownUrl` string Most recently known
+protected URL
+
+`recoveryAttemptId` string or null Idempotency key for a
+recovery attempt
+-----------------------------------------------------------------------
 
 ### 7.2 Session invariants
 
--   `sessionId`, not `tabId`, is the stable session identity.
--   A closed tab does not automatically mean the session completed.
--   Timer state is derived from `endsAt`.
--   A timer session with `endsAt <= now` is completed during startup
-    reconciliation.
--   Closing the panel does not change session status.
--   Switching tabs does not pause a timer.
--   Recovery must not create multiple replacement tabs for one session.
--   A service-worker restart must not silently complete a locked
-    session.
+- `sessionId`, not `tabId`, is the stable session identity.
+- A closed tab does not automatically mean the session completed.
+- Timer state is derived from `endsAt`.
+- A timer session with `endsAt <= now` is completed during startup
+  reconciliation.
+- Closing the panel does not change session status.
+- Switching tabs does not pause a timer.
+- Recovery must not create multiple replacement tabs for one session.
+- A service-worker restart must not silently complete a locked
+  session.
 
 ### 7.3 Storage
 
@@ -549,49 +555,52 @@ the README and user-facing copy.
 
 ### 9.2 Privacy principles
 
--   No account required for core functionality.
--   No remote server required for core sessions.
--   Session data stays local by default.
--   Do not collect page contents, passwords, form contents, or unrelated
-    browsing history.
--   Do not sell or share user data.
--   Future analytics must be optional, transparent, and separately
-    specified.
+- No account required for core functionality.
+- No remote server required for core sessions.
+- Session data stays local by default.
+- Do not collect page contents, passwords, form contents, or unrelated
+  browsing history.
+- Do not sell or share user data.
+- Future analytics must be optional, transparent, and separately
+  specified.
 
 ## 10. Notifications and Product Copy
 
 Use concise, respectful language.
 
-  -----------------------------------------------------------------------
-  Situation                           Suggested message
-  ----------------------------------- -----------------------------------
-  Ready                               "Viktor is ready to protect your
-                                      focus."
+---
 
-  Lock started                        "Page protected. Stay focused."
+Situation Suggested message
 
-  Exit attempt                        "Hey! This page is protected. You
-                                      chose to focus here."
+---
 
-  Unlock pending                      "Unlock requested. You can confirm
-                                      in a few seconds."
+Ready "Viktor is ready to protect your
+focus."
 
-  Session completed                   "Mission accomplished! Your focus
-                                      session is complete."
+Lock started "Page protected. Stay focused."
 
-  Recovery started                    "This tab was closed. Viktor is
-                                      trying to restore your session."
+Exit attempt "Hey! This page is protected. You
+chose to focus here."
 
-  Recovery succeeded                  "Your focus session has been
-                                      restored."
+Unlock pending "Unlock requested. You can confirm
+in a few seconds."
 
-  Recovery failed                     "Viktor couldn't restore this tab.
-                                      Your session information was
-                                      preserved where possible."
+Session completed "Mission accomplished! Your focus
+session is complete."
 
-  Unsupported page                    "Viktor can't protect this Chrome
-                                      page."
-  -----------------------------------------------------------------------
+Recovery started "This tab was closed. Viktor is
+trying to restore your session."
+
+Recovery succeeded "Your focus session has been
+restored."
+
+Recovery failed "Viktor couldn't restore this tab.
+Your session information was
+preserved where possible."
+
+Unsupported page "Viktor can't protect this Chrome
+page."
+-----------------------------------------------------------------------
 
 Avoid guilt-based language, threats, or messages implying the user has
 lost control of their computer.
@@ -600,17 +609,19 @@ lost control of their computer.
 
 Initial defaults:
 
-  Setting                   Default
-  ------------------------- -----------------------------------------------
-  UI language               Brazilian Portuguese (`pt-BR`)
-  Manual unlock delay       10 seconds
-  Mascot default position   Bottom-right
-  Mascot draggable          Enabled
-  Show timer while locked   Enabled
-  Completion notification   Enabled
-  Session recovery          Enabled
-  Animations                Enabled, respecting reduced-motion preference
-  Default timer preset      25 minutes
+Setting Default
+
+---
+
+UI language Brazilian Portuguese (`pt-BR`)
+Manual unlock delay 10 seconds
+Mascot default position Bottom-right
+Mascot draggable Enabled
+Show timer while locked Enabled
+Completion notification Enabled
+Session recovery Enabled
+Animations Enabled, respecting reduced-motion preference
+Default timer preset 25 minutes
 
 Keep MVP settings minimal. Do not expose settings that have no
 implemented behavior.
@@ -620,169 +631,175 @@ implemented behavior.
 The MVP is not complete until these scenarios have been tested in
 Chrome.
 
-  -----------------------------------------------------------------------
-  Scenario                            Expected result
-  ----------------------------------- -----------------------------------
-  Install unpacked extension          Loads without manifest errors
+---
 
-  Click toolbar action on supported   Mascot appears
-  page                                
+Scenario Expected result
 
-  Click mascot                        Compact panel opens beside it
+---
 
-  Close panel                         Mascot remains; session unchanged
+Install unpacked extension Loads without manifest errors
 
-  Start indefinite mode               Locked session has no end timestamp
+Click toolbar action on supported Mascot appears
+page
 
-  Start timer mode                    Correct `endsAt` is stored
+Click mascot Compact panel opens beside it
 
-  Switch browser tabs                 Timer continues
+Close panel Mascot remains; session unchanged
 
-  Reload protected page               Session is restored
+Start indefinite mode Locked session has no end timestamp
 
-  Navigate within same page           Normal in-page interactions
-                                      continue
+Start timer mode Correct `endsAt` is stored
 
-  Attempt same-tab navigation         Prevented or recovered where
-                                      supported
+Switch browser tabs Timer continues
 
-  Trigger exit attempt                Mascot reacts and message appears
+Reload protected page Session is restored
 
-  Request manual unlock               Ten-second delay begins
+Navigate within same page Normal in-page interactions
+continue
 
-  Confirm before ten seconds          Confirmation remains disabled
+Attempt same-tab navigation Prevented or recovered where
+supported
 
-  Cancel unlock request               Session remains locked
+Trigger exit attempt Mascot reacts and message appears
 
-  Confirm after ten seconds           Session unlocks
+Request manual unlock Ten-second delay begins
 
-  Timer reaches zero                  Session unlocks automatically
+Confirm before ten seconds Confirmation remains disabled
 
-  Close locked tab                    Recovery is attempted and user
-                                      notified
+Cancel unlock request Session remains locked
 
-  Recovery creates new tab            Existing session is reassociated;
-                                      no duplicate tab
+Confirm after ten seconds Session unlocks
 
-  Restart Chrome                      Unexpired sessions are reconciled;
-                                      restoration attempted
+Timer reaches zero Session unlocks automatically
 
-  Restart after timer expiration      Expired session is finalized
+Close locked tab Recovery is attempted and user
+notified
 
-  Open restricted Chrome page         Unsupported-page feedback appears
+Recovery creates new tab Existing session is reassociated;
+no duplicate tab
 
-  Open multiple protected tabs        Sessions remain independent
+Restart Chrome Unexpired sessions are reconciled;
+restoration attempted
 
-  Disable extension or terminate      No claim that protection/recovery
-  Chrome                              is guaranteed
-  -----------------------------------------------------------------------
+Restart after timer expiration Expired session is finalized
+
+Open restricted Chrome page Unsupported-page feedback appears
+
+Open multiple protected tabs Sessions remain independent
+
+Disable extension or terminate No claim that protection/recovery
+Chrome is guaranteed
+-----------------------------------------------------------------------
 
 ### 12.1 Test website categories
 
--   Static article page.
--   Multi-page documentation site.
--   Single-page application.
--   Page with forms.
--   Page with embedded media.
--   Page with downloads.
--   Page with authentication.
--   Long document or PDF viewer, where supported.
--   Restricted Chrome pages, to verify graceful failure.
+- Static article page.
+- Multi-page documentation site.
+- Single-page application.
+- Page with forms.
+- Page with embedded media.
+- Page with downloads.
+- Page with authentication.
+- Long document or PDF viewer, where supported.
+- Restricted Chrome pages, to verify graceful failure.
 
 ### 12.2 Quality requirements
 
--   No uncaught errors during normal start, lock, unlock, or recovery.
--   No duplicate mascot or panel after reload.
--   No duplicate recovery tabs for one session.
--   No timer drift caused by inactive tabs or service-worker suspension.
--   No broad request blocking that breaks unrelated resources.
--   Clear state recovery after service-worker restart.
--   Accessible controls and readable status messages.
+- No uncaught errors during normal start, lock, unlock, or recovery.
+- No duplicate mascot or panel after reload.
+- No duplicate recovery tabs for one session.
+- No timer drift caused by inactive tabs or service-worker suspension.
+- No broad request blocking that breaks unrelated resources.
+- Clear state recovery after service-worker restart.
+- Accessible controls and readable status messages.
 
 ## 13. Development Milestones
 
 ### Milestone 1 --- Project foundation
 
--   Create Manifest V3 structure.
--   Add toolbar action.
--   Establish messaging between popup, content script, and service
-    worker.
--   Add local storage abstraction.
--   Load unpacked extension in Chrome.
+- Create Manifest V3 structure.
+- Add toolbar action.
+- Establish messaging between popup, content script, and service
+  worker.
+- Add local storage abstraction.
+- Load unpacked extension in Chrome.
 
 ### Milestone 2 --- Brand and interface
 
--   Create official mascot assets for ready and locked states.
--   Implement floating mascot.
--   Implement draggable positioning.
--   Implement adjacent panel.
--   Implement responsive and accessible states.
+- Create official mascot assets for ready and locked states.
+- Implement floating mascot.
+- Implement draggable positioning.
+- Implement adjacent panel.
+- Implement responsive and accessible states.
 
 ### Milestone 3 --- Session engine
 
--   Implement session data model.
--   Implement indefinite mode.
--   Implement timer mode using `endsAt`.
--   Implement manual unlock delay.
--   Implement completion behavior.
--   Add state reconciliation after service-worker restart.
+- Implement session data model.
+- Implement indefinite mode.
+- Implement timer mode using `endsAt`.
+- Implement manual unlock delay.
+- Implement completion behavior.
+- Add state reconciliation after service-worker restart.
 
 ### Milestone 4 --- Protection
 
--   Implement page-level navigation handling.
--   Evaluate browser-level protection mechanisms.
--   Preserve normal page interactions.
--   Implement throttled exit reactions.
--   Document unsupported scenarios.
+- Implement page-level navigation handling.
+- Evaluate browser-level protection mechanisms.
+- Preserve normal page interactions.
+- Implement throttled exit reactions.
+- Document unsupported scenarios.
 
 ### Milestone 5 --- Recovery
 
--   Implement tab-close detection.
--   Implement idempotent tab recreation.
--   Implement session reassociation.
--   Implement browser-startup reconciliation.
--   Add recovery notifications and failure states.
+- Implement tab-close detection.
+- Implement idempotent tab recreation.
+- Implement session reassociation.
+- Implement browser-startup reconciliation.
+- Add recovery notifications and failure states.
 
 ### Milestone 6 --- Validation
 
--   Run acceptance tests.
--   Test representative site categories.
--   Fix compatibility and lifecycle bugs.
--   Review permissions and privacy.
--   Prepare release notes and installation instructions.
+- Run acceptance tests.
+- Test representative site categories.
+- Fix compatibility and lifecycle bugs.
+- Review permissions and privacy.
+- Prepare release notes and installation instructions.
 
 ## 14. Risks and Mitigations
 
-  -----------------------------------------------------------------------
-  Risk                    Impact                  Mitigation
-  ----------------------- ----------------------- -----------------------
-  Chrome has no API to    Tab can close           Best-effort recovery
-  prevent every tab close                         
+---
 
-  Service worker can be   In-memory state can be  Persist state and
-  suspended               lost                    reconcile on startup
+Risk Impact Mitigation
 
-  Some pages prohibit     Mascot cannot appear    Detect and explain
-  script injection                                unsupported pages
+---
 
-  Navigation APIs do not  Some exits may not be   Layered protection and
-  universally cancel      intercepted             honest claims
-  navigation                                      
+Chrome has no API to Tab can close Best-effort recovery
+prevent every tab close
 
-  Broad network rules     Website functionality   Narrow rules, careful
-  break site resources    fails                   testing
+Service worker can be In-memory state can be Persist state and
+suspended lost reconcile on startup
 
-  SPA routing is complex  False positives or      Test history and
-                          missed exits            same-document
-                                                  navigation
+Some pages prohibit Mascot cannot appear Detect and explain
+script injection unsupported pages
 
-  Browser or extension is Recovery may not run    Explain limits;
-  disabled                                        preserve data where
-                                                  possible
+Navigation APIs do not Some exits may not be Layered protection and
+universally cancel intercepted honest claims
+navigation
 
-  Mascot overlays         Poor usability          Draggable position and
-  important controls                              compact UI
-  -----------------------------------------------------------------------
+Broad network rules Website functionality Narrow rules, careful
+break site resources fails testing
+
+SPA routing is complex False positives or Test history and
+missed exits same-document
+navigation
+
+Browser or extension is Recovery may not run Explain limits;
+disabled preserve data where
+possible
+
+Mascot overlays Poor usability Draggable position and
+important controls compact UI
+-----------------------------------------------------------------------
 
 ## 15. Product Success Metrics
 
@@ -822,21 +839,21 @@ limitations explicitly rather than claiming unsupported guarantees.
 
 ### Engineering rules
 
--   Use `sessionId` as stable identity; never use `tabId` as session
-    identity.
--   Persist state before relying on it across service-worker suspension.
--   Use `endsAt` for timer calculations.
--   Make recovery idempotent.
--   Avoid broad `declarativeNetRequest` rules that block all requests
-    from a tab.
--   Do not block normal interaction with the protected page.
--   Do not use deceptive or coercive UI.
--   Keep permissions minimal and explain each permission.
--   Handle restricted pages gracefully.
--   Keep UI in Brazilian Portuguese initially, while code identifiers
-    and this PRD remain in English.
--   Prefer small modules with clear responsibilities over premature
-    abstraction.
+- Use `sessionId` as stable identity; never use `tabId` as session
+  identity.
+- Persist state before relying on it across service-worker suspension.
+- Use `endsAt` for timer calculations.
+- Make recovery idempotent.
+- Avoid broad `declarativeNetRequest` rules that block all requests
+  from a tab.
+- Do not block normal interaction with the protected page.
+- Do not use deceptive or coercive UI.
+- Keep permissions minimal and explain each permission.
+- Handle restricted pages gracefully.
+- Keep UI in Brazilian Portuguese initially, while code identifiers
+  and this PRD remain in English.
+- Prefer small modules with clear responsibilities over premature
+  abstraction.
 
 ### Definition of done for each milestone
 

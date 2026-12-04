@@ -140,15 +140,15 @@ Nenhuma classe nova ou existente está planejada. O catálogo será um objeto JS
 
 ## Risks and Mitigations
 
-| Risco | Impacto | Mitigação |
-|---|---|---|
-| O catálogo não está pronto quando a UI é injetada | Texto vazio ou UI parcialmente ativa | Inicialização assíncrona explícita, estado de carregamento controlado e teste de ordenação; não executar ações antes da resolução. |
-| `web_accessible_resources` expõe o JSON a páginas | Exposição do texto do produto, sem dados secretos esperados | Publicar apenas o arquivo necessário, limitado a HTTP/HTTPS; não incluir configuração ou dados privados no catálogo. |
-| Chaves ausentes ou placeholders divergentes | Mensagens quebradas em casos de erro | Testes de cobertura e validação de placeholders no CI/local. |
-| HTML atual mistura texto e markup via `innerHTML` | Risco de injeção ou migração frágil | Manter markup estático e inserir conteúdo de JSON exclusivamente via `textContent`/atributos. |
-| Chrome exige `_locales/pt_BR` em vez de `pt-BR` | Manifest pode falhar ou locale não resolver | Manter exceção mínima documentada e teste de validação de manifest/locales. |
-| Leitura de catálogo no service worker é repetida após suspensão | Latência ou falha de leitura | Arquivo é pequeno e empacotado; cache apenas otimiza dentro de um ciclo, com recuperação após restart e fallback controlado. |
-| Scanner de hardcoded acusa literais técnicos | Falsos positivos e manutenção difícil | Fazer análise estática restrita a elementos/text APIs e padrões conhecidos, com allowlist comentada pequena e justificada. |
+| Risco                                                           | Impacto                                                     | Mitigação                                                                                                                          |
+| --------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| O catálogo não está pronto quando a UI é injetada               | Texto vazio ou UI parcialmente ativa                        | Inicialização assíncrona explícita, estado de carregamento controlado e teste de ordenação; não executar ações antes da resolução. |
+| `web_accessible_resources` expõe o JSON a páginas               | Exposição do texto do produto, sem dados secretos esperados | Publicar apenas o arquivo necessário, limitado a HTTP/HTTPS; não incluir configuração ou dados privados no catálogo.               |
+| Chaves ausentes ou placeholders divergentes                     | Mensagens quebradas em casos de erro                        | Testes de cobertura e validação de placeholders no CI/local.                                                                       |
+| HTML atual mistura texto e markup via `innerHTML`               | Risco de injeção ou migração frágil                         | Manter markup estático e inserir conteúdo de JSON exclusivamente via `textContent`/atributos.                                      |
+| Chrome exige `_locales/pt_BR` em vez de `pt-BR`                 | Manifest pode falhar ou locale não resolver                 | Manter exceção mínima documentada e teste de validação de manifest/locales.                                                        |
+| Leitura de catálogo no service worker é repetida após suspensão | Latência ou falha de leitura                                | Arquivo é pequeno e empacotado; cache apenas otimiza dentro de um ciclo, com recuperação após restart e fallback controlado.       |
+| Scanner de hardcoded acusa literais técnicos                    | Falsos positivos e manutenção difícil                       | Fazer análise estática restrita a elementos/text APIs e padrões conhecidos, com allowlist comentada pequena e justificada.         |
 
 ## Implementation Order
 

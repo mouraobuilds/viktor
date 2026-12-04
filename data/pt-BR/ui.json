@@ -1,11 +1,65 @@
 {
-  "common": { "close": "Fechar", "loading": "Carregando…", "settings": "Configurações", "language": "Idioma", "settingsSaved": "Preferência de idioma salva.", "settingsSaveFailed": "Não foi possível salvar a preferência de idioma.", "support": "Ajude o desenvolvimento do Viktor" },
-  "panel": {
-    "mascotOpen": "Abrir Viktor", "mascotLocked": "Viktor: sessão protegida. Abrir painel.", "title": "Viktor", "panelLabel": "Painel do Viktor", "closePanel": "Fechar painel",
-    "readyStatus": "Pronto para proteger seu foco.", "lockedStatus": "Protegendo sua atenção.", "indefiniteMode": "Tempo indefinido", "manualUnlockDescription": "Desbloqueie manualmente.", "timerMode": "Cronômetro", "timerDescription": "Escolha a duração da sessão.", "durationLabel": "Duração (minutos)", "start": "Bloquear página", "protected": "Protegido", "protectedMessage": "Esta página está protegida. Continue com sua tarefa.", "requestUnlock": "Solicitar desbloqueio", "confirmUnlock": "Confirmar desbloqueio", "waiting": "Aguardando…", "waitSeconds": "Aguarde {seconds} segundos para confirmar.", "unlockReady": "Agora você pode confirmar o desbloqueio.", "checkUnlock": "Não foi possível verificar. Abra o painel novamente."
+  "common": {
+    "close": "Fechar",
+    "loading": "Carregando…",
+    "settings": "Configurações",
+    "language": "Idioma",
+    "settingsSaved": "Preferência de idioma salva.",
+    "settingsSaveFailed": "Não foi possível salvar a preferência de idioma.",
+    "support": "Ajude o desenvolvimento do Viktor"
   },
-  "notices": { "exitAttempt": "Ei! Esta página está protegida pelo Viktor. Volte para sua tarefa.", "formExit": "Este formulário tentaria sair da página protegida.", "shortcutExit": "Ei! Ainda não. O Viktor está protegendo esta página.", "taskComplete": "Missão cumprida! Sua sessão terminou.", "activated": "Viktor ativado. Seu foco está protegido.", "unlocked": "Página desbloqueada.", "expired": "Missão cumprida! O tempo acabou." },
-  "errors": { "stateRefresh": "Não foi possível atualizar o estado da sessão.", "cancelUnlock": "Não foi possível cancelar o pedido. Abra o painel para conferir o estado.", "startSession": "Falha ao iniciar a sessão. Tente novamente.", "confirmUnlock": "Falha ao confirmar o desbloqueio. Tente novamente.", "unlock": "Não foi possível desbloquear.", "requestUnlock": "Falha ao solicitar o desbloqueio. Tente novamente.", "requestUnlockFailed": "Não foi possível solicitar o desbloqueio.", "sessionState": "Não foi possível recuperar o estado da sessão.", "unsupportedPage": "Página não compatível.", "alreadyActive": "Esta página já possui uma sessão ativa.", "noActiveSession": "Não há sessão ativa.", "expiredSession": "A sessão já expirou.", "unlockDelay": "Aguarde o fim dos 10 segundos antes de confirmar.", "unknownMessage": "Mensagem desconhecida.", "recoveryFailed": "Viktor: falha ao recuperar uma sessão" },
-  "accessibility": { "closePanel": "Fechar painel", "panel": "Painel do Viktor" },
+  "panel": {
+    "mascotOpen": "Abrir Viktor",
+    "mascotLocked": "Viktor: sessão protegida. Abrir painel.",
+    "title": "Viktor",
+    "panelLabel": "Painel do Viktor",
+    "closePanel": "Fechar painel",
+    "readyStatus": "Pronto para proteger seu foco.",
+    "lockedStatus": "Protegendo sua atenção.",
+    "indefiniteMode": "Tempo indefinido",
+    "manualUnlockDescription": "Desbloqueie manualmente.",
+    "timerMode": "Cronômetro",
+    "timerDescription": "Escolha a duração da sessão.",
+    "durationLabel": "Duração (minutos)",
+    "start": "Bloquear página",
+    "protected": "Protegido",
+    "protectedMessage": "Esta página está protegida. Continue com sua tarefa.",
+    "requestUnlock": "Solicitar desbloqueio",
+    "confirmUnlock": "Confirmar desbloqueio",
+    "waiting": "Aguardando…",
+    "waitSeconds": "Aguarde {seconds} segundos para confirmar.",
+    "unlockReady": "Agora você pode confirmar o desbloqueio.",
+    "checkUnlock": "Não foi possível verificar. Abra o painel novamente."
+  },
+  "notices": {
+    "exitAttempt": "Ei! Esta página está protegida pelo Viktor. Volte para sua tarefa.",
+    "formExit": "Este formulário tentaria sair da página protegida.",
+    "shortcutExit": "Ei! Ainda não. O Viktor está protegendo esta página.",
+    "taskComplete": "Missão cumprida! Sua sessão terminou.",
+    "activated": "Viktor ativado. Seu foco está protegido.",
+    "unlocked": "Página desbloqueada.",
+    "expired": "Missão cumprida! O tempo acabou."
+  },
+  "errors": {
+    "stateRefresh": "Não foi possível atualizar o estado da sessão.",
+    "cancelUnlock": "Não foi possível cancelar o pedido. Abra o painel para conferir o estado.",
+    "startSession": "Falha ao iniciar a sessão. Tente novamente.",
+    "confirmUnlock": "Falha ao confirmar o desbloqueio. Tente novamente.",
+    "unlock": "Não foi possível desbloquear.",
+    "requestUnlock": "Falha ao solicitar o desbloqueio. Tente novamente.",
+    "requestUnlockFailed": "Não foi possível solicitar o desbloqueio.",
+    "sessionState": "Não foi possível recuperar o estado da sessão.",
+    "unsupportedPage": "Página não compatível.",
+    "alreadyActive": "Esta página já possui uma sessão ativa.",
+    "noActiveSession": "Não há sessão ativa.",
+    "expiredSession": "A sessão já expirou.",
+    "unlockDelay": "Aguarde o fim dos 10 segundos antes de confirmar.",
+    "unknownMessage": "Mensagem desconhecida.",
+    "recoveryFailed": "Viktor: falha ao recuperar uma sessão"
+  },
+  "accessibility": {
+    "closePanel": "Fechar painel",
+    "panel": "Painel do Viktor"
+  },
   "background": { "actionTitle": "Viktor", "recoveryBadge": "ERR" }
 }

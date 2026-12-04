@@ -9,6 +9,7 @@ Os textos da interface ficam em `data/<locale>/ui.json`. Atualmente há `data/pt
 Para adicionar um idioma, crie a pasta `data/<locale>/` com `ui.json` contendo o mesmo schema, adicione a pasta Chrome correspondente em `_locales/<locale_com_sublinhado>/messages.json` e execute `node --test tests/*.test.js`. Os testes descobrem os diretórios de locale automaticamente e comparam chaves e placeholders; não precisam ser alterados para cada nova língua.
 
 ## Instalação para testes
+
 1. Extraia o ZIP.
 2. Abra `chrome://extensions` no Google Chrome.
 3. Ative **Modo do desenvolvedor**.
@@ -17,6 +18,7 @@ Para adicionar um idioma, crie a pasta `data/<locale>/` com `ui.json` contendo o
 6. Abra um site HTTP/HTTPS e clique no ícone do Viktor na barra de extensões.
 
 ## O que já está implementado
+
 - Cabeça flutuante do Viktor com estado branco/vermelho.
 - Painel compacto ao lado do personagem.
 - Modo indefinido e cronômetro (1 a 720 minutos).
@@ -31,6 +33,7 @@ Para adicionar um idioma, crie a pasta `data/<locale>/` com `ui.json` contendo o
 Com Node.js 18 ou superior, execute `node --test tests/*.test.js`. A suíte automatizada cobre políticas de navegação, modelo de sessão, desbloqueio e recuperação com mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, worker/navegador, timers, desbloqueio, proteção e recuperação em Chrome.
 
 ## Limitações conhecidas deste protótipo
+
 - A proteção é de melhor esforço, não inviolável. O Chrome não permite a extensões comuns impedir absolutamente o fechamento de abas, encerramento do navegador ou desativação da extensão.
 - A recuperação de aba pode não funcionar em todas as condições; fechar a aba original é detectado depois do fechamento.
 - Proteção contra navegação não é universal: SPA/history, redirects, ações disparadas diretamente por scripts/páginas, páginas especiais (`chrome://`), páginas da Chrome Web Store e protocolos externos podem escapar à interceptação. `webNavigation` observa commits e pode reverter navegação, mas não garante cancelamento antes da saída.
@@ -39,5 +42,6 @@ Com Node.js 18 ou superior, execute `node --test tests/*.test.js`. A suíte auto
 - Esta versão ainda não está pronta para publicação até completar e registrar a matriz M4/M6.
 
 ## Próximos passos técnicos
+
 1. Executar e registrar os cenários M4 em [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md), incluindo SPA/history, formulários, links modificados, downloads e redirecionamentos.
 2. Completar a validação de categorias de site e revisão de permissões (M6); registrar limitações e resultados antes de considerar distribuição.

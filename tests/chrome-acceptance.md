@@ -12,32 +12,32 @@ This checklist covers real Chrome behavior that Node tests with mocked APIs cann
 
 ## Toolbar icon assets (not run)
 
-| ID | Procedure | Expected result |
-| --- | --- | --- |
+| ID      | Procedure                                                                                                                                                          | Expected result                                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ICON-01 | On a supported page with no active session, inspect the pinned toolbar icon. Start a session, switch to another unprotected tab and back, then unlock the session. | The ready icon appears without a session; the locked icon appears for the protected tab; switching tabs shows each tab's own state; unlocking restores the ready icon. |
 
 ## Visual identity acceptance (not run)
 
-| ID | Procedure | Expected result |
-| --- | --- | --- |
+| ID        | Procedure                                                                                                                                      | Expected result                                                                                                                                                                                                                                                                      |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | VISUAL-01 | Open the floating Viktor interface in ready and locked states. Inspect the mascot, panel, settings, mode choices, buttons, inputs, and notice. | The mascot uses the approved square SVG, white in ready state and red in locked state. All surfaces and controls have square corners, dark backgrounds, high-contrast light text, and Roboto Mono (or its monospace fallback); the panel remains compact and adjacent to the mascot. |
-| VISUAL-02 | Navigate the mascot and panel controls using only the keyboard; inspect at normal and 200% zoom. | Focus remains clearly visible; settings and close buttons have accessible names; decorative geometric icons add no redundant announcement; controls remain usable without clipping or overlap. |
-| VISUAL-03 | Enable `prefers-reduced-motion` and trigger panel open and a supported exit-attempt reaction. | Motion is disabled or reduced; state remains understandable through text and shape, not color alone. |
+| VISUAL-02 | Navigate the mascot and panel controls using only the keyboard; inspect at normal and 200% zoom.                                               | Focus remains clearly visible; settings and close buttons have accessible names; decorative geometric icons add no redundant announcement; controls remain usable without clipping or overlap.                                                                                       |
+| VISUAL-03 | Enable `prefers-reduced-motion` and trigger panel open and a supported exit-attempt reaction.                                                  | Motion is disabled or reduced; state remains understandable through text and shape, not color alone.                                                                                                                                                                                 |
 
 ## Localization acceptance (not run)
 
-| ID | Procedure | Expected result |
-| --- | --- | --- |
-| I18N-00 | Open the panel, use the gear by keyboard, and change the language selector. | The gear is at the top-right of the header, has an accessible name, settings expose native language names, and all UI text changes immediately without a reload. |
-| I18N-00a | Reload the page, then change locale from another open page in the same profile. | Selection persists in `chrome.storage.local` and other open Viktor instances update without reload. |
-| I18N-00b | Start a focus session and change the locale. | Session, timer, unlock wait, panel visibility and mascot position remain unchanged. |
-| I18N-00c | Remove or set an unsupported value for `viktorUiLocale` in extension local storage, then reload. | UI falls back to the supported Chrome UI locale or English (`en-US`) and initializes normally. |
+| ID       | Procedure                                                                                        | Expected result                                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I18N-00  | Open the panel, use the gear by keyboard, and change the language selector.                      | The gear is at the top-right of the header, has an accessible name, settings expose native language names, and all UI text changes immediately without a reload. |
+| I18N-00a | Reload the page, then change locale from another open page in the same profile.                  | Selection persists in `chrome.storage.local` and other open Viktor instances update without reload.                                                              |
+| I18N-00b | Start a focus session and change the locale.                                                     | Session, timer, unlock wait, panel visibility and mascot position remain unchanged.                                                                              |
+| I18N-00c | Remove or set an unsupported value for `viktorUiLocale` in extension local storage, then reload. | UI falls back to the supported Chrome UI locale or English (`en-US`) and initializes normally.                                                                   |
 
-| ID | Procedure | Expected result |
-| --- | --- | --- |
+| ID      | Procedure                                                                                                                  | Expected result                                                                                                                             |
+| ------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | I18N-01 | Clear `viktorUiLocale`, set Chrome UI language to Portuguese (Brazil), reload the unpacked extension and a supported page. | Manifest metadata follows the Chrome default locale; panel, notices, errors, accessibility names and action title use Brazilian Portuguese. |
-| I18N-02 | Clear `viktorUiLocale` and repeat with Chrome UI language set to English (United States). | UI appears in English; no blank text, unresolved key, mixed-language template, or console error. |
-| I18N-03 | Stop/restart the service worker in both locales and exercise unsupported page, unlock wait, and recovery failure paths. | Worker messages/action title remain localized after worker restart. |
+| I18N-02 | Clear `viktorUiLocale` and repeat with Chrome UI language set to English (United States).                                  | UI appears in English; no blank text, unresolved key, mixed-language template, or console error.                                            |
+| I18N-03 | Stop/restart the service worker in both locales and exercise unsupported page, unlock wait, and recovery failure paths.    | Worker messages/action title remain localized after worker restart.                                                                         |
 
 ## M3 test cases (user-reported: all passed)
 
@@ -92,14 +92,14 @@ These cases cover the M2 UI. Keep their results distinct from the session-engine
 
 ## M6 release validation (Chrome validation pending)
 
-| ID    | Procedure                                                                                  | Expected result                                                                                       | Observed result |
-| ----- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | --------------- |
-| M6-01 | Install unpacked from a clean extension state and exercise supported HTTP/HTTPS sites.     | Manifest loads without errors; required scripts/resources load; no uncaught worker/page console errors.| **Not run.**   |
-| M6-02 | Test static article, multipage site, SPA, form, media, download, auth, and PDF/document.    | Record support/limitations for each category; no broad network blocking or broken unrelated resources.| **Not run.**   |
-| M6-03 | Review granted permissions and test host access/injection behavior.                       | Each permission has an implemented use and documented reason; host access behavior is understood.     | **Not run.**    |
-| M6-04 | Run all M2–M5 cases after final code changes and inspect worker/page consoles.             | Previously user-reported passes remain passing; all newly applicable cases have explicit outcomes.    | **Not run.**   |
-| M6-05 | Validate unpacked installation and referenced icons/scripts/styles on a clean Chrome profile. | Extension installs and runs without manifest/resource errors; document any console warnings/errors. | **Not run.**    |
-| M6-06 | Review README permission descriptions against the manifest and actual API usage.            | Permission rationale and remaining broad host access are documented accurately.                      | **Not run.**    |
+| ID    | Procedure                                                                                     | Expected result                                                                                         | Observed result |
+| ----- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------- |
+| M6-01 | Install unpacked from a clean extension state and exercise supported HTTP/HTTPS sites.        | Manifest loads without errors; required scripts/resources load; no uncaught worker/page console errors. | **Not run.**    |
+| M6-02 | Test static article, multipage site, SPA, form, media, download, auth, and PDF/document.      | Record support/limitations for each category; no broad network blocking or broken unrelated resources.  | **Not run.**    |
+| M6-03 | Review granted permissions and test host access/injection behavior.                           | Each permission has an implemented use and documented reason; host access behavior is understood.       | **Not run.**    |
+| M6-04 | Run all M2–M5 cases after final code changes and inspect worker/page consoles.                | Previously user-reported passes remain passing; all newly applicable cases have explicit outcomes.      | **Not run.**    |
+| M6-05 | Validate unpacked installation and referenced icons/scripts/styles on a clean Chrome profile. | Extension installs and runs without manifest/resource errors; document any console warnings/errors.     | **Not run.**    |
+| M6-06 | Review README permission descriptions against the manifest and actual API usage.              | Permission rationale and remaining broad host access are documented accurately.                         | **Not run.**    |
 
 ## Reported execution record
 

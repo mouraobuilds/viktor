@@ -6,7 +6,10 @@
   "description": "__MSG_extensionDescription__",
   "permissions": ["storage", "tabs", "alarms", "webNavigation", "scripting"],
   "host_permissions": ["http://*/*", "https://*/*"],
-  "background": { "service_worker": "background/service-worker.js", "type": "module" },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
   "action": {
     "default_title": "__MSG_actionTitle__",
     "default_icon": {
@@ -22,14 +25,29 @@
     "48": "assets/icon48-ready.png",
     "128": "assets/icon128-ready.png"
   },
-  "content_scripts": [{
-    "matches": ["http://*/*", "https://*/*"],
-    "js": ["shared/session-model.js", "shared/unlock-state.js", "shared/position-model.js", "shared/navigation-policy.js", "shared/ui-catalog.js", "content/floating.js"],
-    "css": ["content/floating.css"],
-    "run_at": "document_idle"
-  }],
-  "web_accessible_resources": [{
-    "resources": ["data/*/ui.json", "assets/icon-ready.svg", "assets/icon-locked.svg"],
-    "matches": ["http://*/*", "https://*/*"]
-  }]
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": [
+        "shared/session-model.js",
+        "shared/unlock-state.js",
+        "shared/position-model.js",
+        "shared/navigation-policy.js",
+        "shared/ui-catalog.js",
+        "content/floating.js"
+      ],
+      "css": ["content/floating.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "data/*/ui.json",
+        "assets/icon-ready.svg",
+        "assets/icon-locked.svg"
+      ],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
 }
