@@ -8,16 +8,18 @@ Para conhecer a estrutura e os fluxos técnicos implementados, consulte [`docs/A
 
 Os textos da interface ficam em `data/<locale>/ui.json`. Atualmente há `data/pt-BR/` e `data/en-US/`; a preferência escolhida no painel é salva em `chrome.storage.local` e aplicada às páginas abertas no mesmo perfil. Sem preferência válida, usa-se o idioma da UI do Chrome quando há catálogo correspondente e, por fim, inglês (`en-US`). O seletor é alimentado por um registro explícito em `shared/ui-catalog.js`: ao adicionar idioma, crie o catálogo e registre o locale com seu nome nativo. Os testes comparam automaticamente o registro e os diretórios, além das chaves e placeholders (`{nome}`). Os textos do manifest usam o mecanismo próprio do Chrome em `_locales/pt_BR/messages.json` e `_locales/en_US/messages.json`; o padrão do manifest é inglês (`en_US`). Os nomes com sublinhado são exigidos pelo Chrome e não substituem a convenção `pt-BR`/`en-US` em `data/`.
 
-Para adicionar um idioma, crie a pasta `data/<locale>/` com `ui.json` contendo o mesmo schema, adicione a pasta Chrome correspondente em `_locales/<locale_com_sublinhado>/messages.json` e execute `node --test tests/*.test.js`. Os testes descobrem os diretórios de locale automaticamente e comparam chaves e placeholders; não precisam ser alterados para cada nova língua.
+Para adicionar um idioma, crie a pasta `data/<locale>/` com `ui.json` contendo o mesmo schema, adicione a pasta Chrome correspondente em `_locales/<locale_com_sublinhado>/messages.json` e execute `npm test`. Os testes descobrem os diretórios de locale automaticamente e comparam chaves e placeholders; não precisam ser alterados para cada nova língua.
 
 ## Instalação para testes
 
-1. Extraia o ZIP.
+1. Gere o pacote instalável com `npm run build` (o comando recria `dist/`).
 2. Abra `chrome://extensions` no Google Chrome.
 3. Ative **Modo do desenvolvedor**.
 4. Clique em **Carregar sem compactação**.
-5. Selecione a pasta `viktor_extension` extraída.
+5. Selecione a pasta `dist/` gerada pelo build.
 6. Abra um site HTTP/HTTPS e clique no ícone do Viktor na barra de extensões.
+
+O build recria `dist/` e copia apenas o manifest, scripts, estilos, ícones, catálogos e traduções necessários à extensão. Não inclui fontes de teste, documentação, ferramentas de desenvolvimento ou dependências. Execute `npm test` para rodar a suíte Node.js, `npm run lint` para verificar o código JavaScript e `npm run clean` para remover o diretório gerado.
 
 ## O que já está implementado
 
@@ -32,7 +34,7 @@ Para adicionar um idioma, crie a pasta `data/<locale>/` com `ui.json` contendo o
 
 ## Validar sessões
 
-Com Node.js 18 ou superior, execute `node --test tests/*.test.js`. A suíte automatizada cobre políticas de navegação, modelo de sessão, desbloqueio e recuperação com mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, worker/navegador, timers, desbloqueio, proteção e recuperação em Chrome.
+Com Node.js 18 ou superior, execute `npm test`. A suíte automatizada cobre políticas de navegação, modelo de sessão, desbloqueio, recuperação e conteúdo do pacote de build com mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, worker/navegador, timers, desbloqueio, proteção e recuperação em Chrome; use `dist/` como diretório da extensão carregada.
 
 ## Limitações conhecidas deste protótipo
 

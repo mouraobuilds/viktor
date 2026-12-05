@@ -4,11 +4,12 @@ This checklist covers real Chrome behavior that Node tests with mocked APIs cann
 
 ## Setup
 
-1. Run `node --test tests/*.test.js` and confirm that all tests pass.
-2. Open `chrome://extensions`, enable **Developer mode**, and select this extension's root folder with **Load unpacked**.
-3. Open a regular HTTPS page (for example, a public article). Pin Viktor to the toolbar for convenient access.
-4. In `chrome://extensions`, open the extension details and keep **Inspect views: service worker** available.
-5. To inspect persisted state, use the service worker DevTools: `Application` → `Storage` → `Extension Storage` (or inspect `chrome.storage.local` in the worker console). Do not edit stored data during a case unless explicitly instructed.
+1. Run `npm test` and confirm that all tests pass.
+2. Run `npm run build` and confirm that the package is generated in `dist/`.
+3. Open `chrome://extensions`, enable **Developer mode**, and select the generated `dist/` folder with **Load unpacked**.
+4. Open a regular HTTPS page (for example, a public article). Pin Viktor to the toolbar for convenient access.
+5. In `chrome://extensions`, open the extension details and keep **Inspect views: service worker** available.
+6. To inspect persisted state, use the service worker DevTools: `Application` → `Storage` → `Extension Storage` (or inspect `chrome.storage.local` in the worker console). Do not edit stored data during a case unless explicitly instructed.
 
 ## Toolbar icon assets (not run)
 

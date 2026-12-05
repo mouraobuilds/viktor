@@ -223,7 +223,8 @@ Before submitting your contribution:
 - Test the changes locally.
 - Verify that existing functionality remains unaffected.
 - Check for errors in the browser console.
-- Run the project's available tests and validation tools.
+- Run `npm test`, `npm run lint`, and `npm run build` for the relevant checks.
+- Load the generated `dist/` directory as an unpacked extension for Chrome acceptance testing; run `npm run clean` to remove generated output when finished. The build output is ignored by Git and should not be committed.
 - Include relevant testing information in your Pull Request.
 
 If automated tests are unavailable for the affected functionality, describe the manual tests you performed.

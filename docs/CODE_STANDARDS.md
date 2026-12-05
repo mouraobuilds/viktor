@@ -56,13 +56,16 @@ This document defines the coding conventions and quality requirements for Viktor
 
 - Add or update focused tests for behavior changes. Follow the existing Node.js built-in test runner conventions (`node:test`, assertions, and the repository's Chrome API mocks); do not add a test framework without approval.
 - Cover relevant normal behavior, boundary conditions, and failure/recovery paths. Keep tests deterministic and independent of live browser services unless a manual browser acceptance test is specifically required.
-- The [`README.md`](../README.md) recommends running the automated suite from the repository root:
+- Run the automated suite from the repository root:
 
   ```sh
-  node --test tests/*.test.js
+  npm test
   ```
 
-  At present, this command fails: the test files use CommonJS `require`, while the root `package.json` declares `"type": "module"`. Resolve that module-format mismatch before treating the suite as runnable; do not claim the tests pass based only on the README command.
+- Test files are CommonJS under `tests/`, isolated from the root ES module package by `tests/package.json`.
+- Run `npm run build` to generate the installable extension under `dist/`. The build uses the manifest's runtime resources and excludes development and documentation files.
+- Run `npm run clean` to remove the generated `dist/` directory.
+- Run `npm run clean` to remove the generated package before or after local validation.
 
 - Run ESLint for JavaScript changes:
 
@@ -71,8 +74,8 @@ This document defines the coding conventions and quality requirements for Viktor
   ```
 
 - Check formatting for changed supported files with the configured Prettier setup. `npm run format` writes across the repository's JavaScript, JSON, CSS, and Markdown files; do not run it indiscriminately if that would modify unrelated files.
-- The current `npm test` script is a placeholder and exits with an error. The explicit Node test command above is also currently blocked by the module-format mismatch. Do not report either as a passing test suite.
-- For browser-dependent behavior, perform the relevant manual Chrome checks documented in [`tests/chrome-acceptance.md`](../tests/chrome-acceptance.md) and report what was and was not verified.
+- Report validation failures accurately, distinguishing issues introduced by the change from pre-existing failures.
+- For browser-dependent behavior, perform the relevant manual Chrome checks documented in [`tests/chrome-acceptance.md`](../tests/chrome-acceptance.md). Load the generated `dist/` directory in Chrome to validate the packaged extension and report what was and was not verified.
 
 ## 8. Documentation and review readiness
 

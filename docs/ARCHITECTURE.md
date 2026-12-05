@@ -133,16 +133,24 @@ shared/
 data/<locale>/ui.json      Floating UI catalogs (en-US, pt-BR)
 _locales/<locale>/         Chrome manifest translations (en_US, pt_BR)
 assets/                    Ready/locked SVG and toolbar PNG icons
+scripts/build.mjs          Manifest-driven runtime package builder
+dist/                      Generated installable extension; not committed
 tests/                     Node tests with Chrome API mocks
   chrome-acceptance.md      Manual real-Chrome validation checklist
 docs/                      Product, visual, contribution, and engineering docs
+scripts/build.mjs          Manifest-driven runtime package builder
+dist/                      Generated installable extension; not committed
 ```
 
-There is currently no separate popup, options page, backend, or declarative network request ruleset in the implementation. The PRD may describe future possibilities; treat the manifest and code as the source for current runtime behavior.
+There is currently no separate popup, options page, backend, or declarative network request ruleset in the implementation.
 
-## 9. Testing and architectural changes
+## 9. Build, testing, and architectural changes
 
-The tests exercise shared models/policies and worker behavior with Node's built-in test runner and mocked Chrome APIs. The worker tests also assert synchronous top-level event registration and module loading. Mocks do not prove actual Chrome navigation, injection, alarm scheduling, or restart behavior; use the scenarios in [`../tests/chrome-acceptance.md`](../tests/chrome-acceptance.md) for browser-dependent validation and distinguish user-reported results from independently run checks.
+`npm test` runs the CommonJS `node:test` suite under `tests/`. The test directory has its own `package.json` module scope, while the root package remains ES modules for extension code.
+
+`npm run build` recreates `dist/` and copies only runtime resources derived from `manifest.json`: the manifest, declared icons and content scripts/styles, web-accessible resources, locale message files, and static relative JavaScript imports required by the module service worker. It does not package tests, docs, dependencies, development configuration, or repository metadata. `npm run clean` removes the generated `dist/` directory. Load `dist/` (not the repository root) as an unpacked extension when validating the packaged artifact.
+
+The automated tests also verify that the generated package contains manifest-referenced resources and excludes development files. Mocked APIs do not prove actual Chrome navigation, injection, alarm scheduling, or restart behavior; use the scenarios in [`../tests/chrome-acceptance.md`](../tests/chrome-acceptance.md) for browser-dependent validation and distinguish user-reported results from independently run checks.
 
 Before changing a boundary or persistent schema:
 

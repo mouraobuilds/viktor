@@ -16,7 +16,7 @@ const manifest = JSON.parse(
 test("floating mascot uses the approved ready and locked SVG assets", () => {
   assert.match(
     floating,
-    /assets\/icon-\$\{session \? 'locked' : 'ready'\}\.svg/,
+    /assets\/icon-\$\{session \? "locked" : "ready"\}\.svg/,
   );
   for (const state of ["ready", "locked"]) {
     const resource = `assets/icon-${state}.svg`;
@@ -27,9 +27,9 @@ test("floating mascot uses the approved ready and locked SVG assets", () => {
       ),
     );
   }
-  assert.match(floating, /mascot\.alt = ''/);
+  assert.match(floating, /mascot\.alt = ""/);
   assert.match(floating, /mascot\.draggable = false/);
-  assert.match(floating, /mascot\.setAttribute\('aria-hidden', 'true'\)/);
+  assert.match(floating, /mascot\.setAttribute\("aria-hidden", "true"\)/);
 });
 
 test("floating interface follows the documented typography, palette, and square-corner system", () => {
@@ -70,18 +70,18 @@ test("panel header uses angular decorative SVGs and retains accessible button na
   assert.match(floating, /id="viktor-close"[^>]*><svg[^>]*aria-hidden="true"/);
   assert.match(
     floating,
-    /\$\('viktor-settings-toggle'\)\.setAttribute\('aria-label', t\('common\.settings'\)\)/,
+    /\$\("viktor-settings-toggle"\)\.setAttribute\(\s*"aria-label",\s*t\("common\.settings"\),?\s*\)/,
   );
   assert.match(
     floating,
-    /\$\('viktor-close'\)\.setAttribute\('aria-label', t\('panel\.closePanel'\)\)/,
+    /\$\("viktor-close"\)\.setAttribute\("aria-label",\s*t\("panel\.closePanel"\)\)/,
   );
 });
 
 test("opening settings does not force focus into the language selector", () => {
   assert.match(
     floating,
-    /settings\.hidden = !settings\.hidden;[\s\S]*?setAttribute\('aria-expanded', String\(!settings\.hidden\)\);/,
+    /settings\.hidden = !settings\.hidden;[\s\S]*?setAttribute\(\s*"aria-expanded",\s*String\(!settings\.hidden\),?\s*\);/,
   );
   assert.doesNotMatch(floating, /viktor-language'\)\.focus\(\)/);
 });
@@ -96,11 +96,11 @@ test("panel header has an accessible localized ko-fi support action with extra s
   assert.match(floating, /viktor-support-icon/);
   assert.match(
     floating,
-    /\$\('viktor-support-link'\)\.setAttribute\('aria-label', t\('common\.support'\)\)/,
+    /\$\("viktor-support-link"\)\.setAttribute\("aria-label",\s*t\("common\.support"\)\)/,
   );
   assert.match(
     floating,
-    /\$\('viktor-support-link'\)\.title = t\('common\.support'\)/,
+    /\$\("viktor-support-link"\)\.title = t\("common\.support"\)/,
   );
   assert.doesNotMatch(floating, /<div id="viktor-support">/);
   assert.match(

@@ -49,7 +49,7 @@ test("explicit UI locale registry matches every application catalog directory", 
     path.join(root, "shared/ui-catalog.js"),
     "utf8",
   );
-  const registry = [...source.matchAll(/code: '([a-z]{2}-[A-Z]{2})'/g)]
+  const registry = [...source.matchAll(/code: "([a-z]{2}-[A-Z]{2})"/g)]
     .map((match) => match[1])
     .sort();
   const directories = fs
