@@ -1,375 +1,121 @@
-# Viktor --- Visual Identity & Interface Design Guidelines
-
-**Version:** 1.0\
-**Applies to:** Viktor Chrome Extension\
-**Platform:** Google Chrome · Manifest V3\
-**Initial UI language:** Brazilian Portuguese (`pt-BR`)\
-**Status:** Approved visual direction
+# Viktor — Visual Identity
 
-## 1. Purpose
+## Purpose
 
-This document defines the visual identity of Viktor and the design rules
-for every part of the Chrome extension: mascot, toolbar icon, floating
-interface, menus, popup, settings pages, controls, and notifications.
+This document defines the visual direction for Viktor's mascot, icons, floating interface, panels, controls, and notifications. Consult it whenever changing the appearance or visual behavior of the product.
 
-The visual system must be **geometric, precise, minimal, dark, and
-high-contrast**. Viktor should have a recognizable personality without
-looking soft, rounded, or decorative.
+Viktor's visual identity is **geometric, precise, minimal, dark, and high-contrast**. The design should feel determined and dependable without appearing hostile, soft, decorative, or excessively futuristic.
 
-## 2. Core Principles
+## Brand personality
 
-1.  **Strict geometry:** use square corners and clearly defined
-    geometric shapes.
-2.  **No rounded corners:** never use rounded corners in icons, pages,
-    panels, menus, buttons, cards, inputs, or any other extension
-    component.
-3.  **Roboto Mono only:** use Roboto Mono throughout the extension.
-4.  **High contrast:** use dark backgrounds with light text and clear
-    visual separation.
-5.  **Minimalism:** show only information and controls relevant to the
-    current state.
-6.  **Consistency:** the mascot, toolbar icon, floating panel, popup,
-    and settings must look like parts of one product.
-7.  **Functional expression:** Viktor communicates determination and
-    state, not hostility toward the user.
+Viktor is a focused companion: disciplined, alert, direct, confident, and protective while respecting the user's agency. Its expression communicates resolve toward the task, never anger directed at the person using it.
 
-## 3. Brand Personality
+Avoid cute, bubbly, luxurious, intimidating, or overly playful visual language. Prefer expressive restraint and a recognizable silhouette over decoration.
 
-Viktor is a determined focus companion. It should feel disciplined,
-alert, direct, and dependable.
+## Mascot and expression
 
-**Personality attributes:** determined, not aggressive; confident, not
-intimidating; minimal, not unfinished; expressive, not cartoonishly
-playful; protective, while respecting the user's control.
+- Viktor is represented by **the head of a small square robot only**; the identity has no body.
+- Use a bold square or rectangular head with hard-edged geometric facial features.
+- The default expression is determined and concentrated, not aggressive.
+- Keep the silhouette recognizable at small sizes; omit details that become indistinct when reduced.
+- Small changes to the eyes, brows, or mouth may express state while preserving the same underlying character.
+- The mascot and its facial details must not use rounded geometry.
 
-Avoid visual language that makes Viktor look cute, soft, bubbly,
-luxurious, or overly futuristic.
+### States
 
-## 4. Viktor Mascot
+| State          | Appearance                                 | Meaning                               |
+| -------------- | ------------------------------------------ | ------------------------------------- |
+| Ready          | Black head with white facial details       | Viktor is available                   |
+| Locked         | Black head with red facial details         | Focus protection is active            |
+| Exit attempt   | Brief sharper expression or angular motion | A supported exit attempt was detected |
+| Unlock pending | Restrained visual change or countdown cue  | An unlock request is waiting          |
+| Completed      | Return to white facial details             | The focus session has ended           |
 
-### 4.1 Concept
+Never communicate state through color alone; pair color with readable text or another distinct visual cue.
 
-Viktor is represented by **the head of a small square robot only**. Do
-not add a body. The head and every facial feature must be built from
-hard-edged geometric shapes.
+## Color palette
 
-### 4.2 Shape rules
+The interface is dark by default. Preserve strong separation between surfaces and clear, readable foreground text.
 
-- The head must be square or rectangular with sharp 90-degree corners.
-- Eyes, mouth, and other facial details must use geometric forms.
-- Do not use circles, ovals, capsules, rounded rectangles, curved
-  corners, or soft organic shapes.
-- Do not use rounded strokes, line caps, or joins.
-- Prefer straight lines, rectangles, squares, and angular cut-outs.
-- Keep the silhouette bold and recognizable at small sizes.
-- Avoid details that become unclear when the icon is reduced.
+| Role                 | Color     | Visual use                                    |
+| -------------------- | --------- | --------------------------------------------- |
+| Primary background   | `#0A0A0A` | Main surfaces                                 |
+| Secondary background | `#141414` | Nested surfaces                               |
+| Elevated surface     | `#1C1C1C` | Menus and grouped content                     |
+| Primary text         | `#F5F5F5` | Main copy and labels                          |
+| Secondary text       | `#B8B8B8` | Supporting information                        |
+| Muted text           | `#8A8A8A` | Non-essential metadata only                   |
+| Divider and border   | `#3A3A3A` | Surface boundaries                            |
+| Ready detail         | `#FFFFFF` | Ready-state mascot details and focus emphasis |
+| Locked accent        | `#E53935` | Locked-state details and relevant warnings    |
 
-**No rounded geometry is permitted in the Viktor icon.** This applies to
-the head, eyes, mouth, outline, accessories, and state-specific details.
+Use red selectively; it is a state accent, not general decoration. Do not use low-contrast gray for essential information. Avoid gradients, glossy effects, neon glows, and decorative color effects.
 
-### 4.3 Expression
+## Typography
 
-The default expression is angry or determined. It should communicate
-concentration and resolve, not anger directed at the user. Use small
-changes to the eyes, eyebrows, or mouth to communicate states while
-keeping the underlying head design consistent.
+The visual direction uses **Roboto Mono** throughout Viktor's interface. Its monospaced character supports the product's precise, deliberate tone. Maintain a clear typographic hierarchy through size, weight, spacing, and contrast rather than introducing display-font contrasts.
 
-### 4.4 Mascot states
+- Headings should be compact and confident.
+- Body copy should remain comfortable to read at ordinary interface sizes.
+- Metadata may be smaller, but must remain legible.
+- Timers should be prominent and easy to scan.
+- Action labels should be concise; avoid excessive uppercase text.
 
----
+## Geometry, surfaces, and controls
 
-State Appearance Meaning
+Viktor uses strict rectangular geometry and sharp 90-degree corners. No rounded corners are permitted on the mascot, icons, panels, menus, buttons, cards, inputs, selectors, notifications, or other interface surfaces.
 
----
+- Prefer straight edges, aligned rectangular groupings, angular cut-outs, and precise borders.
+- Separate surfaces with thin, clear boundaries and spacing rather than ornamental outlines or soft shadows.
+- Controls should be rectangular, high-contrast, and visually distinguishable by purpose and state.
+- Avoid pill-shaped controls, circular icon containers, rounded toggles, and soft organic shapes.
+- Keep primary actions visually distinct from secondary information.
 
-Ready Black head with white Viktor is available
-facial details
-Locked Black head with red Focus protection is
-facial details active
+## Interface composition
 
-Exit attempt Brief, sharper A supported exit
-expression or angular attempt was detected
-motion
-Unlock pending Controlled visual An unlock request is
-change or countdown waiting
-detail
-Completed Return to white facial The focus session has
-details ended
------------------------------------------------------------------------
+The floating mascot is compact, recognizable, and visually independent from the host page. The panel belongs beside the mascot and should feel like a compact extension of the same character—not a full-screen takeover or generic chat bubble. Keep the mascot visible when the panel is closed and avoid obscuring important page content.
 
-Color must not be the only way to communicate a state. Pair colors with
-clear text or another distinct indicator.
+Panels, menus, settings, and notifications share the same dark, geometric visual language. Use consistent alignment, spacing, borders, and hierarchy. Show only information and controls relevant to the current state; avoid crowding and visual clutter.
 
-## 5. Color System
+## Iconography
 
-The interface is dark by default. Text and important details must remain
-clearly visible against their backgrounds.
+Use simple, hard-edged forms with consistent visual weight and alignment. The mascot's ready state uses white details; its locked state uses red details against the black head. Non-mascot icons should follow a compatible angular style and remain legible at small sizes.
 
-### 5.1 Core palette
+Avoid circles, ovals, rounded strokes or joins, gradients, glow, bevels, and photorealistic treatments.
 
----
+## Motion and state changes
 
-Role Suggested value Usage
+Motion is brief, subtle, and purposeful. It should clarify a state transition or interaction, not decorate the interface.
 
----
+- Keep panel and state transitions short.
+- Prefer crisp or angular movement over bouncing, elastic, wobbling, or spring-like effects.
+- Make an exit-attempt reaction noticeable without being disruptive.
+- Avoid continuous animation without a meaningful state change.
+- Honor reduced-motion preferences.
 
-Primary background `#0A0A0A` Main extension surfaces
-
-Secondary background `#141414` Nested surfaces
-
-Elevated surface `#1C1C1C` Menus, popups, grouped
-content
-
-Primary text `#F5F5F5` Main text and labels
-
-Secondary text `#B8B8B8` Supporting information
-
-Muted text `#8A8A8A` Non-essential metadata
-only
-
-Divider / border `#3A3A3A` Separators and
-boundaries
-
-Ready detail `#FFFFFF` Ready-state mascot
-details
-
-Locked accent `#E53935` Locked-state details
-and relevant warnings
-
-Focus indicator `#FFFFFF` Keyboard focus, with a
-clearly visible outline
------------------------------------------------------------------------
-
-These are initial values. Any changes must preserve the dark/light
-contrast strategy and be checked for accessibility.
-
-### 5.2 Color rules
-
-- Use dark backgrounds for all primary extension surfaces.
-- Use light text for all important content.
-- Use white for the ready-state mascot details.
-- Use red selectively for the locked state and relevant warnings.
-- Do not use red as general decoration.
-- Do not use low-contrast gray for essential information.
-- Avoid gradients, glossy effects, neon glows, and decorative color
-  effects.
-
-## 6. Typography
-
-### 6.1 Required typeface
-
-**Roboto Mono is the only typeface for the entire extension.**
-
-Use it for headings, body text, descriptions, buttons, control labels,
-timers, numbers, settings, status messages, tooltips, and notifications.
-Do not mix it with another display or body font.
-
-### 6.2 Implementation
-
-- Bundle Roboto Mono locally where possible, so the interface does not
-  depend on third-party network requests.
-- Use a monospace fallback.
-- Use available font weights deliberately; avoid excessive weight
-  variation.
-
-Suggested CSS:
-
-```css
-:root {
-  font-family: "Roboto Mono", monospace;
-}
-```
-
-### 6.3 Hierarchy
-
-Create hierarchy through size, weight, spacing, and contrast---not
-decorative typefaces.
-
-- Headings: compact and strong.
-- Body: readable at normal extension UI sizes.
-- Metadata: smaller but legible.
-- Timer: prominent and easy to scan.
-- Buttons: concise action labels.
-
-Avoid excessive uppercase text. Reserve it for short labels or
-deliberate brand treatments.
-
-## 7. Shape, Borders, and Components
-
-### 7.1 Absolute corner rule
-
-**All extension UI must use square corners. No rounded corners
-anywhere.**
-
-This applies to: - Toolbar and extension icons. - Floating Viktor
-head. - Floating panel. - Popup windows and settings pages. - Menus and
-dropdowns. - Buttons and toggles. - Text fields and selectors. - Cards,
-containers, and notification surfaces. - Tooltips, badges, and status
-indicators.
-
-Use `border-radius: 0` for interface components. Do not use pill-shaped
-controls or circular icon backgrounds.
-
-### 7.2 Geometry and borders
-
-- Prefer rectangular layouts and aligned edges.
-- Use thin, precise borders to separate surfaces.
-- Use square separators and angular indicators.
-- Use spacing and alignment to create hierarchy.
-- Avoid ornamental outlines, soft shadows, and decorative shapes.
-
-### 7.3 Buttons and controls
-
-- Use rectangular shapes with sharp corners.
-- Ensure clear contrast between labels and backgrounds.
-- Distinguish primary, secondary, disabled, and destructive actions.
-- Use square icons where icons are required.
-- Never use pill buttons, circular buttons, or rounded toggles.
-
-Controls must remain understandable and accessible without relying on
-color alone.
-
-## 8. Extension Interface
-
-### 8.1 Floating mascot
-
-- Display only the geometric robot head.
-- Keep it compact and recognizable.
-- Open the panel beside the mascot, not as a full-screen takeover.
-- Keep the mascot visible when the panel is closed.
-- Allow dragging while preserving its square visual form.
-- Keep a safe distance from browser and page edges.
-- Never place the mascot inside a rounded container or circular
-  background.
-
-### 8.2 Floating panel
-
-- Opens adjacent to the mascot.
-- Uses a dark rectangular surface with sharp corners.
-- Uses Roboto Mono for every text element.
-- Uses light text with strong contrast.
-- Uses square-edged sections and dividers.
-- Keeps content compact and task-focused.
-- Must not resemble a generic rounded chat bubble.
-
-### 8.3 Popup and settings pages
-
-- Follow the same dark, geometric visual language.
-- Use consistent margins, spacing, typography, and borders.
-- Use rectangular sections and controls.
-- Separate headings, descriptions, and actions clearly.
-- Avoid rounded cards, soft panels, and decorative gradients.
-
-### 8.4 Notifications and messages
-
-- Use concise, direct language.
-- Keep notification surfaces rectangular and high-contrast.
-- Use red only for a locked state, warning, or relevant restriction.
-- Avoid oversized modal dialogs for routine events.
-- Keep messages readable and do not obscure essential page content.
-
-## 9. Iconography
-
-All Viktor product icons must follow the same strict geometric
-construction.
-
-- Use square, angular, hard-edged forms.
-- Avoid rounded line caps and joins.
-- Avoid circles, ovals, and rounded-square containers.
-- Keep silhouettes simple and legible at small sizes.
-- Use consistent stroke thickness and alignment.
-- Use white details for the ready state and red details for the locked
-  state.
-- Do not add gradients, glow, bevels, or photorealistic effects.
-
-For non-mascot interface icons, choose a consistent angular icon style.
-If an icon set cannot meet the no-rounded-geometry rule, create or adapt
-simple geometric icons instead.
-
-## 10. Motion and Interaction
-
-Motion must be subtle, brief, and purposeful.
-
-- Use short transitions for opening the panel and changing states.
-- Prefer angular or stepped motion that fits the geometric identity.
-- Avoid bouncing, elastic movement, wobble, or soft spring animations.
-- Make exit-attempt reactions noticeable but not disruptive.
-- Do not animate continuously without a meaningful state change.
-- Respect the user's reduced-motion preference.
-
-Motion should reinforce meaning, not act as decoration.
-
-## 11. Layout and Spacing
-
-- Use a consistent spacing scale and clear grid.
-- Align elements precisely.
-- Prefer straight edges and rectangular groupings.
-- Keep controls large enough to use comfortably.
-- Avoid crowding the mascot or panel.
-- Separate primary actions from secondary information.
-- Make the timer easy to identify at a glance.
-
-The interface should feel precise and orderly, not cramped.
-
-## 12. Accessibility and Readability
+## Accessibility and visual readability
 
 The dark visual identity must not compromise usability.
 
-- Maintain strong foreground/background contrast.
-- Validate text contrast against WCAG guidance.
-- Never use color as the sole state indicator.
-- Provide visible keyboard focus states.
-- Use semantic labels and accessible names for controls.
-- Keep text readable at normal browser zoom levels.
-- Respect reduced-motion preferences.
-- Ensure red status details remain distinguishable from the dark
-  background.
+- Maintain strong foreground/background contrast and distinguishable red details against dark surfaces.
+- Do not rely on color alone to communicate state.
+- Make keyboard focus visually clear and distinct from hover or selected states.
+- Keep text readable at ordinary browser zoom and preserve clear spacing and alignment.
+- Ensure controls and status changes have clear visible labels or indicators.
+- Reduce or remove non-essential motion when reduced motion is preferred.
 
-## 13. Prohibited Visual Treatments
+## Prohibited visual treatments
 
-The following are explicitly prohibited:
-
-- Rounded corners of any kind.
-- Rounded buttons, pill controls, circular containers, or rounded
-  cards.
-- Circular, oval, or soft organic shapes in the Viktor mascot.
+- Rounded corners, pill controls, circular containers, or rounded cards.
+- Circular, oval, or soft organic forms in the Viktor mascot.
 - Rounded icon strokes, caps, or joins.
-- Fonts other than Roboto Mono.
-- Light or white main interface backgrounds.
-- Low-contrast text on dark surfaces.
-- Gradients, glossy effects, neon glows, or excessive shadows.
-- Cute, bubbly, soft, or overly playful visual language.
-- Unnecessary decoration or visual clutter.
-- Animations that distract from the user's task.
+- Fonts that conflict with the Roboto Mono visual direction.
+- Light or white primary interface backgrounds.
+- Low-contrast essential text or status conveyed only by color.
+- Gradients, glossy effects, neon glows, excessive shadows, or photorealistic imagery.
+- Cute, bubbly, hostile, or overly playful expressions.
+- Unnecessary decoration, visual clutter, or distracting animation.
 
-## 14. Design Review Checklist
+## Visual summary
 
-A visual change is compliant only if all applicable statements are true:
-
-- [ ] Every UI surface and component has sharp, square corners.
-- [ ] No icon or mascot detail uses rounded geometry.
-- [ ] The Viktor mascot is a robot head only, with no body.
-- [ ] The mascot has a black base with white ready-state details.
-- [ ] The locked mascot uses red facial details.
-- [ ] Roboto Mono is used throughout the extension.
-- [ ] Main surfaces are dark and important text is light.
-- [ ] Text and controls have strong, validated contrast.
-- [ ] State is not communicated by color alone.
-- [ ] Layouts are geometric, aligned, and uncluttered.
-- [ ] Motion is subtle and purposeful.
-- [ ] The floating panel opens beside the mascot.
-- [ ] Popup, settings, menus, and notifications follow the same design
-      system.
-
-## 15. Final Visual Definition
-
-**Viktor is a strict geometric identity built around a black, square
-robot head with a determined expression. Its ready state uses white
-facial details; its locked state uses red facial details. The entire
-extension uses Roboto Mono, dark backgrounds, light high-contrast text,
-rectangular layouts, and sharp 90-degree corners. No rounded corners or
-rounded shapes are allowed in the mascot, icons, pages, menus, or
-controls.**
-
-Every new screen and visual asset must follow these rules. When in
-doubt, choose the simpler, darker, sharper, and more geometric solution.
+Viktor is a black, square robot head with a determined expression. White facial details signify readiness; red details signify an active lock. The surrounding interface is dark, high-contrast, monospaced, rectangular, and precisely aligned, with no rounded geometry. Its visual personality is firm but respectful, and its motion is restrained and meaningful.
