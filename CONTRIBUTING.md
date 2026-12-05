@@ -156,7 +156,7 @@ Feature suggestions are welcome!
 
 Before proposing a new feature, consider whether it supports Viktor's core purpose and improves the overall user experience.
 
-When opening a feature request, please use the official Issue template and include:
+When opening a feature request, include:
 
 - **Problem:** What problem are you trying to solve?
 - **Proposed Solution:** How could the feature work?
@@ -348,15 +348,9 @@ A friendly and collaborative environment benefits everyone.
 
 ## 13. If You Are Using AI Coding Agents
 
-Contributors who use AI coding agents or AI-assisted development tools must follow the project instructions and applicable skills in the repository's `.agents/skills/` directory. There is currently no `docs/AI_CODING.md` file.
+Contributors who use AI coding agents or AI-assisted development tools must follow the project-specific requirements in [`docs/AI_CODING.md`](docs/AI_CODING.md) and the applicable skills in the repository's [`.agents/skills/`](.agents/skills/) directory.
 
-This document explains how AI coding agents should be used within the Viktor project, including which skills are recommended or mandatory, project-specific instructions, workflow requirements, and restrictions applicable to AI-assisted contributions.
-
-The repository's `.agents/` directory contains instruction documents and skills intended primarily for AI coding agents. Contributors using such agents are responsible for ensuring generated changes comply with this guide, the code standards, the architecture, and the license.
-
-Contributors are responsible for reviewing AI-generated changes and ensuring that all submitted work complies with the project's requirements, coding standards, architecture, and licensing terms.
-
-Using an AI coding agent does not exempt contributors from any of the rules established in this document.
+Contributors remain responsible for reviewing and understanding AI-generated changes and ensuring that all submitted work complies with the project's requirements, coding standards, architecture, and licensing terms. Using an AI coding agent does not exempt contributors from any rule established in this document.
 
 ## 14. Final Notes
 

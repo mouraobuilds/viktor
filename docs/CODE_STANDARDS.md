@@ -1,6 +1,6 @@
 # Code Standards
 
-This document defines the coding conventions and quality requirements for Viktor. It reflects the current JavaScript-based Chrome Manifest V3 extension, its repository configuration, and its existing code and tests. Read it together with [`CONTRIBUTING.md`](../CONTRIBUTING.md) and [`ARCHITECTURE.md`](ARCHITECTURE.md).
+This document defines the coding conventions and quality requirements for Viktor. It reflects the current JavaScript-based Chrome Manifest V3 extension, its repository configuration, and its existing code and tests. Read it together with [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), and [`AI_CODING.md`](AI_CODING.md) when using AI assistance.
 
 ## 1. Scope and priorities
 
