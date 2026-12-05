@@ -1,6 +1,6 @@
 # AI-Assisted Development
 
-This document defines how AI coding agents and AI-assisted development tools must be used when contributing to Viktor. It supplements, and does not replace, [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`CODE_STANDARDS.md`](CODE_STANDARDS.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), the [`PRD.md`](PRD.md), and [`LICENSE.md`](../LICENSE.md). In case of conflict, follow the project owner's direction and the applicable contribution, product, architecture, and licensing requirements; AI output has no authority to override them.
+This document defines how AI coding agents and AI-assisted development tools must be used when contributing to Viktor. It supplements, and does not replace, [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`CODE_STANDARDS.md`](CODE_STANDARDS.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`VISUAL_IDENTITY.md`](VISUAL_IDENTITY.md), and [`LICENSE.md`](../LICENSE.md). In case of conflict, follow the project owner's direction and the applicable contribution, design, architecture, and licensing requirements; AI output has no authority to override them.
 
 ## 1. Human responsibility and authorization
 
@@ -14,7 +14,7 @@ This document defines how AI coding agents and AI-assisted development tools mus
 Before changing the project, an AI agent must:
 
 1. Inspect the current repository state and relevant files; preserve existing work and avoid unrelated changes.
-2. Read [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`CODE_STANDARDS.md`](CODE_STANDARDS.md), and [`ARCHITECTURE.md`](ARCHITECTURE.md). Read the relevant portions of [`PRD.md`](PRD.md), [`VISUAL_IDENTITY.md`](VISUAL_IDENTITY.md), and [`README.md`](../README.md) for the requested area.
+2. Read [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`CODE_STANDARDS.md`](CODE_STANDARDS.md), and [`ARCHITECTURE.md`](ARCHITECTURE.md). Read the relevant portions of [`VISUAL_IDENTITY.md`](VISUAL_IDENTITY.md) and [`README.md`](../README.md) for the requested area.
 3. Identify the assigned Issue's scope and acceptance criteria. Do not silently expand scope.
 4. Select and follow the applicable skills according to [Section 3](#3-available-skills-and-when-to-use-them).
 5. Verify browser APIs, permissions, runtime support, and lifecycle assumptions against current official Chrome documentation when the change depends on them.
@@ -54,7 +54,7 @@ For documentation-only work, the triggered requirements are to check applicable 
 
 ## 4. Project-specific engineering requirements
 
-- Treat the existing implementation and [`ARCHITECTURE.md`](ARCHITECTURE.md) as the description of current behavior; the PRD may include goals or future ideas that are not implemented.
+- Treat the existing implementation and [`ARCHITECTURE.md`](ARCHITECTURE.md) as the description of current behavior. Use the assigned Issue and the project owner's direction to determine approved scope.
 - Preserve the architecture and use existing modules, policies, message shapes, and storage conventions. Significant architectural or permission changes require discussion and approval from the project owner before implementation.
 - Keep the extension on Chrome Manifest V3. Do not invent Chrome APIs or claim an event can cancel an operation unless the relevant behavior is documented and verified.
 - Respect service-worker suspension: persist state needed across worker lifetimes and reconstruct it from storage. For sessions, keep `sessionId` as stable identity, use `endsAt` for timer decisions, and make recovery idempotent, as described in [`ARCHITECTURE.md`](ARCHITECTURE.md).

@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the architecture implemented in the current Viktor repository. Product goals and requirements are documented in [`PRD.md`](PRD.md); visual rules are in [`VISUAL_IDENTITY.md`](VISUAL_IDENTITY.md); contribution and coding requirements are in [`../CONTRIBUTING.md`](../CONTRIBUTING.md) and [`CODE_STANDARDS.md`](CODE_STANDARDS.md). Where an aspirational product document differs from the code, this document describes current implementation and calls out limitations rather than implying planned features already exist.
+This document describes the architecture implemented in the current Viktor repository. Visual rules are in [`VISUAL_IDENTITY.md`](VISUAL_IDENTITY.md); contribution and coding requirements are in [`../CONTRIBUTING.md`](../CONTRIBUTING.md) and [`CODE_STANDARDS.md`](CODE_STANDARDS.md). The manifest and source describe current runtime behavior.
 
 ## 1. System overview
 
