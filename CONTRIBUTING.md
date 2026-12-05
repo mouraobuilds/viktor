@@ -33,9 +33,9 @@ Contributions of all sizes are appreciated.
 
 Before working on a contribution, please:
 
-1. Read the project's `README.md` to understand Viktor and its current development status.
-2. Read the `LICENSE.md` to understand the terms governing access to and contributions to the project.
-3. Read `docs/CODE_STANDARDS.md` to understand the project's coding conventions and quality requirements.
+1. Read the project's [`README.md`](README.md) to understand Viktor and its current development status.
+2. Read the [`LICENSE.md`](LICENSE.md) to understand the terms governing access to and contributions to the project.
+3. Read [`docs/CODE_STANDARDS.md`](docs/CODE_STANDARDS.md) to understand the project's coding conventions and quality requirements.
 4. Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) to understand the project's architecture, structure, and technical decisions.
 5. Check existing Issues and Pull Requests to avoid duplicating ongoing work.
 6. Make sure your proposed changes are consistent with the project's objectives and established conventions.
@@ -54,9 +54,7 @@ This requirement applies to all contributions, including bug fixes, features, re
 
 Every contribution must begin with an Issue.
 
-Issues must be documented using the official Issue description template located at:
-
-`docs/ISSUE_TEMPLATE.md`
+Document Issues clearly, including the problem or opportunity, expected outcome, scope, relevant context, and acceptance criteria when applicable. The repository does not currently contain a dedicated Issue template.
 
 The Issue should clearly describe:
 
@@ -138,9 +136,7 @@ Work outside the original Issue must be documented in a separate Issue and expli
 
 ## 5. Reporting Bugs
 
-If you find a bug, please open an Issue and use the official Issue description template:
-
-`docs/ISSUE_TEMPLATE.md`
+If you find a bug, please open an Issue and include a descriptive title, what happened and what you expected, reproduction steps, relevant environment details, and screenshots or logs when applicable. The repository does not currently contain a dedicated Issue template.
 
 A good bug report should contain:
 
@@ -181,9 +177,7 @@ Once authorized, please follow these guidelines.
 
 ### 7.1. Coding Standards
 
-All code contributions must comply with the project's official coding standards documented in:
-
-`docs/CODE_STANDARDS.md`
+All code contributions must comply with the project's official coding standards documented in [`docs/CODE_STANDARDS.md`](docs/CODE_STANDARDS.md).
 
 Contributors are expected to follow the conventions, patterns, naming rules, formatting requirements, and quality guidelines established in that document.
 
@@ -242,11 +236,7 @@ Every Pull Request must reference its corresponding Issue.
 
 Pull Requests must be created from the contributor's Fork and target the official Viktor repository.
 
-The official Pull Request description template is located at:
-
-`.github/pull_request_template.md`
-
-Please use this template when creating a Pull Request.
+The repository does not currently contain a Pull Request description template. Include the information listed in Section 8.1 when creating a Pull Request.
 
 ### 8.1. Pull Request Guidelines
 
@@ -317,7 +307,7 @@ Viktor is a proprietary, source-available project governed by the **Viktor Sourc
 
 Access to the source code and permission to contribute do not grant general rights to copy, redistribute, commercialize, or create independent projects based on Viktor.
 
-All contributors must review and comply with the project's `LICENSE.md`.
+All contributors must review and comply with the project's [`LICENSE.md`](LICENSE.md).
 
 ### 11.1. Contributions and Ownership
 
@@ -358,15 +348,11 @@ A friendly and collaborative environment benefits everyone.
 
 ## 13. If You Are Using AI Coding Agents
 
-Contributors who use AI coding agents or AI-assisted development tools must follow the additional instructions documented in:
-
-docs/AI_CODING.md
+Contributors who use AI coding agents or AI-assisted development tools must follow the project instructions and applicable skills in the repository's `.agents/skills/` directory. There is currently no `docs/AI_CODING.md` file.
 
 This document explains how AI coding agents should be used within the Viktor project, including which skills are recommended or mandatory, project-specific instructions, workflow requirements, and restrictions applicable to AI-assisted contributions.
 
-Additionally, the repository contains an AGENTS.md file.
-
-AGENTS.md is an instruction document exclusively intended for AI coding agents. It provides instructions that agents must follow when operating within the repository. Human contributors may consult it when necessary, but its primary audience is AI agents.
+The repository's `.agents/` directory contains instruction documents and skills intended primarily for AI coding agents. Contributors using such agents are responsible for ensuring generated changes comply with this guide, the code standards, the architecture, and the license.
 
 Contributors are responsible for reviewing AI-generated changes and ensuring that all submitted work complies with the project's requirements, coding standards, architecture, and licensing terms.
 
@@ -386,7 +372,7 @@ We appreciate your interest in helping Viktor become a better tool for people wh
 
 **Viktor — Contributing Guidelines**
 
-For coding requirements, refer to `docs/CODE_STANDARDS.md`.
+For coding requirements, refer to [`docs/CODE_STANDARDS.md`](docs/CODE_STANDARDS.md).
 
 For architectural documentation, refer to [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 

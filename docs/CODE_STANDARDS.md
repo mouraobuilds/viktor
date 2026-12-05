@@ -4,7 +4,7 @@ This document defines the coding conventions and quality requirements for Viktor
 
 ## 1. Scope and priorities
 
-- Keep changes within the scope of the assigned Issue and follow the contribution workflow in `CONTRIBUTING.md`.
+- Keep changes within the scope of the assigned Issue and follow the contribution workflow in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - Preserve established behavior and architecture. Consult [`ARCHITECTURE.md`](ARCHITECTURE.md) before changing component boundaries, message flows, or persisted data.
 - Treat this document as the project-level guidance; repository configuration and existing patterns determine details not specified here. Discuss a proposed change to an established convention with the project owner before adopting it.
 - Prefer small, readable, maintainable changes over unnecessary abstraction or dependencies.
@@ -23,7 +23,7 @@ This document defines the coding conventions and quality requirements for Viktor
 - `background/` contains the extension service worker and coordinates Chrome events, sessions, persistence, and messages.
 - `content/` contains code and styles injected into web pages. Keep page interaction and injected UI behavior here; avoid leaking page-specific concerns into the service worker.
 - `shared/` contains reusable policies, models, and catalogs that are deliberately shared across extension contexts. Keep these modules independent of unrelated context-specific globals unless the architecture explicitly allows them.
-- `data/<locale>/ui.json` contains interface catalogs. Chrome manifest translations belong in `_locales/<locale_with_underscore>/messages.json`; follow the README's distinction between the two locale formats.
+- `data/<locale>/ui.json` contains interface catalogs. Chrome manifest translations belong in `_locales/<locale_with_underscore>/messages.json`; follow the distinction between the two locale formats in [`README.md`](../README.md).
 - `tests/` contains automated Node.js tests. Place tests alongside the behavior they verify using the existing `*.test.js` naming convention.
 - Keep manifest permissions and host access limited to what the feature needs. Update the manifest deliberately when a change requires new extension capabilities.
 
@@ -40,9 +40,9 @@ This document defines the coding conventions and quality requirements for Viktor
 ## 5. Interface, localization, and accessibility
 
 - Put user-facing interface text in the existing locale catalogs rather than hardcoding it in JavaScript or CSS.
-- Keep locale keys and interpolation placeholders aligned across supported catalogs. When adding a locale, update both the data catalog and Chrome `_locales` resources as described in `README.md` and register it in `shared/ui-catalog.js`.
+- Keep locale keys and interpolation placeholders aligned across supported catalogs. When adding a locale, update both the data catalog and Chrome `_locales` resources as described in [`README.md`](../README.md) and register it in `shared/ui-catalog.js`.
 - Prefer semantic, keyboard-operable controls and preserve accessible names, focus behavior, and visible states when changing the interface.
-- Respect the established Viktor visual identity documented in `docs/VISUAL_IDENTITY.md`.
+- Respect the established Viktor visual identity documented in [`VISUAL_IDENTITY.md`](VISUAL_IDENTITY.md).
 
 ## 6. Security, privacy, and reliability
 
@@ -56,7 +56,7 @@ This document defines the coding conventions and quality requirements for Viktor
 
 - Add or update focused tests for behavior changes. Follow the existing Node.js built-in test runner conventions (`node:test`, assertions, and the repository's Chrome API mocks); do not add a test framework without approval.
 - Cover relevant normal behavior, boundary conditions, and failure/recovery paths. Keep tests deterministic and independent of live browser services unless a manual browser acceptance test is specifically required.
-- The README recommends running the automated suite from the repository root:
+- The [`README.md`](../README.md) recommends running the automated suite from the repository root:
 
   ```sh
   node --test tests/*.test.js
@@ -72,10 +72,10 @@ This document defines the coding conventions and quality requirements for Viktor
 
 - Check formatting for changed supported files with the configured Prettier setup. `npm run format` writes across the repository's JavaScript, JSON, CSS, and Markdown files; do not run it indiscriminately if that would modify unrelated files.
 - The current `npm test` script is a placeholder and exits with an error. The explicit Node test command above is also currently blocked by the module-format mismatch. Do not report either as a passing test suite.
-- For browser-dependent behavior, perform the relevant manual Chrome checks documented in `tests/chrome-acceptance.md` and report what was and was not verified.
+- For browser-dependent behavior, perform the relevant manual Chrome checks documented in [`tests/chrome-acceptance.md`](../tests/chrome-acceptance.md) and report what was and was not verified.
 
 ## 8. Documentation and review readiness
 
-- Update the README or relevant technical documentation when behavior, setup, supported locales, limitations, or validation instructions change.
+- Update the [`README.md`](../README.md) or relevant technical documentation when behavior, setup, supported locales, limitations, or validation instructions change.
 - Keep examples and commands consistent with the current repository; distinguish automated test results from manual browser checks.
 - Before submitting, inspect the complete diff, ensure only Issue-related files changed, and summarize the implementation, validation performed, and known limitations in the Pull Request.

@@ -113,7 +113,7 @@ There are two separate localization mechanisms:
 
 When adding a language, keep catalog keys and interpolation placeholders aligned, register it in the shared locale list, add its Chrome messages resource, and update locale-related tests and documentation. Static manifest strings use Chrome's `__MSG_...__` substitution.
 
-The UI markup is created by the content script and styles are scoped using Viktor-specific identifiers in `content/floating.css` to reduce conflicts with host pages. Visual identity and accessibility details are specified in `VISUAL_IDENTITY.md` and acceptance checks in `tests/chrome-acceptance.md`.
+The UI markup is created by the content script and styles are scoped using Viktor-specific identifiers in `content/floating.css` to reduce conflicts with host pages. Visual identity and accessibility details are specified in [`VISUAL_IDENTITY.md`](VISUAL_IDENTITY.md) and acceptance checks in [`../tests/chrome-acceptance.md`](../tests/chrome-acceptance.md).
 
 ## 8. Repository map
 
