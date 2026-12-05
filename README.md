@@ -2,6 +2,8 @@
 
 Protótipo inicial de extensão Chrome Manifest V3.
 
+Para conhecer a estrutura e os fluxos técnicos implementados, consulte [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). As convenções de contribuição estão em [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Idiomas e catálogos
 
 Os textos da interface ficam em `data/<locale>/ui.json`. Atualmente há `data/pt-BR/` e `data/en-US/`; a preferência escolhida no painel é salva em `chrome.storage.local` e aplicada às páginas abertas no mesmo perfil. Sem preferência válida, usa-se o idioma da UI do Chrome quando há catálogo correspondente e, por fim, inglês (`en-US`). O seletor é alimentado por um registro explícito em `shared/ui-catalog.js`: ao adicionar idioma, crie o catálogo e registre o locale com seu nome nativo. Os testes comparam automaticamente o registro e os diretórios, além das chaves e placeholders (`{nome}`). Os textos do manifest usam o mecanismo próprio do Chrome em `_locales/pt_BR/messages.json` e `_locales/en_US/messages.json`; o padrão do manifest é inglês (`en_US`). Os nomes com sublinhado são exigidos pelo Chrome e não substituem a convenção `pt-BR`/`en-US` em `data/`.

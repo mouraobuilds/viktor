@@ -36,7 +36,7 @@ Before working on a contribution, please:
 1. Read the project's `README.md` to understand Viktor and its current development status.
 2. Read the `LICENSE.md` to understand the terms governing access to and contributions to the project.
 3. Read `docs/CODE_STANDARDS.md` to understand the project's coding conventions and quality requirements.
-4. Read `docs/ARCHITECTURE.md` to understand the project's architecture, structure, and technical decisions.
+4. Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) to understand the project's architecture, structure, and technical decisions.
 5. Check existing Issues and Pull Requests to avoid duplicating ongoing work.
 6. Make sure your proposed changes are consistent with the project's objectives and established conventions.
 
@@ -193,7 +193,7 @@ If a contribution requires introducing a new convention or changing an existing 
 
 All contributions must respect the project's documented architecture:
 
-`docs/ARCHITECTURE.md`
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 Before modifying existing components or introducing new ones, contributors should understand how the affected functionality fits into Viktor's architecture.
 
@@ -388,6 +388,6 @@ We appreciate your interest in helping Viktor become a better tool for people wh
 
 For coding requirements, refer to `docs/CODE_STANDARDS.md`.
 
-For architectural documentation, refer to `docs/ARCHITECTURE.md`.
+For architectural documentation, refer to [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 For licensing terms, please refer to `LICENSE.md`.

@@ -1,11 +1,11 @@
 # Code Standards
 
-This document defines the coding conventions and quality requirements for Viktor. It reflects the current JavaScript-based Chrome Manifest V3 extension, its repository configuration, and its existing code and tests. Read it together with [`CONTRIBUTING.md`](../CONTRIBUTING.md). The `CONTRIBUTING.md` also refers to `docs/ARCHITECTURE.md`; that file is not currently present in the repository.
+This document defines the coding conventions and quality requirements for Viktor. It reflects the current JavaScript-based Chrome Manifest V3 extension, its repository configuration, and its existing code and tests. Read it together with [`CONTRIBUTING.md`](../CONTRIBUTING.md) and [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## 1. Scope and priorities
 
 - Keep changes within the scope of the assigned Issue and follow the contribution workflow in `CONTRIBUTING.md`.
-- Preserve established behavior and architecture. Consult the architecture documentation referenced by `CONTRIBUTING.md` before changing component boundaries, message flows, or persisted data; that referenced file is currently absent.
+- Preserve established behavior and architecture. Consult [`ARCHITECTURE.md`](ARCHITECTURE.md) before changing component boundaries, message flows, or persisted data.
 - Treat this document as the project-level guidance; repository configuration and existing patterns determine details not specified here. Discuss a proposed change to an established convention with the project owner before adopting it.
 - Prefer small, readable, maintainable changes over unnecessary abstraction or dependencies.
 
