@@ -376,4 +376,4 @@ For coding requirements, refer to [`docs/CODE_STANDARDS.md`](docs/CODE_STANDARDS
 
 For architectural documentation, refer to [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-For licensing terms, please refer to `LICENSE.md`.
+For licensing terms, please refer to [`LICENSE.md`](LICENSE.md).
