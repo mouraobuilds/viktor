@@ -54,15 +54,7 @@ This requirement applies to all contributions, including bug fixes, features, re
 
 Every contribution must begin with an Issue.
 
-Document Issues clearly, including the problem or opportunity, expected outcome, scope, relevant context, and acceptance criteria when applicable. The repository does not currently contain a dedicated Issue template.
-
-The Issue should clearly describe:
-
-- The problem or opportunity being addressed.
-- The expected outcome.
-- The scope of the proposed work.
-- Relevant technical or contextual information.
-- Acceptance criteria, when applicable.
+Use the repository's [Issue template](docs/ISSUE_TEMPLATE.md) when creating an Issue. It provides a consistent structure for describing the problem or opportunity, expected outcome, scope, relevant context, and acceptance criteria when applicable. Complete the sections relevant to your report and remove instructional prompts that do not apply.
 
 Issues may be created by the project owner or proposed by community members.
 
@@ -136,15 +128,7 @@ Work outside the original Issue must be documented in a separate Issue and expli
 
 ## 5. Reporting Bugs
 
-If you find a bug, please open an Issue and include a descriptive title, what happened and what you expected, reproduction steps, relevant environment details, and screenshots or logs when applicable. The repository does not currently contain a dedicated Issue template.
-
-A good bug report should contain:
-
-- **Title:** A short and descriptive summary of the problem.
-- **Description:** What happened and what you expected to happen.
-- **Steps to Reproduce:** Clear instructions for reproducing the issue.
-- **Environment:** Browser version, operating system, and other relevant details.
-- **Screenshots or Logs:** If applicable, include visual evidence or error messages.
+If you find a bug, open an Issue using the [Issue template](docs/ISSUE_TEMPLATE.md). Include reproducible steps, expected and actual behavior, relevant environment details, and screenshots or logs when applicable.
 
 Please be respectful and constructive when reporting issues.
 
@@ -156,12 +140,7 @@ Feature suggestions are welcome!
 
 Before proposing a new feature, consider whether it supports Viktor's core purpose and improves the overall user experience.
 
-When opening a feature request, include:
-
-- **Problem:** What problem are you trying to solve?
-- **Proposed Solution:** How could the feature work?
-- **Expected Benefits:** How would it improve Viktor?
-- **Additional Context:** Examples, references, or mockups, if available.
+When opening a feature request, use the [Issue template](docs/ISSUE_TEMPLATE.md) to describe the problem or opportunity, proposed outcome, scope, expected benefits, and relevant examples or mockups.
 
 Not every suggestion will necessarily be implemented, but thoughtful feedback is always appreciated.
 
