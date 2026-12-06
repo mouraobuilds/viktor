@@ -1,9 +1,12 @@
-import { cp, mkdir, readdir, readFile, rm } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { deflateRawSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const output = path.join(root, "dist");
+const unpackedOutput = path.join(output, "viktor");
+const archiveOutput = path.join(output, "viktor.zip");
 const manifestPath = path.join(root, "manifest.json");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 const files = new Set(["manifest.json"]);
@@ -88,11 +91,68 @@ while (pending.length) {
 await rm(output, { recursive: true, force: true });
 for (const relativeFile of files) {
   const source = path.join(root, relativeFile);
-  const destination = path.join(output, relativeFile);
+  const destination = path.join(unpackedOutput, relativeFile);
   await mkdir(path.dirname(destination), { recursive: true });
   await cp(source, destination);
 }
 
+function crc32(buffer) {
+  let crc = 0xffffffff;
+  for (const byte of buffer) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++)
+      crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+const localHeaders = [];
+const centralHeaders = [];
+let archiveOffset = 0;
+
+for (const relativeFile of [...files].sort()) {
+  const name = Buffer.from(relativeFile.replaceAll("\\", "/"), "utf8");
+  const contents = await readFile(path.join(unpackedOutput, relativeFile));
+  const compressed = deflateRawSync(contents);
+  const checksum = crc32(contents);
+  const localHeader = Buffer.alloc(30);
+  localHeader.writeUInt32LE(0x04034b50, 0);
+  localHeader.writeUInt16LE(20, 4);
+  localHeader.writeUInt16LE(0x0800, 6);
+  localHeader.writeUInt16LE(8, 8);
+  localHeader.writeUInt32LE(checksum, 14);
+  localHeader.writeUInt32LE(compressed.length, 18);
+  localHeader.writeUInt32LE(contents.length, 22);
+  localHeader.writeUInt16LE(name.length, 26);
+  localHeaders.push(localHeader, name, compressed);
+
+  const centralHeader = Buffer.alloc(46);
+  centralHeader.writeUInt32LE(0x02014b50, 0);
+  centralHeader.writeUInt16LE(20, 4);
+  centralHeader.writeUInt16LE(20, 6);
+  centralHeader.writeUInt16LE(0x0800, 8);
+  centralHeader.writeUInt16LE(8, 10);
+  centralHeader.writeUInt32LE(checksum, 16);
+  centralHeader.writeUInt32LE(compressed.length, 20);
+  centralHeader.writeUInt32LE(contents.length, 24);
+  centralHeader.writeUInt16LE(name.length, 28);
+  centralHeader.writeUInt32LE(archiveOffset, 42);
+  centralHeaders.push(centralHeader, name);
+  archiveOffset += localHeader.length + name.length + compressed.length;
+}
+
+const centralDirectory = Buffer.concat(centralHeaders);
+const endRecord = Buffer.alloc(22);
+endRecord.writeUInt32LE(0x06054b50, 0);
+endRecord.writeUInt16LE(files.size, 8);
+endRecord.writeUInt16LE(files.size, 10);
+endRecord.writeUInt32LE(centralDirectory.length, 12);
+endRecord.writeUInt32LE(archiveOffset, 16);
+await writeFile(
+  archiveOutput,
+  Buffer.concat([...localHeaders, centralDirectory, endRecord]),
+);
+
 process.stdout.write(
-  `Built extension in ${path.relative(root, output)} (${files.size} files).\n`,
+  `Built unpacked extension in ${path.relative(root, unpackedOutput)} and archive in ${path.relative(root, archiveOutput)} (${files.size} files).\n`,
 );

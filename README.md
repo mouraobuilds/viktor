@@ -12,14 +12,14 @@ Para adicionar um idioma, crie a pasta `data/<locale>/` com `ui.json` contendo o
 
 ## Instalação para testes
 
-1. Gere o pacote instalável com `npm run build` (o comando recria `dist/`).
+1. Gere os pacotes com `npm run build` (o comando recria `dist/`).
 2. Abra `chrome://extensions` no Google Chrome.
 3. Ative **Modo do desenvolvedor**.
 4. Clique em **Carregar sem compactação**.
-5. Selecione a pasta `dist/` gerada pelo build.
+5. Selecione a pasta `dist/viktor/` gerada pelo build.
 6. Abra um site HTTP/HTTPS e clique no ícone do Viktor na barra de extensões.
 
-O build recria `dist/` e copia apenas o manifest, scripts, estilos, ícones, catálogos e traduções necessários à extensão. Não inclui fontes de teste, documentação, ferramentas de desenvolvimento ou dependências. Execute `npm test` para rodar a suíte Node.js, `npm run lint` para verificar o código JavaScript e `npm run clean` para remover o diretório gerado.
+O build recria `dist/`, gera a versão unpacked em `dist/viktor/` e a versão packed em `dist/viktor.zip`. Ambos contêm apenas o manifest, scripts, estilos, ícones, catálogos e traduções necessários à extensão; não incluem fontes de teste, documentação, ferramentas de desenvolvimento ou dependências. Use `dist/viktor/` em **Carregar sem compactação**. Execute `npm test` para rodar a suíte Node.js, `npm run lint` para verificar o código JavaScript e `npm run clean` para remover os artefatos gerados.
 
 ## O que já está implementado
 
@@ -34,7 +34,7 @@ O build recria `dist/` e copia apenas o manifest, scripts, estilos, ícones, cat
 
 ## Validar sessões
 
-Com Node.js 18 ou superior, execute `npm test`. A suíte automatizada cobre políticas de navegação, modelo de sessão, desbloqueio, recuperação e conteúdo do pacote de build com mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, worker/navegador, timers, desbloqueio, proteção e recuperação em Chrome; use `dist/` como diretório da extensão carregada.
+Com Node.js 18 ou superior, execute `npm test`. A suíte automatizada cobre políticas de navegação, modelo de sessão, desbloqueio, recuperação e conteúdo das versões unpacked e packed com mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, worker/navegador, timers, desbloqueio, proteção e recuperação em Chrome; use `dist/viktor/` como diretório da extensão carregada.
 
 ## Limitações conhecidas deste protótipo
 

@@ -2,10 +2,13 @@ const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const { inflateRawSync } = require("node:zlib");
 const test = require("node:test");
 
 const root = path.join(__dirname, "..");
 const dist = path.join(root, "dist");
+const unpacked = path.join(dist, "viktor");
+const archive = path.join(dist, "viktor.zip");
 
 function listFiles(directory, relativeTo = directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -32,9 +35,9 @@ test("build packages manifest runtime resources only", () => {
   });
 
   const manifest = JSON.parse(
-    fs.readFileSync(path.join(dist, "manifest.json"), "utf8"),
+    fs.readFileSync(path.join(unpacked, "manifest.json"), "utf8"),
   );
-  const files = new Set(listFiles(dist).map((file) => file.toLowerCase()));
+  const files = new Set(listFiles(unpacked).map((file) => file.toLowerCase()));
   const requiredFiles = [
     manifest.background.service_worker,
     `_locales/${manifest.default_locale}/messages.json`,
@@ -63,30 +66,57 @@ test("build packages manifest runtime resources only", () => {
     }
   }
 
-  const allowedTopLevel = new Set([
-    "_locales",
-    "assets",
-    "background",
-    "content",
-    "data",
-    "manifest.json",
-    "shared",
-  ]);
-  for (const entry of fs.readdirSync(dist))
-    assert.ok(allowedTopLevel.has(entry), `unexpected build output: ${entry}`);
+  assert.deepEqual(fs.readdirSync(dist).sort(), ["viktor", "viktor.zip"]);
 
   assert.ok(!files.has("readme.md"));
   assert.ok(!files.has("package.json"));
   assert.ok(![...files].some((file) => file.startsWith("tests/")));
   assert.ok(![...files].some((file) => file.startsWith("docs/")));
+
+  const zip = fs.readFileSync(archive);
+  const endRecordOffset = zip.lastIndexOf(
+    Buffer.from([0x50, 0x4b, 0x05, 0x06]),
+  );
+  assert.notEqual(endRecordOffset, -1, "missing ZIP end record");
+  const entryCount = zip.readUInt16LE(endRecordOffset + 10);
+  let centralOffset = zip.readUInt32LE(endRecordOffset + 16);
+  const archiveFiles = new Set();
+
+  for (let index = 0; index < entryCount; index++) {
+    assert.equal(zip.readUInt32LE(centralOffset), 0x02014b50);
+    const method = zip.readUInt16LE(centralOffset + 10);
+    const compressedSize = zip.readUInt32LE(centralOffset + 20);
+    const uncompressedSize = zip.readUInt32LE(centralOffset + 24);
+    const nameLength = zip.readUInt16LE(centralOffset + 28);
+    const extraLength = zip.readUInt16LE(centralOffset + 30);
+    const commentLength = zip.readUInt16LE(centralOffset + 32);
+    const localOffset = zip.readUInt32LE(centralOffset + 42);
+    const name = zip
+      .subarray(centralOffset + 46, centralOffset + 46 + nameLength)
+      .toString("utf8");
+    const localNameLength = zip.readUInt16LE(localOffset + 26);
+    const localExtraLength = zip.readUInt16LE(localOffset + 28);
+    const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
+    const compressed = zip.subarray(dataOffset, dataOffset + compressedSize);
+    const contents =
+      method === 8 ? inflateRawSync(compressed) : Buffer.from(compressed);
+
+    assert.equal(method, 8, `unexpected compression method for ${name}`);
+    assert.equal(contents.length, uncompressedSize);
+    assert.deepEqual(contents, fs.readFileSync(path.join(unpacked, name)));
+    archiveFiles.add(name.toLowerCase());
+    centralOffset += 46 + nameLength + extraLength + commentLength;
+  }
+
+  assert.deepEqual([...archiveFiles].sort(), [...files].sort());
 });
 
 test("build includes every module imported by the service worker", () => {
   const manifest = JSON.parse(
-    fs.readFileSync(path.join(dist, "manifest.json"), "utf8"),
+    fs.readFileSync(path.join(unpacked, "manifest.json"), "utf8"),
   );
   const worker = fs.readFileSync(
-    path.join(dist, manifest.background.service_worker),
+    path.join(unpacked, manifest.background.service_worker),
     "utf8",
   );
   for (const [, specifier] of worker.matchAll(/\bimport\s*["']([^"']+)["']/g)) {
@@ -97,7 +127,7 @@ test("build includes every module imported by the service worker", () => {
       ),
     );
     assert.ok(
-      fs.existsSync(path.join(dist, dependency)),
+      fs.existsSync(path.join(unpacked, dependency)),
       `missing import: ${dependency}`,
     );
   }
