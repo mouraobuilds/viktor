@@ -7,8 +7,10 @@ const test = require("node:test");
 
 const root = path.join(__dirname, "..");
 const dist = path.join(root, "dist");
-const unpacked = path.join(dist, "viktor");
-const archive = path.join(dist, "viktor.zip");
+const { version } = require("../manifest.json");
+const artifactName = `viktor-${version}`;
+const unpacked = path.join(dist, artifactName);
+const archive = path.join(dist, `${artifactName}.zip`);
 
 function listFiles(directory, relativeTo = directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -66,7 +68,10 @@ test("build packages manifest runtime resources only", () => {
     }
   }
 
-  assert.deepEqual(fs.readdirSync(dist).sort(), ["viktor", "viktor.zip"]);
+  assert.deepEqual(
+    fs.readdirSync(dist).sort(),
+    [`${artifactName}.zip`, artifactName].sort(),
+  );
 
   assert.ok(!files.has("readme.md"));
   assert.ok(!files.has("package.json"));

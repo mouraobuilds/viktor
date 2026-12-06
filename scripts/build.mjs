@@ -5,10 +5,11 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const output = path.join(root, "dist");
-const unpackedOutput = path.join(output, "viktor");
-const archiveOutput = path.join(output, "viktor.zip");
 const manifestPath = path.join(root, "manifest.json");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+const artifactName = `viktor-${manifest.version}`;
+const unpackedOutput = path.join(output, artifactName);
+const archiveOutput = path.join(output, `${artifactName}.zip`);
 const files = new Set(["manifest.json"]);
 
 function addFile(file) {
