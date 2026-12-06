@@ -6,17 +6,17 @@ This document describes the architecture implemented in the current Viktor repos
 
 Viktor is a client-side Chrome extension using Manifest V3. Its main runtime pieces are:
 
-1. **Manifest and toolbar action** (`manifest.json`): declares the module service worker, content-script resources, supported URL patterns, permissions, and extension assets.
-2. **Content script and floating interface** (`content/floating.js`, `content/floating.css`): runs in supported HTTP/HTTPS pages, renders the mascot and panel, handles user interaction, and communicates with the worker.
-3. **Background service worker** (`background/service-worker.js`): owns session transitions and Chrome lifecycle events, persists session state, schedules alarms, coordinates recovery, and updates the toolbar state.
-4. **Shared domain helpers** (`shared/`): provide session normalization/modeling, navigation decisions, position conversion, unlock validation, and UI catalog loading for the contexts that consume them.
-5. **Local resources** (`data/`, `_locales/`, `assets/`): provide interface translations, Chrome manifest translations, and state-specific icons.
+1. **Manifest and toolbar action** ([`manifest.json`](../manifest.json)): declares the module service worker, content-script resources, supported URL patterns, permissions, and extension assets.
+2. **Content script and floating interface** ([`content/floating.js`](../content/floating.js), [`content/floating.css`](../content/floating.css)): runs in supported HTTP/HTTPS pages, renders the mascot and panel, handles user interaction, and communicates with the worker.
+3. **Background service worker** ([`background/service-worker.js`](../background/service-worker.js)): owns session transitions and Chrome lifecycle events, persists session state, schedules alarms, coordinates recovery, and updates the toolbar state.
+4. **Shared domain helpers** ([`shared/`](../shared/)): provide session normalization/modeling, navigation decisions, position conversion, unlock validation, and UI catalog loading for the contexts that consume them.
+5. **Local resources** ([`data/`](../data/), [`_locales/`](../_locales/), [`assets/`](../assets/)): provide interface translations, Chrome manifest translations, and state-specific icons.
 
 The core feature has no backend. Session and preference state is stored locally through `chrome.storage.local`.
 
 ## 2. Runtime configuration and injection
 
-`manifest.json` declares Manifest V3 and `background/service-worker.js` as a module service worker. On matching HTTP and HTTPS pages, Chrome loads `content/floating.css`, then the shared classic scripts and `content/floating.js` at `document_idle`. The manifest also declares `storage`, `tabs`, `alarms`, `webNavigation`, and `scripting` permissions, plus broad HTTP/HTTPS host access for content-script injection and web-accessible UI resources.
+- [`manifest.json`](../manifest.json) declares Manifest V3 and [`background/service-worker.js`](../background/service-worker.js) as a module service worker. On matching HTTP and HTTPS pages, Chrome loads [`content/floating.css`](../content/floating.css), then the shared classic scripts and [`content/floating.js`](../content/floating.js) at `document_idle`. The manifest also declares `storage`, `tabs`, `alarms`, `webNavigation`, and `scripting` permissions, plus broad HTTP/HTTPS host access for content-script injection and web-accessible UI resources.
 
 There is no separate popup page in the current repository. The toolbar action sends `VIKTOR_TOGGLE` to the content script in the active supported tab; it toggles the floating UI's visibility and does not itself start a focus session. Chrome-restricted pages and other pages where injection is unavailable cannot host the content UI.
 
@@ -24,7 +24,7 @@ There is no separate popup page in the current repository. The toolbar action se
 
 ### 3.1 Content script and floating UI
 
-`content/floating.js` creates the mascot button and adjacent panel in the page document, applies translations, and renders ready/locked state. It manages panel visibility, session controls, timer display, the delayed manual-unlock interaction, language selection, drag positioning, fullscreen/resize behavior, and user-facing notices.
+[`content/floating.js`](../content/floating.js) creates the mascot button and adjacent panel in the page document, applies translations, and renders ready/locked state. It manages panel visibility, session controls, timer display, the delayed manual-unlock interaction, language selection, drag positioning, fullscreen/resize behavior, and user-facing notices.
 
 The content script sends typed `VIKTOR_*` messages through `chrome.runtime.sendMessage` and refreshes its view from worker responses or notifications. It uses the shared helpers for unlock eligibility, position conversion, and link/form navigation decisions. Page-level protection is installed in capture phase for supported same-tab link clicks, form submissions, and selected browser shortcuts. It deliberately preserves fragment/same-document actions, downloads, external protocols, modified clicks, and new browsing contexts where the policy allows them.
 
@@ -46,15 +46,15 @@ The queue is an in-process concurrency aid, not durable state. Persisted storage
 
 ### 3.3 Shared scripts and module boundaries
 
-The worker is an ES module and imports `shared/session-model.js` and `shared/ui-catalog.js` using relative module specifiers. The content scripts are classic scripts, not ES modules; the manifest loads the shared files before `content/floating.js`. Shared scripts expose their API as named `globalThis.Viktor*` objects so the intended contexts can consume them without bundling.
+The worker is an ES module and imports [`shared/session-model.js`](../shared/session-model.js) and [`shared/ui-catalog.js`](../shared/ui-catalog.js) using relative module specifiers. The content scripts are classic scripts, not ES modules; the manifest loads the shared files before [`content/floating.js`](../content/floating.js). Shared scripts expose their API as named `globalThis.Viktor*` objects so the intended contexts can consume them without bundling.
 
-| File                          | Responsibility                                                                                                           |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `shared/session-model.js`     | Session storage key, persisted record normalization/migration, session creation, tab lookup, and remaining unlock delay. |
-| `shared/unlock-state.js`      | Checks whether a worker response permits the current UI to offer unlock confirmation.                                    |
-| `shared/position-model.js`    | Clamps and converts mascot coordinates to viewport-relative positions.                                                   |
-| `shared/navigation-policy.js` | Determines whether supported link/form actions leave the current web document.                                           |
-| `shared/ui-catalog.js`        | Locale registry/fallback, catalog loading, and localized message interpolation.                                          |
+| File                                                            | Responsibility                                                                                                           |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [`shared/session-model.js`](../shared/session-model.js)         | Session storage key, persisted record normalization/migration, session creation, tab lookup, and remaining unlock delay. |
+| [`shared/unlock-state.js`](../shared/unlock-state.js)           | Checks whether a worker response permits the current UI to offer unlock confirmation.                                    |
+| [`shared/position-model.js`](../shared/position-model.js)       | Clamps and converts mascot coordinates to viewport-relative positions.                                                   |
+| [`shared/navigation-policy.js`](../shared/navigation-policy.js) | Determines whether supported link/form actions leave the current web document.                                           |
+| [`shared/ui-catalog.js`](../shared/ui-catalog.js)               | Locale registry/fallback, catalog loading, and localized message interpolation.                                          |
 
 Keep shared logic independent of DOM and worker-only behavior where possible. When changing script loading or global exports, update the manifest, ESLint context globals, and tests that load these scripts.
 
@@ -99,7 +99,7 @@ On `tabs.onRemoved`, the worker marks an eligible session `recovery_pending`, cl
 
 Protection is layered, but intentionally not described as universal:
 
-1. The content script uses `shared/navigation-policy.js` to intercept selected top-level, same-tab link and form actions before navigation.
+1. The content script uses [`shared/navigation-policy.js`](../shared/navigation-policy.js) to intercept selected top-level, same-tab link and form actions before navigation.
 2. `webNavigation.onCommitted` observes top-frame commits. For a protected session navigating away from its original URL, the worker records the observed URL and attempts to update the tab back to the original URL, then notifies the content script.
 
 `webNavigation` observation occurs at commit and is not a general pre-navigation cancellation API. SPA/history changes, script-driven navigation, redirects, restricted pages, browser actions, external protocols, and other Chrome-specific cases may not be prevented or may behave differently. Tab removal is detected after the tab closes. The extension cannot prevent browser shutdown, process termination, or its own disablement/removal. Preserve normal page interaction and document tested limitations; do not add broad request blocking or claim stronger guarantees than the implementation provides.
@@ -108,12 +108,12 @@ Protection is layered, but intentionally not described as universal:
 
 There are two separate localization mechanisms:
 
-- `data/en-US/ui.json` and `data/pt-BR/ui.json` provide the floating interface catalog. `shared/ui-catalog.js` maintains the supported locale registry, selects a supported saved or Chrome UI locale with English fallback, loads the catalog, and resolves keys/placeholders.
-- `_locales/en_US/messages.json` and `_locales/pt_BR/messages.json` provide Chrome-managed manifest strings. Their underscore locale directory names follow Chrome's format and are intentionally distinct from the hyphenated `data/` locale names.
+- [`data/en-US/ui.json`](../data/en-US/ui.json) and [`data/pt-BR/ui.json`](../data/pt-BR/ui.json) provide the floating interface catalog. [`shared/ui-catalog.js`](../shared/ui-catalog.js) maintains the supported locale registry, selects a supported saved or Chrome UI locale with English fallback, loads the catalog, and resolves keys/placeholders.
+- [`_locales/en_US/messages.json`](../_locales/en_US/messages.json) and [`_locales/pt_BR/messages.json`](../_locales/pt_BR/messages.json) provide Chrome-managed manifest strings. Their underscore locale directory names follow Chrome's format and are intentionally distinct from the hyphenated `data/` locale names.
 
 When adding a language, keep catalog keys and interpolation placeholders aligned, register it in the shared locale list, add its Chrome messages resource, and update locale-related tests and documentation. Static manifest strings use Chrome's `__MSG_...__` substitution.
 
-The UI markup is created by the content script and styles are scoped using Viktor-specific identifiers in `content/floating.css` to reduce conflicts with host pages. Visual identity and accessibility details are specified in [Visual Identity](VISUAL_IDENTITY.md) and acceptance checks in [Chrome Acceptance Checklist](../tests/chrome-acceptance.md).
+The UI markup is created by the content script and styles are scoped using Viktor-specific identifiers in [`content/floating.css`](../content/floating.css) to reduce conflicts with host pages. Visual identity and accessibility details are specified in [Visual Identity](VISUAL_IDENTITY.md) and acceptance checks in [Chrome Acceptance Checklist](../tests/chrome-acceptance.md).
 
 ## 8. Repository map
 
@@ -144,9 +144,9 @@ There is currently no separate popup, options page, backend, or declarative netw
 
 ## 9. Build, testing, and architectural changes
 
-`npm test` runs the CommonJS `node:test` suite under `tests/`. The test directory has its own `package.json` module scope, while the root package remains ES modules for extension code.
+`npm test` runs the CommonJS `node:test` suite under [`tests/`](../tests/). The test directory has its own [`package.json`](../tests/package.json) module scope, while the root package remains ES modules for extension code.
 
-`npm run build` recreates `dist/` and copies only runtime resources derived from `manifest.json`: the manifest, declared icons and content scripts/styles, web-accessible resources, locale message files, and static relative JavaScript imports required by the module service worker. It does not package tests, docs, dependencies, development configuration, or repository metadata. `npm run clean` removes the generated `dist/` directory. Load `dist/` (not the repository root) as an unpacked extension when validating the packaged artifact.
+`npm run build` recreates `dist/` and copies only runtime resources derived from [`manifest.json`](../manifest.json): the manifest, declared icons and content scripts/styles, web-accessible resources, locale message files, and static relative JavaScript imports required by the module service worker. It does not package tests, docs, dependencies, development configuration, or repository metadata. `npm run clean` removes the generated `dist/` directory. Load `dist/` (not the repository root) as an unpacked extension when validating the packaged artifact.
 
 The automated tests also verify that the generated package contains manifest-referenced resources and excludes development files. Mocked APIs do not prove actual Chrome navigation, injection, alarm scheduling, or restart behavior; use the scenarios in [Chrome Acceptance Checklist](../tests/chrome-acceptance.md) for browser-dependent validation and distinguish user-reported results from independently run checks.
 

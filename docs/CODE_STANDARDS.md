@@ -23,8 +23,8 @@ This document defines the coding conventions and quality requirements for Viktor
 - `background/` contains the extension service worker and coordinates Chrome events, sessions, persistence, and messages.
 - `content/` contains code and styles injected into web pages. Keep page interaction and injected UI behavior here; avoid leaking page-specific concerns into the service worker.
 - `shared/` contains reusable policies, models, and catalogs that are deliberately shared across extension contexts. Keep these modules independent of unrelated context-specific globals unless the architecture explicitly allows them.
-- `data/<locale>/ui.json` contains interface catalogs. Chrome manifest translations belong in `_locales/<locale_with_underscore>/messages.json`; follow the distinction between the two locale formats in [README](../README.md).
-- `tests/` contains automated Node.js tests. Place tests alongside the behavior they verify using the existing `*.test.js` naming convention.
+- Interface catalogs are stored in the [`data/`](../data/) locale directories as `ui.json` files. Chrome manifest translations belong in the [`_locales/`](../_locales/) directories as `messages.json` files; follow the distinction between the two locale formats in [README](../README.md).
+- [`tests/`](../tests/) contains automated Node.js tests. Place tests alongside the behavior they verify using the existing `*.test.js` naming convention.
 - Keep manifest permissions and host access limited to what the feature needs. Update the manifest deliberately when a change requires new extension capabilities.
 
 ## 4. JavaScript and Chrome extension practices
@@ -34,13 +34,13 @@ This document defines the coding conventions and quality requirements for Viktor
 - Treat messages from other extension contexts as inputs: check message types and required values before acting. Keep message names and payload shapes consistent with existing `VIKTOR_*` messages.
 - Use the project's existing session and navigation policies rather than duplicating their rules in UI or event-handler code.
 - Handle rejected asynchronous operations and expected Chrome API failures at a meaningful boundary. Preserve useful context when propagating an error; do not silently swallow failures that affect correctness.
-- Avoid unnecessary global state. Where classic scripts share globals by design, declare and maintain those globals consistently with `eslint.config.mjs` and the existing architecture.
+- Avoid unnecessary global state. Where classic scripts share globals by design, declare and maintain those globals consistently with [`eslint.config.mjs`](../eslint.config.mjs) and the existing architecture.
 - Injected UI must avoid unintended interference with host pages. Scope styles and DOM queries to the extension UI, and clean up listeners or elements when their lifecycle ends.
 
 ## 5. Interface, localization, and accessibility
 
 - Put user-facing interface text in the existing locale catalogs rather than hardcoding it in JavaScript or CSS.
-- Keep locale keys and interpolation placeholders aligned across supported catalogs. When adding a locale, update both the data catalog and Chrome `_locales` resources as described in [README](../README.md) and register it in `shared/ui-catalog.js`.
+- Keep locale keys and interpolation placeholders aligned across supported catalogs. When adding a locale, update both the data catalog and Chrome `_locales` resources as described in [README](../README.md) and register it in [`shared/ui-catalog.js`](../shared/ui-catalog.js).
 - Prefer semantic, keyboard-operable controls and preserve accessible names, focus behavior, and visible states when changing the interface.
 - Respect the established Viktor visual identity documented in [Visual Identity](VISUAL_IDENTITY.md).
 
@@ -62,7 +62,7 @@ This document defines the coding conventions and quality requirements for Viktor
   npm test
   ```
 
-- Test files are CommonJS under `tests/`, isolated from the root ES module package by `tests/package.json`.
+- Test files are CommonJS under [`tests/`](../tests/), isolated from the root ES module package by [`tests/package.json`](../tests/package.json).
 - Run `npm run build` to generate the installable extension under `dist/`. The build uses the manifest's runtime resources and excludes development and documentation files.
 - Run `npm run clean` to remove the generated `dist/` directory.
 - Run `npm run clean` to remove the generated package before or after local validation.
