@@ -3,3 +3,6 @@ dist
 
 # Dependencies
 node_modules
+
+# Private local GitHub workflow template
+/.github/squash_and_merge_template.md
