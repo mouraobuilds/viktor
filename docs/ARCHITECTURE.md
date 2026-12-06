@@ -134,7 +134,6 @@ data/<locale>/ui.json        Floating UI catalogs (en-US, pt-BR)
 _locales/<locale>/           Chrome manifest translations (en_US, pt_BR)
 assets/                      Ready/locked SVG and toolbar PNG icons
 scripts/build.mjs            Manifest-driven runtime package builder
-dist/                        Generated installable extension; not committed
 tests/                       Node tests with Chrome API mocks
   chrome-acceptance.md        Manual real-Chrome validation checklist
 docs/                        Product, visual, contribution, and engineering docs
