@@ -1,51 +1,94 @@
-# Viktor — Focus Lock (protótipo 0.1.0)
+<div align="center">
 
-Protótipo inicial de extensão Chrome Manifest V3.
+# ◼ Viktor — Focus Lock
 
-Para conhecer a estrutura e os fluxos técnicos implementados, consulte [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). As convenções de contribuição estão em [`CONTRIBUTING.md`](CONTRIBUTING.md).
+### Reclaim your focus. One page at a time.
 
-## Idiomas e catálogos
+A Chrome extension that helps you stay on the page you chose during a focus session—with a geometric companion always in view.
 
-Os textos da interface ficam em `data/<locale>/ui.json`. Atualmente há `data/pt-BR/` e `data/en-US/`; a preferência escolhida no painel é salva em `chrome.storage.local` e aplicada às páginas abertas no mesmo perfil. Sem preferência válida, usa-se o idioma da UI do Chrome quando há catálogo correspondente e, por fim, inglês (`en-US`). O seletor é alimentado por um registro explícito em `shared/ui-catalog.js`: ao adicionar idioma, crie o catálogo e registre o locale com seu nome nativo. Os testes comparam automaticamente o registro e os diretórios, além das chaves e placeholders (`{nome}`). Os textos do manifest usam o mecanismo próprio do Chrome em `_locales/pt_BR/messages.json` e `_locales/en_US/messages.json`; o padrão do manifest é inglês (`en_US`). Os nomes com sublinhado são exigidos pelo Chrome e não substituem a convenção `pt-BR`/`en-US` em `data/`.
+[![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)](manifest.json)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=111111)
+![License](https://img.shields.io/badge/license-proprietary-9B1C1C)
+![Status](https://img.shields.io/badge/status-in%20development-555555)
 
-Para adicionar um idioma, crie a pasta `data/<locale>/` com `ui.json` contendo o mesmo schema, adicione a pasta Chrome correspondente em `_locales/<locale_com_sublinhado>/messages.json` e execute `npm test`. Os testes descobrem os diretórios de locale automaticamente e comparam chaves e placeholders; não precisam ser alterados para cada nova língua.
+</div>
 
-## Instalação para testes
+---
 
-1. Gere os pacotes com `npm run build` (o comando recria `dist/`).
-2. Abra `chrome://extensions` no Google Chrome.
-3. Ative **Modo do desenvolvedor**.
-4. Clique em **Carregar sem compactação**.
-5. Selecione a pasta `dist/viktor-<versão>/` gerada pelo build (por exemplo, `dist/viktor-1.0.0/`).
-6. Abra um site HTTP/HTTPS e clique no ícone do Viktor na barra de extensões.
+## 📖 About
 
-O build recria `dist/` e nomeia os artefatos usando a versão de `manifest.json`: gera a versão unpacked em `dist/viktor-<versão>/` e a versão packed em `dist/viktor-<versão>.zip` (por exemplo, `dist/viktor-1.0.0/` e `dist/viktor-1.0.0.zip`). Ambos contêm apenas o manifest, scripts, estilos, ícones, catálogos e traduções necessários à extensão; não incluem fontes de teste, documentação, ferramentas de desenvolvimento ou dependências. Use a pasta versionada em **Carregar sem compactação**. Execute `npm test` para rodar a suíte Node.js, `npm run lint` para verificar o código JavaScript e `npm run clean` para remover os artefatos gerados.
+Viktor is a focus-lock extension for Chrome. Choose a page, start a session, and let Viktor help you stay with what matters. Its compact interface stays on the page, while session controls are always close at hand.
 
-## O que já está implementado
+Built as a **Chrome Manifest V3** extension with no backend, Viktor stores sessions and preferences locally in your browser.
 
-- Cabeça flutuante do Viktor com estado branco/vermelho.
-- Painel compacto ao lado do personagem.
-- Modo indefinido e cronômetro (1 a 720 minutos).
-- Desbloqueio manual com espera de 10 segundos.
-- Persistência básica em `chrome.storage.local`.
-- Alarme de término e tentativa de recuperação de abas fechadas ou sessões órfãs após inicialização do worker/navegador, com preservação do identificador e prazo da sessão.
-- Proteção de melhor esforço para navegações same-tab: links simples e formulários que saem do documento são interceptados, preservando âncoras, submissões same-document, downloads, protocolos externos, novas abas e cliques modificados do navegador.
-- Monitoramento complementar de navegação de documento via `webNavigation`; não é um mecanismo de cancelamento universal.
+## ✨ Features
 
-## Validar sessões
+- **Flexible focus sessions** — stay focused indefinitely or set a timer.
+- **A companion on the page** — a floating mascot and compact panel with clear ready and locked states.
+- **Intentional unlocking** — a short wait before confirming helps prevent impulsive exits.
+- **Session continuity** — persisted state and recovery attempts in some tab-close or browser-restart scenarios.
+- **English and Portuguese interface** — switch languages in the settings.
+- **Accessible interaction** — named controls, keyboard support, and respect for reduced-motion preferences.
 
-Com Node.js 18 ou superior, execute `npm test`. A suíte automatizada cobre políticas de navegação, modelo de sessão, desbloqueio, recuperação e conteúdo das versões unpacked e packed com mocks das APIs Chrome. Ela não substitui validação no navegador: siga [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md) para testar reloads, worker/navegador, timers, desbloqueio, proteção e recuperação em Chrome; use a pasta `dist/viktor-<versão>/` como diretório da extensão carregada.
+> Navigation protection and tab recovery are best-effort features. Chrome does not allow extensions to guarantee that every exit or tab closure can be prevented.
 
-## Limitações conhecidas deste protótipo
+## 🚀 Development Installation
 
-- A proteção é de melhor esforço, não inviolável. O Chrome não permite a extensões comuns impedir absolutamente o fechamento de abas, encerramento do navegador ou desativação da extensão.
-- A recuperação de aba pode não funcionar em todas as condições; fechar a aba original é detectado depois do fechamento.
-- Proteção contra navegação não é universal: SPA/history, redirects, ações disparadas diretamente por scripts/páginas, páginas especiais (`chrome://`), páginas da Chrome Web Store e protocolos externos podem escapar à interceptação. `webNavigation` observa commits e pode reverter navegação, mas não garante cancelamento antes da saída.
-- O comportamento real em categorias de site e os cenários de navegação precisam ser exercitados em Chrome; mocks não reproduzem o ciclo de navegação do navegador.
-- A injeção automática em HTTP/HTTPS usa host permissions amplas (`http://*/*`, `https://*/*`). Revisar permissões opcionais ou escopo mais restrito antes da distribuição.
-- Esta versão ainda não está pronta para publicação até completar e registrar a validação em Chrome descrita no checklist.
+### Requirements
 
-## Próximos passos técnicos
+- Google Chrome
+- Node.js 18 or later
 
-1. Executar e registrar os cenários de navegação em [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md), incluindo SPA/history, formulários, links modificados, downloads e redirecionamentos.
-2. Completar a validação de categorias de site e revisão de permissões; registrar limitações e resultados antes de considerar distribuição.
+### Load the extension in Chrome
+
+```bash
+npm install
+npm run build
+```
+
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Select **Load unpacked** and choose the generated folder, for example `dist/viktor-1.0.0/`.
+3. Open an HTTP or HTTPS page and select Viktor from the extensions toolbar.
+
+The build reads the version from `manifest.json` and creates an unpacked folder at `dist/viktor-<version>/` and a packed archive at `dist/viktor-<version>.zip`. The `dist/` directory is recreated on each build.
+
+## 🧪 Development and Testing
+
+```bash
+npm test
+npm run lint
+npm run build
+```
+
+Automated tests use `node:test` and Chrome API mocks; they do not replace browser testing. For real-browser installation, interface, session, navigation, and recovery scenarios, see the [Chrome Acceptance Checklist](tests/chrome-acceptance.md).
+
+## 📚 Documentation
+
+- [Architecture and technical flows](docs/ARCHITECTURE.md)
+- [Visual identity](docs/VISUAL_IDENTITY.md)
+- [Code standards](docs/CODE_STANDARDS.md)
+- [Contribution and Issue workflow](CONTRIBUTING.md)
+- [License and usage permissions](LICENSE.md)
+- [Chrome Acceptance Checklist](tests/chrome-acceptance.md)
+
+This README provides an overview and getting-started instructions. Detailed architecture, limitations, validation, and contribution guidance live in the documents above.
+
+## 🤝 Contributing
+
+Suggestions and bug reports are welcome through [GitHub Issues](https://github.com/mouraobuilds/viktor/issues). Development follows an Issue-based workflow: read the [contribution guidelines](CONTRIBUTING.md) and wait for the project owner's assignment before starting implementation or submitting changes.
+
+## Sponsors
+
+Viktor is independently developed and maintained. If it helps you protect your time and focus, consider [supporting the developer on Ko-fi](https://ko-fi.com/mouraobuilds).
+
+Your voluntary support helps sustain development, dedicate time to improvements, and keep the project maintained. Financial support is never required to use Viktor or follow its progress—sharing the project and sending feedback are valuable ways to help, too. Thank you for being part of it!
+
+## 📄 License
+
+Viktor is released under the [Viktor Source-Available Collaboration License (VSACL)](LICENSE.md), not a permissive open-source license. Review the license for permitted uses and restrictions on redistribution and commercial use.
+
+---
+
+<div align="center">
+  <sub>Made with focus and care by Pedro Victor Braga Mourão.</sub>
+</div>
