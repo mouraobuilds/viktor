@@ -117,8 +117,6 @@
   const canConfirmUnlock = ViktorUnlockState.canConfirmUnlock;
   const toViewportPosition = ViktorPositionModel.toViewportPosition;
   const { shouldBlockLink, shouldBlockForm } = ViktorNavigationPolicy;
-  const clamp = (value, min, max) =>
-    Math.min(Math.max(value, min), Math.max(min, max));
   const getPosition = () => {
     const rect = head.getBoundingClientRect();
     const position = toViewportPosition(
@@ -172,7 +170,9 @@
         void chrome.storage.local
           .set({ [`viktorPosition:${location.origin}`]: position })
           .catch(() => {});
-      } catch {}
+      } catch {
+        // Storage may be unavailable after the extension context is invalidated.
+      }
     }
   }
   function schedulePositionSave() {
