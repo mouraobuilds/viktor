@@ -4,9 +4,9 @@
 
 ### Reclaim your focus. One page at a time.
 
-A Chrome extension that helps you stay on the page you chose during a focus session—with a geometric companion always in view.
+A Chrome focus companion that helps you stay on the page you chose and keep your attention on what matters.
 
-[![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)](manifest.json)
+![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=111111)
 ![License](https://img.shields.io/badge/license-proprietary-9B1C1C)
 ![Status](https://img.shields.io/badge/status-in%20development-555555)
@@ -15,77 +15,63 @@ A Chrome extension that helps you stay on the page you chose during a focus sess
 
 ---
 
-## 📖 About
+## 📖 About Viktor
 
-Viktor is a focus-lock extension for Chrome. Choose a page, start a session, and let Viktor help you stay with what matters. Its compact interface stays on the page, while session controls are always close at hand.
+Viktor brings a small, focused presence to the page you choose. Start a session, keep the panel nearby, and let a deliberate unlock flow add a moment to reconsider before ending your focus.
 
-Built as a **Chrome Manifest V3** extension with no backend, Viktor stores sessions and preferences locally in your browser.
+Viktor is a **Chrome Manifest V3** extension. Sessions and preferences are stored locally in your browser; the project has no backend.
 
-## ✨ Features
+## ✨ Focus Modes
 
-- **Flexible focus sessions** — stay focused indefinitely or set a timer.
-- **A companion on the page** — a floating mascot and compact panel with clear ready and locked states.
-- **Intentional unlocking** — a short wait before confirming helps prevent impulsive exits.
-- **Session continuity** — persisted state and recovery attempts in some tab-close or browser-restart scenarios.
-- **English and Portuguese interface** — switch languages in the settings.
-- **Accessible interaction** — named controls, keyboard support, and respect for reduced-motion preferences.
+### ∞ Indefinite
 
-> Navigation protection and tab recovery are best-effort features. Chrome does not allow extensions to guarantee that every exit or tab closure can be prevented.
+Stay focused for as long as you need. The session has no timer-based end, and you can request an unlock whenever you choose. Confirming the request is available after a **10-second waiting period**.
 
-## 🚀 Development Installation
+### ⏱ Timer
 
-### Requirements
+Choose a duration from **1 to 720 minutes**. Viktor displays the remaining time and ends the session when the timer expires. You can also request an unlock before time is up, subject to the same waiting period.
 
-- Google Chrome
-- Node.js 18 or later
+## 🌐 Available Languages
 
-### Load the extension in Chrome
+Choose the interface language from Viktor's **Settings** panel:
 
-```bash
-npm install
-npm run build
-```
+- **English (United States)**
+- **Português (Brasil)**
 
-1. Open `chrome://extensions` and enable **Developer mode**.
-2. Select **Load unpacked** and choose the generated folder, for example `dist/viktor-1.0.0/`.
-3. Open an HTTP or HTTPS page and select Viktor from the extensions toolbar.
+Your selection is saved locally. If no saved preference is available, Viktor uses a supported Chrome display language, with English as the fallback.
 
-The build reads the version from `manifest.json` and creates an unpacked folder at `dist/viktor-<version>/` and a packed archive at `dist/viktor-<version>.zip`. The `dist/` directory is recreated on each build.
+## 🧩 A Focus Companion on the Page
 
-## 🧪 Development and Testing
+- A draggable mascot and compact panel that stay close while you work.
+- Clear ready and protected states, with session status and timer information.
+- Keyboard-accessible controls and support for reduced-motion preferences.
+- Best-effort protection for selected same-tab navigation attempts.
+- Session persistence and attempts to recover a protected tab in some lifecycle scenarios.
 
-```bash
-npm test
-npm run lint
-npm run build
-```
+Navigation protection and tab recovery have browser limitations. Viktor cannot guarantee that every navigation, tab closure, browser shutdown, or extension disablement will be prevented. See [Architecture and known limitations](docs/ARCHITECTURE.md) for details.
 
-Automated tests use `node:test` and Chrome API mocks; they do not replace browser testing. For real-browser installation, interface, session, navigation, and recovery scenarios, see the [Chrome Acceptance Checklist](tests/chrome-acceptance.md).
+## 📚 Project Documentation
 
-## 📚 Documentation
-
-- [Architecture and technical flows](docs/ARCHITECTURE.md)
-- [Visual identity](docs/VISUAL_IDENTITY.md)
-- [Code standards](docs/CODE_STANDARDS.md)
+- [Architecture, behavior, and limitations](docs/ARCHITECTURE.md)
+- [Visual identity and interface principles](docs/VISUAL_IDENTITY.md)
+- [Chrome browser acceptance checklist](tests/chrome-acceptance.md)
 - [Contribution and Issue workflow](CONTRIBUTING.md)
+- [Code standards](docs/CODE_STANDARDS.md)
 - [License and usage permissions](LICENSE.md)
-- [Chrome Acceptance Checklist](tests/chrome-acceptance.md)
 
-This README provides an overview and getting-started instructions. Detailed architecture, limitations, validation, and contribution guidance live in the documents above.
+## 🤝 Feedback and Contributions
 
-## 🤝 Contributing
-
-Suggestions and bug reports are welcome through [GitHub Issues](https://github.com/mouraobuilds/viktor/issues). Development follows an Issue-based workflow: read the [contribution guidelines](CONTRIBUTING.md) and wait for the project owner's assignment before starting implementation or submitting changes.
+Found a problem or have an idea? Share it through [GitHub Issues](https://github.com/mouraobuilds/viktor/issues). Contributions follow the project's Issue-based process: review [CONTRIBUTING.md](CONTRIBUTING.md) and wait for the project owner's assignment before beginning implementation or submitting changes.
 
 ## Sponsors
 
-Viktor is independently developed and maintained. If it helps you protect your time and focus, consider [supporting the developer on Ko-fi](https://ko-fi.com/mouraobuilds).
+Viktor is independently developed and maintained. If it helps you protect your time and attention, you can [support the developer on Ko-fi](https://ko-fi.com/mouraobuilds).
 
-Your voluntary support helps sustain development, dedicate time to improvements, and keep the project maintained. Financial support is never required to use Viktor or follow its progress—sharing the project and sending feedback are valuable ways to help, too. Thank you for being part of it!
+Support is completely voluntary and is not required to use Viktor. Contributions help make time for ongoing maintenance and future improvements. Sharing Viktor or sending thoughtful feedback is also a meaningful way to support the project. Thank you!
 
 ## 📄 License
 
-Viktor is released under the [Viktor Source-Available Collaboration License (VSACL)](LICENSE.md), not a permissive open-source license. Review the license for permitted uses and restrictions on redistribution and commercial use.
+Viktor is available under the [Viktor Source-Available Collaboration License (VSACL)](LICENSE.md). It is **not** a permissive open-source license; consult the license for terms governing access, contributions, redistribution, and commercial use.
 
 ---
 
