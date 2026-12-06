@@ -27,28 +27,28 @@ The following inventory reflects the [Skills](../.agents/skills/) currently inst
 
 ### Required when triggered
 
-| Skill | Required for these tasks |
-| [Skills](../.agents/skills/using-agent-skills/SKILL.md) | At task/session start, to identify which workflow skills apply. |
-| [Skills](../.agents/skills/chrome-extensions/SKILL.md) | Creating, modifying, debugging, or understanding this Chrome extension, Manifest V3, Chrome APIs, or Chrome Web Store preparation. |
-| [Skills](../.agents/skills/modern-web-guidance/SKILL.md) | Before HTML, CSS, web UI, accessibility, or client-side JavaScript implementation. Perform its search/retrieve workflow first. It explicitly excludes docs-only, tooling-only, and other listed non-web tasks. |
-| [Skills](../.agents/skills/test-driven-development/SKILL.md) | Implementing or changing behavior, fixing bugs, or adding logic. It is not required for documentation-only or other static-content changes without behavioral impact. |
-| [Skills](../.agents/skills/git-workflow-and-versioning/SKILL.md) | Any code change, and Git operations such as branching, committing, versioning, or reviewing a PR. |
-| [Skills](../.agents/skills/commits-workflow/SKILL.md) | Work that is to be committed or when committing is requested; use together with `git-workflow-and-versioning`. |
-| [Skills](../.agents/skills/commits-workflow/SKILL.md) | Work that is to be committed or when committing is requested; use together with `git-workflow-and-versioning`. |
+| Skill                                                            | Required for these tasks                                                                                                                                                                                       |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Skills](../.agents/skills/using-agent-skills/SKILL.md)          | At task/session start, to identify which workflow skills apply.                                                                                                                                                |
+| [Skills](../.agents/skills/chrome-extensions/SKILL.md)           | Creating, modifying, debugging, or understanding this Chrome extension, Manifest V3, Chrome APIs, or Chrome Web Store preparation.                                                                             |
+| [Skills](../.agents/skills/modern-web-guidance/SKILL.md)         | Before HTML, CSS, web UI, accessibility, or client-side JavaScript implementation. Perform its search/retrieve workflow first. It explicitly excludes docs-only, tooling-only, and other listed non-web tasks. |
+| [Skills](../.agents/skills/test-driven-development/SKILL.md)     | Implementing or changing behavior, fixing bugs, or adding logic. It is not required for documentation-only or other static-content changes without behavioral impact.                                          |
+| [Skills](../.agents/skills/git-workflow-and-versioning/SKILL.md) | Any code change, and Git operations such as branching, committing, versioning, or reviewing a PR.                                                                                                              |
+| [Skills](../.agents/skills/commits-workflow/SKILL.md)            | Work that is to be committed or when committing is requested; use together with `git-workflow-and-versioning`.                                                                                                 |
 
 ### Highly recommended for the matching task
 
-| Skill | Use for these tasks |
-| [Skills](../.agents/skills/incremental-implementation/SKILL.md) | Multi-file changes, larger features, or work that benefits from small, independently verified slices. |
-| [Skills](../.agents/skills/code-review-and-quality/SKILL.md) | Reviewing a diff, code written by any contributor, or a PR; apply before merging. |
-| [Skills](../.agents/skills/debugging-and-error-recovery/SKILL.md) | Test/build failures, unexpected errors, regressions, or behavior that differs from expectations. |
-| [Skills](../.agents/skills/frontend-ui-engineering/SKILL.md) | Building or changing user-facing UI, responsive layouts, components, or interface state. Also follow mandatory `modern-web-guidance` for covered web work. |
-| [Skills](../.agents/skills/accessibility-engineering/SKILL.md) | Auditing or remediating accessibility issues, WCAG conformance, screen-reader behavior, keyboard access, or contrast. |
-| [Skills](../.agents/skills/api-and-interface-design/SKILL.md) | Designing public APIs, module boundaries, or contracts between components. |
-| [Skills](../.agents/skills/security-and-hardening/SKILL.md) | Handling untrusted input, storage, authentication, privacy-sensitive data, external integrations, dependencies, or security findings. |
+| Skill                                                              | Use for these tasks                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Skills](../.agents/skills/incremental-implementation/SKILL.md)    | Multi-file changes, larger features, or work that benefits from small, independently verified slices.                                                                                                                                           |
+| [Skills](../.agents/skills/code-review-and-quality/SKILL.md)       | Reviewing a diff, code written by any contributor, or a PR; apply before merging.                                                                                                                                                               |
+| [Skills](../.agents/skills/debugging-and-error-recovery/SKILL.md)  | Test/build failures, unexpected errors, regressions, or behavior that differs from expectations.                                                                                                                                                |
+| [Skills](../.agents/skills/frontend-ui-engineering/SKILL.md)       | Building or changing user-facing UI, responsive layouts, components, or interface state. Also follow mandatory `modern-web-guidance` for covered web work.                                                                                      |
+| [Skills](../.agents/skills/accessibility-engineering/SKILL.md)     | Auditing or remediating accessibility issues, WCAG conformance, screen-reader behavior, keyboard access, or contrast.                                                                                                                           |
+| [Skills](../.agents/skills/api-and-interface-design/SKILL.md)      | Designing public APIs, module boundaries, or contracts between components.                                                                                                                                                                      |
+| [Skills](../.agents/skills/security-and-hardening/SKILL.md)        | Handling untrusted input, storage, authentication, privacy-sensitive data, external integrations, dependencies, or security findings.                                                                                                           |
 | [Skills](../.agents/skills/browser-testing-with-devtools/SKILL.md) | Verifying browser behavior, inspecting DOM/console/network, profiling, or checking rendered UI. It requires the Chrome DevTools MCP server to be configured; if unavailable, report the limitation and use applicable manual acceptance checks. |
-| [Skills](../.agents/skills/honest-agent/SKILL.md) | When the contributor requests agent setup for candid, non-sycophantic feedback or constructive challenge. |
-| [Skills](../.agents/skills/honest-agent/SKILL.md) | When the contributor requests agent setup for candid, non-sycophantic feedback or constructive challenge. |
+| [Skills](../.agents/skills/honest-agent/SKILL.md)                  | When the contributor requests agent setup for candid, non-sycophantic feedback or constructive challenge.                                                                                                                                       |
 
 For documentation-only work, the triggered requirements are to check applicable skills at task start and follow the Git skill if a commit is requested; do not invoke code-only or browser workflows without a relevant trigger. Use multiple skills together when a task crosses their scopes.
 

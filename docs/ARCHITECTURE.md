@@ -118,28 +118,26 @@ The UI markup is created by the content script and styles are scoped using Vikto
 ## 8. Repository map
 
 ```text
-manifest.json              Extension entry points, permissions, and resources
+manifest.json               Extension entry points, permissions, and resources
 background/
-  service-worker.js         Session coordination and Chrome lifecycle handlers
+  service-worker.js          Session coordination and Chrome lifecycle handlers
 content/
-  floating.js              Injected mascot, panel, and page interactions
-  floating.css             Scoped injected-interface styles
+  floating.js                Injected mascot, panel, and page interactions
+  floating.css               Scoped injected-interface styles
 shared/
-  session-model.js         Session schema/model and normalization
-  unlock-state.js          UI unlock-readiness policy
-  position-model.js        Viewport position conversion
-  navigation-policy.js     Link/form navigation policy
-  ui-catalog.js            Locale selection and UI message lookup
-data/<locale>/ui.json      Floating UI catalogs (en-US, pt-BR)
-_locales/<locale>/         Chrome manifest translations (en_US, pt_BR)
-assets/                    Ready/locked SVG and toolbar PNG icons
-scripts/build.mjs          Manifest-driven runtime package builder
-dist/                      Generated installable extension; not committed
-tests/                     Node tests with Chrome API mocks
-  chrome-acceptance.md      Manual real-Chrome validation checklist
-docs/                      Product, visual, contribution, and engineering docs
-scripts/build.mjs          Manifest-driven runtime package builder
-dist/                      Generated installable extension; not committed
+  session-model.js           Session schema/model and normalization
+  unlock-state.js            UI unlock-readiness policy
+  position-model.js          Viewport position conversion
+  navigation-policy.js       Link/form navigation policy
+  ui-catalog.js              Locale selection and UI message lookup
+data/<locale>/ui.json        Floating UI catalogs (en-US, pt-BR)
+_locales/<locale>/           Chrome manifest translations (en_US, pt_BR)
+assets/                      Ready/locked SVG and toolbar PNG icons
+scripts/build.mjs            Manifest-driven runtime package builder
+dist/                        Generated installable extension; not committed
+tests/                       Node tests with Chrome API mocks
+  chrome-acceptance.md        Manual real-Chrome validation checklist
+docs/                        Product, visual, contribution, and engineering docs
 ```
 
 There is currently no separate popup, options page, backend, or declarative network request ruleset in the implementation.
