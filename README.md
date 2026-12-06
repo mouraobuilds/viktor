@@ -41,11 +41,11 @@ Com Node.js 18 ou superior, execute `npm test`. A suíte automatizada cobre pol�
 - A proteção é de melhor esforço, não inviolável. O Chrome não permite a extensões comuns impedir absolutamente o fechamento de abas, encerramento do navegador ou desativação da extensão.
 - A recuperação de aba pode não funcionar em todas as condições; fechar a aba original é detectado depois do fechamento.
 - Proteção contra navegação não é universal: SPA/history, redirects, ações disparadas diretamente por scripts/páginas, páginas especiais (`chrome://`), páginas da Chrome Web Store e protocolos externos podem escapar à interceptação. `webNavigation` observa commits e pode reverter navegação, mas não garante cancelamento antes da saída.
-- O comportamento real em categorias de site e os casos novos de M4 precisam ser exercitados em Chrome; mocks não reproduzem o ciclo de navegação do navegador.
+- O comportamento real em categorias de site e os cenários de navegação precisam ser exercitados em Chrome; mocks não reproduzem o ciclo de navegação do navegador.
 - A injeção automática em HTTP/HTTPS usa host permissions amplas (`http://*/*`, `https://*/*`). Revisar permissões opcionais ou escopo mais restrito antes da distribuição.
-- Esta versão ainda não está pronta para publicação até completar e registrar a matriz M4/M6.
+- Esta versão ainda não está pronta para publicação até completar e registrar a validação em Chrome descrita no checklist.
 
 ## Próximos passos técnicos
 
-1. Executar e registrar os cenários M4 em [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md), incluindo SPA/history, formulários, links modificados, downloads e redirecionamentos.
-2. Completar a validação de categorias de site e revisão de permissões (M6); registrar limitações e resultados antes de considerar distribuição.
+1. Executar e registrar os cenários de navegação em [`tests/chrome-acceptance.md`](tests/chrome-acceptance.md), incluindo SPA/history, formulários, links modificados, downloads e redirecionamentos.
+2. Completar a validação de categorias de site e revisão de permissões; registrar limitações e resultados antes de considerar distribuição.
