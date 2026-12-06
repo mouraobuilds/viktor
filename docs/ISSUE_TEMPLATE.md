@@ -1,6 +1,6 @@
 # Issue Template
 
-Use this template for bug reports, feature suggestions, and other project issues. Complete the sections that apply and remove instructional prompts before submitting. Keep the title concise and specific. Do not report security vulnerabilities publicly; follow the private reporting instructions in [`CONTRIBUTING.md`](../CONTRIBUTING.md#10-security-issues).
+Use this template for bug reports, feature suggestions, and other project issues. Complete the sections that apply and remove instructional prompts before submitting. Keep the title concise and specific. Do not report security vulnerabilities publicly; follow the private reporting instructions in [CONTRIBUTING.md](../CONTRIBUTING.md#10-security-issues).
 
 ## Issue type
 

@@ -33,10 +33,10 @@ Contributions of all sizes are appreciated.
 
 Before working on a contribution, please:
 
-1. Read the project's [`README.md`](README.md) to understand Viktor and its current development status.
-2. Read the [`LICENSE.md`](LICENSE.md) to understand the terms governing access to and contributions to the project.
-3. Read [`docs/CODE_STANDARDS.md`](docs/CODE_STANDARDS.md) to understand the project's coding conventions and quality requirements.
-4. Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) to understand the project's architecture, structure, and technical decisions.
+1. Read the project's [README.md](README.md) to understand Viktor and its current development status.
+2. Read the [LICENSE.md](LICENSE.md) to understand the terms governing access to and contributions to the project.
+3. Read [docs/CODE_STANDARDS.md](docs/CODE_STANDARDS.md) to understand the project's coding conventions and quality requirements.
+4. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) to understand the project's architecture, structure, and technical decisions.
 5. Check existing Issues and Pull Requests to avoid duplicating ongoing work.
 6. Make sure your proposed changes are consistent with the project's objectives and established conventions.
 
@@ -156,7 +156,7 @@ Once authorized, please follow these guidelines.
 
 ### 7.1. Coding Standards
 
-All code contributions must comply with the project's official coding standards documented in [`docs/CODE_STANDARDS.md`](docs/CODE_STANDARDS.md).
+All code contributions must comply with the project's official coding standards documented in [docs/CODE_STANDARDS.md](docs/CODE_STANDARDS.md).
 
 Contributors are expected to follow the conventions, patterns, naming rules, formatting requirements, and quality guidelines established in that document.
 
@@ -166,7 +166,7 @@ If a contribution requires introducing a new convention or changing an existing 
 
 All contributions must respect the project's documented architecture:
 
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 Before modifying existing components or introducing new ones, contributors should understand how the affected functionality fits into Viktor's architecture.
 
@@ -287,7 +287,7 @@ Viktor is a proprietary, source-available project governed by the **Viktor Sourc
 
 Access to the source code and permission to contribute do not grant general rights to copy, redistribute, commercialize, or create independent projects based on Viktor.
 
-All contributors must review and comply with the project's [`LICENSE.md`](LICENSE.md).
+All contributors must review and comply with the project's [LICENSE.md](LICENSE.md).
 
 ### 11.1. Contributions and Ownership
 
@@ -328,7 +328,7 @@ A friendly and collaborative environment benefits everyone.
 
 ## 13. If You Are Using AI Coding Agents
 
-Contributors who use AI coding agents or AI-assisted development tools must follow the project-specific requirements in [`docs/AI_CODING.md`](docs/AI_CODING.md) and the applicable skills in the repository's [`.agents/skills/`](.agents/skills/) directory.
+Contributors who use AI coding agents or AI-assisted development tools must follow the project-specific requirements in [docs/AI_CODING.md](docs/AI_CODING.md) and the applicable skills in the repository's [`.agents/skills/`](.agents/skills/) directory.
 
 Contributors remain responsible for reviewing and understanding AI-generated changes and ensuring that all submitted work complies with the project's requirements, coding standards, architecture, and licensing terms. Using an AI coding agent does not exempt contributors from any rule established in this document.
 
@@ -344,10 +344,10 @@ We appreciate your interest in helping Viktor become a better tool for people wh
 
 ---
 
-**Viktor — Contributing Guidelines**
+**Viktor â€” Contributing Guidelines**
 
-For coding requirements, refer to [`docs/CODE_STANDARDS.md`](docs/CODE_STANDARDS.md).
+For coding requirements, refer to [docs/CODE_STANDARDS.md](docs/CODE_STANDARDS.md).
 
-For architectural documentation, refer to [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+For architectural documentation, refer to [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-For licensing terms, please refer to [`LICENSE.md`](LICENSE.md).
+For licensing terms, please refer to [LICENSE.md](LICENSE.md).
