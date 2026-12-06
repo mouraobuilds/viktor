@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the architecture implemented in the current Viktor repository. Visual rules are in [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md); contribution and coding requirements are in [../CONTRIBUTING.md](../CONTRIBUTING.md) and [CODE_STANDARDS.md](CODE_STANDARDS.md). The manifest and source describe current runtime behavior.
+This document describes the architecture implemented in the current Viktor repository. Visual rules are in [Visual Identity](VISUAL_IDENTITY.md); contribution and coding requirements are in [Contributing](../CONTRIBUTING.md) and [Code Standards](CODE_STANDARDS.md). The manifest and source describe current runtime behavior.
 
 ## 1. System overview
 
@@ -113,7 +113,7 @@ There are two separate localization mechanisms:
 
 When adding a language, keep catalog keys and interpolation placeholders aligned, register it in the shared locale list, add its Chrome messages resource, and update locale-related tests and documentation. Static manifest strings use Chrome's `__MSG_...__` substitution.
 
-The UI markup is created by the content script and styles are scoped using Viktor-specific identifiers in `content/floating.css` to reduce conflicts with host pages. Visual identity and accessibility details are specified in [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md) and acceptance checks in [../tests/chrome-acceptance.md](../tests/chrome-acceptance.md).
+The UI markup is created by the content script and styles are scoped using Viktor-specific identifiers in `content/floating.css` to reduce conflicts with host pages. Visual identity and accessibility details are specified in [Visual Identity](VISUAL_IDENTITY.md) and acceptance checks in [Chrome Acceptance Checklist](../tests/chrome-acceptance.md).
 
 ## 8. Repository map
 
@@ -150,7 +150,7 @@ There is currently no separate popup, options page, backend, or declarative netw
 
 `npm run build` recreates `dist/` and copies only runtime resources derived from `manifest.json`: the manifest, declared icons and content scripts/styles, web-accessible resources, locale message files, and static relative JavaScript imports required by the module service worker. It does not package tests, docs, dependencies, development configuration, or repository metadata. `npm run clean` removes the generated `dist/` directory. Load `dist/` (not the repository root) as an unpacked extension when validating the packaged artifact.
 
-The automated tests also verify that the generated package contains manifest-referenced resources and excludes development files. Mocked APIs do not prove actual Chrome navigation, injection, alarm scheduling, or restart behavior; use the scenarios in [../tests/chrome-acceptance.md](../tests/chrome-acceptance.md) for browser-dependent validation and distinguish user-reported results from independently run checks.
+The automated tests also verify that the generated package contains manifest-referenced resources and excludes development files. Mocked APIs do not prove actual Chrome navigation, injection, alarm scheduling, or restart behavior; use the scenarios in [Chrome Acceptance Checklist](../tests/chrome-acceptance.md) for browser-dependent validation and distinguish user-reported results from independently run checks.
 
 Before changing a boundary or persistent schema:
 
