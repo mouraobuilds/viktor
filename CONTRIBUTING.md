@@ -328,6 +328,8 @@ A friendly and collaborative environment benefits everyone.
 
 Contributors who use AI coding agents or AI-assisted development tools must follow the project-specific requirements in [AI-Assisted Development](docs/AI_CODING.md) and the applicable [Skills](.agents/skills/) in the repository.
 
+The root [AGENTS.md](AGENTS.md) provides complementary repository instructions intended exclusively for AI coding agents. Agents should read it alongside this guide and the applicable project documentation; it does not replace or change the contribution requirements for human contributors.
+
 Contributors remain responsible for reviewing and understanding AI-generated changes and ensuring that all submitted work complies with the project's requirements, coding standards, architecture, and licensing terms. Using an AI coding agent does not exempt contributors from any rule established in this document.
 
 ## 14. Final Notes
