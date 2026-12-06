@@ -210,13 +210,13 @@ If automated tests are unavailable for the affected functionality, describe the 
 
 ## 8. Pull Requests
 
-Pull Requests are only accepted when they correspond to an existing Issue that was previously documented and explicitly assigned by the project owner to the contributor.
+Pull Requests are only accepted when they correspond to an existing Issue that was previously documented and explicitly assigned by the project owner to the contributor. Use the repository's [Pull Request template](.github/pull_request_template.md) when opening a Pull Request.
 
 Every Pull Request must reference its corresponding Issue.
 
 Pull Requests must be created from the contributor's Fork and target the official Viktor repository.
 
-The repository does not currently contain a Pull Request description template. Include the information listed in Section 8.1 when creating a Pull Request.
+Complete the relevant sections of the template, remove instructional prompts that do not apply, and include the information listed in Section 8.1.
 
 ### 8.1. Pull Request Guidelines
 
