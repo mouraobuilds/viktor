@@ -104,7 +104,9 @@ async function sendToTab(tabId, message) {
   if (!Number.isInteger(tabId)) return;
   try {
     await chrome.tabs.sendMessage(tabId, message);
-  } catch {}
+  } catch {
+    // The tab may have closed or lost its content script context.
+  }
 }
 
 async function notifySessionChanged(session) {
@@ -139,7 +141,9 @@ chrome.action.onClicked.addListener(async (tab) => {
   if (!Number.isInteger(tab.id) || !isSupportedUrl(tab.url)) return;
   try {
     await chrome.tabs.sendMessage(tab.id, { type: "VIKTOR_TOGGLE" });
-  } catch {}
+  } catch {
+    // The tab may have navigated or may not accept extension messages.
+  }
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -468,7 +472,9 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
     try {
       await chrome.tabs.update(details.tabId, { url: session.originalUrl });
       await sendToTab(details.tabId, { type: "VIKTOR_EXIT_ATTEMPT" });
-    } catch {}
+    } catch {
+      // The tab may have closed before its protected URL could be restored.
+    }
   });
 });
 
