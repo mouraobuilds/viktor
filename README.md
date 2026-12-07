@@ -1,16 +1,22 @@
 <div align="center">
-
-# ◼ Viktor — Focus Lock
-
-### Reclaim your focus. One page at a time.
-
-A Chrome focus companion that helps you stay on the page you chose and keep your attention on what matters.
-
-![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=111111)
-![License](https://img.shields.io/badge/license-proprietary-9B1C1C)
-![Status](https://img.shields.io/badge/status-in%20development-555555)
-
+  <table>
+    <tr>
+      <td align="center" valign="middle">
+        <img src="assets/icon-ready.svg" alt="Viktor — Focus Lock" width="200" />
+      </td>
+      <td align="center" valign="middle">
+        <h1>Viktor — Focus Lock</h1>
+        <h3>Reclaim your focus. One page at a time.</h3>
+        <p>A Chrome focus companion that helps you stay on the page you chose and keep your attention on what matters.</p>
+        <p>
+          <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white" alt="Chrome" />
+          <img src="https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=111111" alt="JavaScript" />
+          <img src="https://img.shields.io/badge/license-proprietary-9B1C1C" alt="License" />
+          <img src="https://img.shields.io/badge/status-in%20development-555555" alt="Status" />
+        </p>
+      </td>
+    </tr>
+  </table>
 </div>
 
 ---
@@ -50,7 +56,7 @@ Your selection is saved locally. If no saved preference is available, Viktor use
 
 Navigation protection and tab recovery have browser limitations. Viktor cannot guarantee that every navigation, tab closure, browser shutdown, or extension disablement will be prevented. See [Architecture and known limitations](docs/ARCHITECTURE.md) for details.
 
-## 📚 Project Documentation
+## 📚 Documentation
 
 - [Architecture, behavior, and limitations](docs/ARCHITECTURE.md)
 - [Visual identity and interface principles](docs/VISUAL_IDENTITY.md)
@@ -61,7 +67,7 @@ Navigation protection and tab recovery have browser limitations. Viktor cannot g
 
 ## 🤝 Feedback and Contributions
 
-Found a problem or have an idea? Share it through [GitHub Issues](https://github.com/mouraobuilds/viktor/issues). Contributions follow the project's Issue-based process: review [CONTRIBUTING.md](CONTRIBUTING.md) and wait for the project owner's assignment before beginning implementation or submitting changes.
+Found a problem or have an idea? Share it through [GitHub Issues](https://github.com/mouraobuilds/viktor/issues). Contributions follow the project's Issue-based process: read and review [how to contribute](CONTRIBUTING.md) and wait for the project owner's assignment before beginning implementation or submitting changes.
 
 ## Sponsors
 
@@ -76,5 +82,5 @@ Viktor is available under the [Viktor Source-Available Collaboration License (VS
 ---
 
 <div align="center">
-  <sub>Made with focus and care by Pedro Victor Braga Mourão.</sub>
+  <sub>Made with focus and care by <a href="https://github.com/mouraobuilds">mouraobuilds</a>.</sub>
 </div>
