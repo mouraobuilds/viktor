@@ -227,7 +227,7 @@
 
 #viktor-panel small {
   display: block;
-  margin-top: var(--viktor-space-1);
+  margin-top: var(--viktor-space-2);
   color: var(--viktor-color-text-secondary);
   font-size: 11px;
 }
@@ -258,6 +258,7 @@
 }
 
 #viktor-panel .viktor-option small {
+  margin-top: var(--viktor-space-2);
   font-size: 11px;
 }
 
@@ -285,6 +286,7 @@
 }
 
 #viktor-panel .viktor-secondary {
+  display: block;
   background: var(--viktor-color-elevated);
   color: var(--viktor-color-text);
 }
@@ -299,7 +301,7 @@
 }
 
 #viktor-panel .viktor-clock {
-  margin: var(--viktor-space-5) 0 var(--viktor-space-2);
+  margin: var(--viktor-space-5) 0 var(--viktor-space-3);
   font-weight: 700;
   font-size: 28px;
   letter-spacing: 0.04em;
@@ -307,12 +309,18 @@
 }
 
 #viktor-panel p {
+  margin: 0;
   color: var(--viktor-color-text-secondary);
   font-size: 12px;
   text-align: center;
 }
 
+#viktor-panel #viktor-message {
+  margin-bottom: var(--viktor-space-6);
+}
+
 #viktor-panel .viktor-hint {
+  margin-top: var(--viktor-space-5);
   color: var(--viktor-color-text);
 }
 

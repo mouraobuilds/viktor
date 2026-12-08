@@ -61,6 +61,33 @@ test("floating mascot has a white ready border and Viktor red locked border", ()
   );
 });
 
+test("panel separates locked-state messages and unlock controls with consistent spacing", () => {
+  assert.match(
+    css,
+    /#viktor-panel #viktor-message\s*\{\s*margin-bottom:\s*var\(--viktor-space-6\)/,
+  );
+  assert.match(
+    css,
+    /#viktor-panel \.viktor-clock\s*\{[^}]*margin:\s*var\(--viktor-space-5\) 0 var\(--viktor-space-3\)/s,
+  );
+  assert.match(
+    css,
+    /#viktor-panel \.viktor-hint\s*\{\s*margin-top:\s*var\(--viktor-space-5\)/,
+  );
+  assert.match(css, /#viktor-panel \.viktor-secondary\s*\{\s*display:\s*block/);
+});
+
+test("panel subtitles and mode descriptions have breathing room", () => {
+  assert.match(
+    css,
+    /#viktor-panel small\s*\{\s*display:\s*block;\s*margin-top:\s*var\(--viktor-space-2\)/,
+  );
+  assert.match(
+    css,
+    /#viktor-panel \.viktor-option small\s*\{\s*margin-top:\s*var\(--viktor-space-2\)/,
+  );
+});
+
 test("panel header uses angular decorative SVGs and retains accessible button names", () => {
   assert.doesNotMatch(floating, /[⚙×]/);
   assert.match(
