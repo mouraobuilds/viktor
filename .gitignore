@@ -6,3 +6,6 @@ node_modules
 
 # Private local GitHub workflow template
 /.github/squash_and_merge_template.md
+
+# Private local GitHub release notes template
+/.github/release-notes-template.md
