@@ -7,11 +7,11 @@
       <td align="center" valign="middle">
         <h1>Viktor — Focus Lock</h1>
         <h3>Reclaim your focus. One page at a time.</h3>
-        <p>A Web Browser focus companion that helps you stay on the page you chose and keep your attention on what matters.</p>
+        <p>A browser focus companion that stays by your side, helping you remain on the page you choose and resist the urge to leave.</p>
         <p>
-          <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white" alt="Chrome" />
-          <img src="https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=111111" alt="JavaScript" />
-          <img src="https://img.shields.io/badge/License-Proprietary-9B1C1C" alt="License" />
+          <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-000000?logo=googlechrome&logoColor=white" alt="Chrome" />
+          <img src="https://img.shields.io/badge/JavaScript-ES%20Modules-000000?logo=javascript&logoColor=white" alt="JavaScript" />
+          <img src="https://img.shields.io/badge/License-Proprietary-000000" alt="License" />
           <img src="https://img.shields.io/badge/Current Version-v1.0.0-000000" alt="License" />
         </p>
       </td>
@@ -23,9 +23,11 @@
 
 ## 📖 About Viktor
 
-Viktor brings a small, focused presence to the page you choose. Start a session, keep the panel nearby, and let a deliberate unlock flow add a moment to reconsider before ending your focus.
+Viktor is a browser focus companion designed to help you stay on the page you choose, keep distractions at bay, and make more intentional decisions about your time online.
 
-Viktor is a **Chrome Manifest V3** extension. Sessions and preferences are stored locally in your browser; the project has no backend.
+With a persistent floating mascot, focused browsing sessions, and a deliberate unlock process, Viktor brings a small but meaningful presence to your browsing experience.
+
+Built as a Chrome Manifest V3 extension, Viktor operates entirely within your browser. Sessions and preferences are stored locally, with no backend or external account required.
 
 ## ✨ Focus Modes
 
@@ -46,7 +48,7 @@ Choose the interface language from Viktor's **Settings** panel:
 
 Your selection is saved locally. If no saved preference is available, Viktor uses a supported Chrome display language, with English as the fallback.
 
-## 🧩 A Focus Companion on the Page
+## 🧩 Your Companion on the Page
 
 - A draggable mascot and compact panel that stay close while you work.
 - Clear ready and protected states, with session status and timer information.
@@ -60,9 +62,11 @@ Navigation protection and tab recovery have browser limitations. Viktor cannot g
 
 - [Architecture, behavior, and limitations](docs/ARCHITECTURE.md)
 - [Visual identity and interface principles](docs/VISUAL_IDENTITY.md)
-- [Chrome browser acceptance checklist](tests/chrome-acceptance.md)
-- [Contribution and Issue workflow](CONTRIBUTING.md)
 - [Code standards](docs/CODE_STANDARDS.md)
+- [Contribution and Issue workflow](CONTRIBUTING.md)
+- [Chrome browser acceptance checklist](tests/chrome-acceptance.md)
+- [Security policy](SECURITY.md)
+- [Releases and changelogs](https://github.com/mouraobuilds/viktor/releases)
 - [License and usage permissions](LICENSE.md)
 
 ## 🤝 Feedback and Contributions
