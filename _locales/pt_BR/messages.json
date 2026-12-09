@@ -1,7 +1,8 @@
 {
   "actionTitle": { "message": "Mostrar Viktor" },
   "extensionDescription": {
-    "message": "Proteja sua concentração mantendo uma página em foco. @ 2027 Pedro Victor Braga Mourão. Todos os direitos reservados."
+    "message": "Proteja sua concentração mantendo uma página em foco.\n@ 2027 Pedro Victor Braga Mourão. Todos os direitos reservados."
   },
-  "extensionName": { "message": "Viktor — Focus Lock" }
+  "extensionName": { "message": "Viktor — Focus Lock" },
+  "extensionShortName": { "message": "Viktor" }
 }
