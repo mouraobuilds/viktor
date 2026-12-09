@@ -7,12 +7,12 @@
       <td align="center" valign="middle">
         <h1>Viktor — Focus Lock</h1>
         <h3>Reclaim your focus. One page at a time.</h3>
-        <p>A Chrome focus companion that helps you stay on the page you chose and keep your attention on what matters.</p>
+        <p>A Web Browser focus companion that helps you stay on the page you chose and keep your attention on what matters.</p>
         <p>
           <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white" alt="Chrome" />
           <img src="https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=111111" alt="JavaScript" />
-          <img src="https://img.shields.io/badge/license-proprietary-9B1C1C" alt="License" />
-          <img src="https://img.shields.io/badge/status-in%20development-555555" alt="Status" />
+          <img src="https://img.shields.io/badge/License-Proprietary-9B1C1C" alt="License" />
+          <img src="https://img.shields.io/badge/Current Version-v1.0.0-000000" alt="License" />
         </p>
       </td>
     </tr>
@@ -71,7 +71,7 @@ Found a problem or have an idea? Share it through [GitHub Issues](https://github
 
 ## Sponsors
 
-Viktor is independently developed and maintained. If it helps you protect your time and attention, you can [support the developer on Ko-fi](https://ko-fi.com/mouraobuilds).
+Viktor is independently developed and maintained. If it helps you protect your time and attention, you can [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/C4X22BN7F5).
 
 Support is completely voluntary and is not required to use Viktor. Contributions help make time for ongoing maintenance and future improvements. Sharing Viktor or sending thoughtful feedback is also a meaningful way to support the project. Thank you!
 
