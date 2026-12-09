@@ -1,7 +1,7 @@
 {
   "name": "Viktor - Focus Lock",
   "version": "1.0.0",
-  "description": "Chrome manifest-v3 extension to focus lock on a specific webpage.",
+  "description": "A Web Browser focus companion that helps you stay on the page you chose and keep your attention on what matters.",
   "keywords": [
     "chrome",
     "chrome-extension",
