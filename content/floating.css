@@ -195,6 +195,11 @@
   padding: var(--viktor-space-4);
 }
 
+.viktor-settings-icon {
+  width: 16px;
+  height: 16px;
+}
+
 #viktor-settings label,
 #viktor-duration label {
   display: block;
