@@ -75,8 +75,7 @@ The following permissions serve these purposes:
 | `storage`        | Store focus sessions, preferences, and configuration locally.                                               |
 | `tabs`           | Identify and manage the tab associated with a protected session.                                            |
 | `alarms`         | Track timer-based sessions and detect when their configured duration expires.                               |
-| `webNavigation`  | Monitor relevant navigation events and detect supported attempts to leave a protected page.                 |
-| `scripting`      | Inject the floating mascot, control panel, and necessary scripts into the selected webpage.                 |
+| `webNavigation`  | Monitor relevant navigation events and detect supported attempts to leave a protected page.                 |           |
 | Host permissions | Allow the Extension to access webpages where its interface and focus-protection functionality are required. |
 
 These permissions are not used for advertising, user profiling, or unrelated data collection.
