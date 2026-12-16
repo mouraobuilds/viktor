@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -20,6 +24,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "lts/*"
-      - run: npx --yes semantic-release@26
+      - name: Check whether commit is already released
+        id: release-status
+        run: |
+          if [ -n "$(git tag --list 'v[0-9]*' --points-at "$GITHUB_SHA")" ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run semantic-release
+        if: steps.release-status.outputs.released != 'true'
+        run: npx --yes semantic-release@26
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
