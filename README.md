@@ -44,6 +44,7 @@ Choose a duration from **1 to 720 minutes**. Viktor displays the remaining time 
 Choose the interface language from Viktor's **Settings** panel:
 
 - **English (United States)**
+- **Español (España)**
 - **Português (Brasil)**
 
 Your selection is saved locally. If no saved preference is available, Viktor uses a supported Chrome display language, with English as the fallback.
