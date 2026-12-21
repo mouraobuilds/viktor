@@ -12,7 +12,7 @@
           <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-000000?logo=googlechrome&logoColor=white" alt="Chrome" />
           <img src="https://img.shields.io/badge/JavaScript-ES%20Modules-000000?logo=javascript&logoColor=white" alt="JavaScript" />
           <img src="https://img.shields.io/badge/License-Proprietary-000000" alt="License" />
-          <img src="https://img.shields.io/badge/Current Version-v1.0.0-000000" alt="License" />
+          <img src="https://img.shields.io/badge/Current Version-v1.1.0-000000" alt="License" />
         </p>
       </td>
     </tr>
