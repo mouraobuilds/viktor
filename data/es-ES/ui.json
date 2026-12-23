@@ -13,6 +13,10 @@
     "settingsSaveFailed": "No se pudo guardar la preferencia de idioma.",
     "support": "Ayuda al desarrollo de Viktor"
   },
+  "settings": {
+    "keepAwake": "Mantener la computadora despierta",
+    "keepAwakeDescription": "Evitar la suspensión del sistema mientras una sesión de concentración está activa."
+  },
   "errors": {
     "stateRefresh": "No se pudo actualizar el estado de la sesión.",
     "cancelUnlock": "No se pudo cancelar la solicitud. Vuelve a abrir el panel para comprobar el estado.",
@@ -37,7 +41,8 @@
     "taskComplete": "¡Bien hecho! Tu sesión ha terminado.",
     "activated": "Viktor activado. Tu concentración está protegida.",
     "unlocked": "Página desbloqueada.",
-    "expired": "¡Bien hecho! El tiempo se acabó."
+    "expired": "¡Bien hecho! El tiempo se acabó.",
+    "systemKeptAwake": "Viktor mantiene la computadora despierta mientras esta página está protegida."
   },
   "panel": {
     "mascotOpen": "Abrir Viktor",
