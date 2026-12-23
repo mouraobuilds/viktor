@@ -302,7 +302,7 @@
 
 #viktor-panel button:disabled {
   opacity: 0.6;
-  cursor: wait;
+  cursor: not-allowed;
 }
 
 #viktor-panel .viktor-clock {
@@ -374,3 +374,4 @@
     transition: none;
   }
 }
+

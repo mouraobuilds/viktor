@@ -595,9 +595,33 @@
       $("viktor-duration").hidden =
         panel.querySelector('input[name="viktor-mode"]:checked').value !==
         "timer";
+      updateStartButtonState();
     }),
   );
   $("viktor-duration").hidden = true;
+
+  const isTimerDurationValid = (value) => {
+    const minutes = Number(value);
+    return (
+      Number.isInteger(minutes) &&
+      Number.isFinite(minutes) &&
+      minutes >= 1 &&
+      minutes <= 720
+    );
+  };
+
+  function updateStartButtonState() {
+    const isTimer =
+      panel.querySelector('input[name="viktor-mode"]:checked').value ===
+      "timer";
+    const minutesInput = $("viktor-minutes");
+    const valid = isTimer ? isTimerDurationValid(minutesInput.value) : true;
+    $("viktor-start").disabled = !valid;
+  }
+
+  $("viktor-minutes").addEventListener("input", () => {
+    updateStartButtonState();
+  });
 
   $("viktor-start").addEventListener("click", async () => {
     const mode = panel.querySelector('input[name="viktor-mode"]:checked').value;
@@ -825,3 +849,4 @@
 
   void initializeUi();
 })();
+
