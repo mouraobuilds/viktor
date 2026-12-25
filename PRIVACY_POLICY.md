@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last Updated:** December 24, 2026  
+**Last Updated:** December 25, 2026  
 **Applies to:** Viktor — Focus Lock (Version 1.2.0)
 
 ## 1. Introduction
@@ -26,6 +26,7 @@ Viktor uses the Chrome Storage API (`chrome.storage.local`) to store information
 - Focus session state and configuration.
 - Selected focus mode and timer duration.
 - User preferences and interface language.
+- The `viktorKeepAwake` preference that controls whether the system is kept awake during active focus sessions.
 - Information required to maintain or recover an active session.
 - Original and last known webpage URLs associated with focus sessions.
 - Website domain names used to associate the floating Viktor interface with its saved position.
@@ -70,13 +71,14 @@ Viktor requests browser permissions only when necessary to implement its core fu
 
 The following permissions serve these purposes:
 
-| Permission       | Purpose                                                                                                     |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| `storage`        | Store focus sessions, preferences, and configuration locally.                                               |
-| `tabs`           | Identify and manage the tab associated with a protected session.                                            |
-| `alarms`         | Track timer-based sessions and detect when their configured duration expires.                               |
-| `webNavigation`  | Monitor relevant navigation events and detect supported attempts to leave a protected page.                 |           |
-| Host permissions | Allow the Extension to access webpages where its interface and focus-protection functionality are required. |
+| Permission       | Purpose                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `storage`        | Store focus sessions, preferences, and configuration locally.                                                                                          |
+| `tabs`           | Identify and manage the tab associated with a protected session.                                                                                       |
+| `alarms`         | Track timer-based sessions and detect when their configured duration expires.                                                                          |
+| `webNavigation`  | Monitor relevant navigation events and detect supported attempts to leave a protected page.                                                            |
+| `power`          | Prevent system sleep while at least one active focus session is protected and the user has enabled the setting. The display may still dim or turn off. |
+| Host permissions | Allow the Extension to access webpages where its interface and focus-protection functionality are required.                                            |
 
 These permissions are not used for advertising, user profiling, or unrelated data collection.
 
