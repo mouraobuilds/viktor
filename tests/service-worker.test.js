@@ -9,8 +9,12 @@ const root = path.join(__dirname, "..");
 function createChromeMock({
   initialStorage = {},
   tabs = [{ id: 1, url: "https://example.com/work" }],
+  keepAwakeEnabled = true,
 } = {}) {
-  const storage = { viktorSessions: structuredClone(initialStorage) };
+  const storage = {
+    viktorSessions: structuredClone(initialStorage),
+    viktorKeepAwake: keepAwakeEnabled,
+  };
   let writeQueue = Promise.resolve();
   const alarms = new Map();
   const sentMessages = [];
@@ -33,6 +37,7 @@ function createChromeMock({
   };
   const chrome = {
     storage: {
+      onChanged: event(),
       local: {
         async get(key) {
           return { [key]: structuredClone(storage[key]) };
@@ -71,6 +76,15 @@ function createChromeMock({
     i18n: {
       getUILanguage() {
         return "pt-BR";
+      },
+    },
+    power: {
+      powerCalls: [],
+      async requestKeepAwake(level) {
+        this.powerCalls.push({ method: "requestKeepAwake", level });
+      },
+      async releaseKeepAwake() {
+        this.powerCalls.push({ method: "releaseKeepAwake" });
       },
     },
     webNavigation: { onCommitted: event() },
@@ -118,6 +132,7 @@ function createChromeMock({
     storage,
     alarms,
     sentMessages,
+    powerCalls: () => chrome.power.powerCalls,
     tabs,
     importedScripts,
     failTabCreation(value) {
@@ -722,4 +737,142 @@ test("persists only finite, non-negative mascot position updates", async () => {
     mock.storage.viktorSessions[started.session.sessionId].position,
     { right: 0, bottom: 12 },
   );
+});
+
+test("requests keep-awake when starting a session", async () => {
+  const mock = createChromeMock();
+  const worker = loadServiceWorker(mock, { now: 50_000 });
+  await worker.settled();
+  await worker.message({ type: "VIKTOR_START", mode: "indefinite" });
+  const calls = mock.powerCalls();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].method, "requestKeepAwake");
+  assert.equal(calls[0].level, "system");
+});
+
+test("releases keep-awake when unlocking a session", async () => {
+  const mock = createChromeMock();
+  const worker = loadServiceWorker(mock, { now: 50_000 });
+  await worker.settled();
+  await worker.message({ type: "VIKTOR_START", mode: "indefinite" });
+  await worker.message({ type: "VIKTOR_REQUEST_UNLOCK" });
+  worker.setNow(60_000);
+  await worker.message({ type: "VIKTOR_UNLOCK" });
+  const calls = mock.powerCalls();
+  const releases = calls.filter((c) => c.method === "releaseKeepAwake");
+  assert.equal(releases.length, 1);
+});
+
+test("does not release keep-awake while another session is active", async () => {
+  const mock = createChromeMock({
+    tabs: [
+      { id: 1, url: "https://example.com/work" },
+      { id: 2, url: "https://example.com/study" },
+    ],
+  });
+  const worker = loadServiceWorker(mock, { now: 50_000 });
+  await worker.settled();
+  await worker.message({ type: "VIKTOR_START", mode: "indefinite" }, 1);
+  await worker.message({ type: "VIKTOR_START", mode: "indefinite" }, 2);
+  await worker.message({ type: "VIKTOR_REQUEST_UNLOCK" }, 1);
+  worker.setNow(60_000);
+  await worker.message({ type: "VIKTOR_UNLOCK" }, 1);
+  const calls = mock.powerCalls();
+  assert.equal(
+    calls.filter((call) => call.method === "requestKeepAwake").length,
+    1,
+  );
+  const releases = calls.filter((c) => c.method === "releaseKeepAwake");
+  assert.equal(releases.length, 0);
+});
+
+test("releases keep-awake after the final active session ends", async () => {
+  const mock = createChromeMock({
+    tabs: [
+      { id: 1, url: "https://example.com/work" },
+      { id: 2, url: "https://example.com/study" },
+    ],
+  });
+  const worker = loadServiceWorker(mock, { now: 50_000 });
+  await worker.settled();
+  await worker.message({ type: "VIKTOR_START", mode: "indefinite" }, 1);
+  await worker.message({ type: "VIKTOR_START", mode: "indefinite" }, 2);
+  await worker.message({ type: "VIKTOR_REQUEST_UNLOCK" }, 1);
+  worker.setNow(60_000);
+  await worker.message({ type: "VIKTOR_UNLOCK" }, 1);
+  await worker.message({ type: "VIKTOR_REQUEST_UNLOCK" }, 2);
+  worker.setNow(70_000);
+  await worker.message({ type: "VIKTOR_UNLOCK" }, 2);
+  assert.equal(
+    mock
+      .powerCalls()
+      .filter((call) => call.method === "releaseKeepAwake").length,
+    1,
+  );
+});
+
+test("does not request keep-awake when preference is disabled", async () => {
+  const mock = createChromeMock({ keepAwakeEnabled: false });
+  const worker = loadServiceWorker(mock, { now: 50_000 });
+  await worker.settled();
+  await worker.message({ type: "VIKTOR_START", mode: "indefinite" });
+  const calls = mock.powerCalls();
+  assert.equal(calls.length, 0);
+});
+
+test("updates keep-awake when preference changes during an active session", async () => {
+  const mock = createChromeMock({ keepAwakeEnabled: false });
+  const worker = loadServiceWorker(mock, { now: 50_000 });
+  await worker.settled();
+  await worker.message({ type: "VIKTOR_START", mode: "indefinite" });
+  assert.equal(mock.powerCalls().length, 0);
+
+  mock.storage.viktorKeepAwake = true;
+  await mock.chrome.storage.onChanged.dispatch(
+    { viktorKeepAwake: { newValue: true } },
+    "local",
+  );
+  await worker.settled();
+  assert.deepEqual(mock.powerCalls(), [
+    { method: "requestKeepAwake", level: "system" },
+  ]);
+
+  mock.storage.viktorKeepAwake = false;
+  await mock.chrome.storage.onChanged.dispatch(
+    { viktorKeepAwake: { oldValue: true, newValue: false } },
+    "local",
+  );
+  await worker.settled();
+  assert.deepEqual(mock.powerCalls(), [
+    { method: "requestKeepAwake", level: "system" },
+    { method: "releaseKeepAwake" },
+  ]);
+});
+
+test("reconciliation re-requests keep-awake for active session after restart", async () => {
+  const persisted = {
+    sessionId: "active-session",
+    tabId: 1,
+    originalUrl: "https://example.com/work",
+    lastKnownUrl: "https://example.com/work",
+    mode: "indefinite",
+    status: "locked",
+    startedAt: 10,
+    endsAt: null,
+    recoveryEnabled: true,
+    position: { right: 20, bottom: 20 },
+    unlockRequestedAt: null,
+    recoveryAttemptId: null,
+  };
+  const mock = createChromeMock({
+    initialStorage: { "active-session": persisted },
+    tabs: [],
+  });
+  const worker = loadServiceWorker(mock, { now: 1_000 });
+  await worker.settled();
+  await mock.chrome.runtime.onStartup.dispatch();
+  const calls = mock.powerCalls();
+  const requests = calls.filter((c) => c.method === "requestKeepAwake");
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].level, "system");
 });

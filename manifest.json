@@ -40,7 +40,7 @@
     "32": "assets/icon32-ready.png",
     "48": "assets/icon48-ready.png"
   },
-  "permissions": ["storage", "tabs", "alarms", "webNavigation"],
+  "permissions": ["storage", "tabs", "alarms", "webNavigation", "power"],
   "web_accessible_resources": [
     {
       "matches": ["http://*/*", "https://*/*"],

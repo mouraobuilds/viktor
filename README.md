@@ -39,6 +39,10 @@ Stay focused for as long as you need. The session has no timer-based end, and yo
 
 Choose a duration from **1 to 720 minutes**. Viktor displays the remaining time and ends the session when the timer expires. You can also request an unlock before time is up, subject to the same waiting period.
 
+## 💻 Keep computer awake
+
+During an active focus session, Viktor can prevent the computer from sleeping due to inactivity. This option is enabled by default and can be toggled in the panel **Settings**. Viktor uses the `"system"` level of the `chrome.power` API, which prevents system sleep but allows the screen to be turned off or dimmed. This does not prevent a full computer shutdown.
+
 ## 🌐 Available Languages
 
 Choose the interface language from Viktor's **Settings** panel:

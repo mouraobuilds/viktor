@@ -39,8 +39,9 @@ The worker registers Chrome event listeners at top level. Message operations are
 - updates per-tab toolbar icons and recovery-failure badge/title state;
 - creates and handles timer and unlock alarms;
 - reconciles saved sessions at worker evaluation, browser startup, and extension installation;
-- observes top-level committed navigations and attempts to restore a protected session's original URL; and
-- detects tab removal and attempts to re-open the last known protected URL.
+- observes top-level committed navigations and attempts to restore a protected session's original URL;
+- detects tab removal and attempts to re-open the last known protected URL; and
+- manages system power requests: when a session is active (locked or unlock_pending) and the user has not disabled the "Keep computer awake" preference, the worker calls `chrome.power.requestKeepAwake("system")` to prevent system sleep; when the session ends, it calls `chrome.power.releaseKeepAwake()`. After a worker or browser restart, active sessions re-acquire the keep-alive request during reconciliation. The preference is stored in `chrome.storage.local` under the key `viktorKeepAwake` (default: `true`). This feature does not prevent a full computer shutdown, only sleep due to inactivity.
 
 The queue is an in-process concurrency aid, not durable state. Persisted storage and absolute timestamps remain the basis for reconstruction after worker suspension or restart.
 

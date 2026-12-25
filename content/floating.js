@@ -5,6 +5,7 @@
   let uiCatalog;
   let uiReady = false;
   let selectedLocale = null;
+  let keepAwakeEnabled = null;
   const t = (key, substitutions) =>
     ViktorUiCatalog.getMessage(uiCatalog, key, substitutions);
   let panelOpen = false;
@@ -39,6 +40,7 @@
   panel.innerHTML = `
     <header><div><strong id="viktor-title"></strong><small id="viktor-status"></small></div><div class="viktor-header-actions"><a id="viktor-support-link" href="https://ko-fi.com/mouraobuilds" target="_blank" rel="noopener" aria-label=""><svg viewBox="0 0 640 640" aria-hidden="true" class="viktor-support-icon"><path d="M313.8 139C403.6 139 426.8 140.1 460.1 143.4C538.2 151.2 583.7 199.4 583.7 268.6L583.7 277.5C583.7 341.8 536.6 394.4 472.9 399.9C467.9 416.5 460.1 433.1 449.6 449.8C425.2 487.5 376.5 535.1 286.7 535.1L269 535.1C195.9 535.1 139.3 503.5 105.5 445.9C75.6 395.5 71.7 339.5 71.7 264.7C71.7 191 116.1 151.1 168.1 144.5C207.4 139.5 256.2 139 313.8 139zM313.8 180.6C253.4 180.6 210.2 181.1 177.5 186.1C131.5 192.8 113.2 218.8 113.2 265.3L113.4 291C114.6 348.3 120.5 388.1 140.9 425.5C167.5 474.8 215.7 493.7 270.6 493.7L287.8 493.7C359.8 493.7 394.8 458.8 414.1 428.3C423.5 412.8 431.8 395.6 436.3 374L439.6 360.2L459.5 360.2C503.8 360.2 542.1 324.2 542.1 278.2L542.1 269.9C542.1 218.4 509.9 191.2 454 184.6C422.4 181.8 403.6 180.7 313.8 180.7zM331 233.2C369.2 233.2 395.8 264.8 395.8 300.2C395.8 332.9 377.5 361.2 353.7 383.3C338.7 398.3 314.4 413.8 297.8 423.8C293.4 426.6 287.8 428.2 281.1 428.2C275.6 428.2 270.6 426.5 265.6 423.8C249 413.8 224.6 398.3 209.1 383.3C187.3 362.5 169.9 336.4 167.8 306.3L167.6 300.2C167.6 264.7 193.1 233.2 231.9 233.2C254.6 233.2 270.7 244.8 281.2 260.9C292.8 244.8 308.4 233.2 331.1 233.2zM453.5 229.3C481.8 229.3 497.3 245.9 497.3 272.5C497.3 299.1 481.8 315.2 453.5 315.2C444.6 315.2 439.7 310.2 439.7 303.5L439.7 240.9C439.7 234.2 444.7 229.3 453.5 229.3z"/></svg></a><button id="viktor-settings-toggle" type="button" aria-expanded="false"><svg viewBox="0 0 640 640" aria-hidden="true"><path d="M259.1 73.5C262.1 58.7 275.2 48 290.4 48L350.2 48C365.4 48 378.5 58.7 381.5 73.5L396 143.5C410.1 149.5 423.3 157.2 435.3 166.3L503.1 143.8C517.5 139 533.3 145 540.9 158.2L570.8 210C578.4 223.2 575.7 239.8 564.3 249.9L511 297.3C511.9 304.7 512.3 312.3 512.3 320C512.3 327.7 511.8 335.3 511 342.7L564.4 390.2C575.8 400.3 578.4 417 570.9 430.1L541 481.9C533.4 495 517.6 501.1 503.2 496.3L435.4 473.8C423.3 482.9 410.1 490.5 396.1 496.6L381.7 566.5C378.6 581.4 365.5 592 350.4 592L290.6 592C275.4 592 262.3 581.3 259.3 566.5L244.9 496.6C230.8 490.6 217.7 482.9 205.6 473.8L137.5 496.3C123.1 501.1 107.3 495.1 99.7 481.9L69.8 430.1C62.2 416.9 64.9 400.3 76.3 390.2L129.7 342.7C128.8 335.3 128.4 327.7 128.4 320C128.4 312.3 128.9 304.7 129.7 297.3L76.3 249.8C64.9 239.7 62.3 223 69.8 209.9L99.7 158.1C107.3 144.9 123.1 138.9 137.5 143.7L205.3 166.2C217.4 157.1 230.6 149.5 244.6 143.4L259.1 73.5zM320.3 400C364.5 399.8 400.2 363.9 400 319.7C399.8 275.5 363.9 239.8 319.7 240C275.5 240.2 239.8 276.1 240 320.3C240.2 364.5 276.1 400.2 320.3 400z"/><path d="M12 8v8M8 12h8"/></svg></button><button id="viktor-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l8 7 8-7 1 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z"/></svg></button></div></header>
     <section id="viktor-settings" hidden><label id="viktor-language-label" for="viktor-language"></label><select id="viktor-language"></select><p id="viktor-settings-status" role="status" hidden></p></section>
+    <section id="viktor-power-settings" hidden><div class="viktor-option viktor-keep-awake-option"><label for="viktor-keep-awake"><input type="checkbox" id="viktor-keep-awake"><b id="viktor-keep-awake-label"></b></label><span class="viktor-keep-awake-help"><span id="viktor-keep-awake-help" aria-hidden="true">?</span><span id="viktor-keep-awake-description" role="tooltip"></span></span></div></section>
     <div id="viktor-setup">
       <label class="viktor-option"><input type="radio" name="viktor-mode" value="indefinite" checked><span><b id="viktor-indefinite-label"></b><small id="viktor-indefinite-description"></small></span></label>
       <label class="viktor-option"><input type="radio" name="viktor-mode" value="timer"><span><b id="viktor-timer-label"></b><small id="viktor-timer-description"></small></span></label>
@@ -92,6 +94,10 @@
       }),
     );
     language.value = selectedLocale || uiCatalog.locale;
+    $("viktor-keep-awake-label").textContent = t("settings.keepAwake");
+    $("viktor-keep-awake-description").textContent = t(
+      "settings.keepAwakeDescription",
+    );
   };
   const send = async (message) => {
     try {
@@ -205,6 +211,8 @@
       uiCatalog = await ViktorUiCatalog.loadPreferredUiCatalog();
       if (!isCurrentContext()) return;
       selectedLocale = uiCatalog.locale;
+      const keepAwakeData = await chrome.storage.local.get("viktorKeepAwake");
+      keepAwakeEnabled = keepAwakeData["viktorKeepAwake"] !== false;
       applyCatalog();
       uiReady = true;
       await send({ type: "VIKTOR_GET_SESSION" })
@@ -278,6 +286,7 @@
       }),
     );
     language.value = selectedLocale || uiCatalog.locale;
+    $("viktor-keep-awake").checked = keepAwakeEnabled !== false;
     $("viktor-unlock").textContent =
       session?.status === "unlock_pending" && unlockReady
         ? t("panel.confirmUnlock")
@@ -571,6 +580,7 @@
   $("viktor-settings-toggle").addEventListener("click", () => {
     const settings = $("viktor-settings");
     settings.hidden = !settings.hidden;
+    $("viktor-power-settings").hidden = settings.hidden;
     $("viktor-settings-toggle").setAttribute(
       "aria-expanded",
       String(!settings.hidden),
@@ -578,6 +588,15 @@
   });
   $("viktor-language").addEventListener("change", (event) => {
     void changeLocale(event.target.value);
+  });
+  $("viktor-keep-awake").addEventListener("change", async (event) => {
+    const enabled = event.target.checked;
+    keepAwakeEnabled = enabled;
+    try {
+      await chrome.storage.local.set({ ["viktorKeepAwake"]: enabled });
+    } catch {
+      // Storage may be unavailable; ignore silently.
+    }
   });
   chrome.storage.onChanged.addListener((changes, areaName) => {
     const change = changes[ViktorUiCatalog.LOCALE_STORAGE_KEY];
@@ -588,6 +607,18 @@
         ? change.newValue
         : ViktorUiCatalog.getLocale();
       void changeLocale(locale, false);
+    }
+    const keepAwakeChange = changes["viktorKeepAwake"];
+    if (
+      areaName === "local" &&
+      keepAwakeChange &&
+      keepAwakeChange.newValue !== keepAwakeEnabled
+    ) {
+      keepAwakeEnabled = keepAwakeChange.newValue !== false;
+      if (uiReady) {
+        const checkbox = $("viktor-keep-awake");
+        if (checkbox) checkbox.checked = keepAwakeEnabled;
+      }
     }
   });
   panel.querySelectorAll('input[name="viktor-mode"]').forEach((r) =>
@@ -645,6 +676,7 @@
     if (result?.ok) {
       setSession(result.session);
       setPanel(false);
+      if (keepAwakeEnabled !== false) showNotice(t("notices.systemKeptAwake"));
       showNotice(t("notices.activated"));
     } else showNotice(result?.error || t("errors.requestUnlockFailed"));
   });
@@ -849,4 +881,3 @@
 
   void initializeUi();
 })();
-

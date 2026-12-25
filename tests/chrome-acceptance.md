@@ -38,6 +38,7 @@ Use this checklist to validate behavior in real Chrome that Node.js tests with m
 - [ ] Change locale during an active session and during a pending unlock. Verify session state, timer, wait deadline, panel visibility, and mascot position do not change.
 - [ ] After the unlock delay, confirm the unlock. Verify the session ends, the ready state is restored, and confirmation is unavailable if the session expired or ceased to be pending.
 - [ ] Reload the page or invalidate the extension context during an unlock wait. Verify the UI refreshes from persisted state, does not remain stuck, and only offers confirmation when the request is still pending and eligible.
+- [ ] During an active session with the "Keep computer awake" option enabled (default), verify the computer does not suspend due to inactivity. After the session ends (unlock, expiry, or cancellation), verify the keep-alive request is released. Disable the option in Settings, start a new session, and verify no keep-alive request is made.
 
 ## Localization and settings
 

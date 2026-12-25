@@ -13,6 +13,10 @@
     "settingsSaveFailed": "Não foi possível salvar a preferência de idioma.",
     "support": "Ajude o desenvolvimento do Viktor"
   },
+  "settings": {
+    "keepAwake": "Manter computador acordado",
+    "keepAwakeDescription": "Impedir suspensão do sistema enquanto uma sessão de foco está ativa."
+  },
   "errors": {
     "stateRefresh": "Não foi possível atualizar o estado da sessão.",
     "cancelUnlock": "Não foi possível cancelar o pedido. Abra o painel para conferir o estado.",
@@ -37,7 +41,8 @@
     "taskComplete": "Missão cumprida! Sua sessão terminou.",
     "activated": "Viktor ativado. Seu foco está protegido.",
     "unlocked": "Página desbloqueada.",
-    "expired": "Missão cumprida! O tempo acabou."
+    "expired": "Missão cumprida! O tempo acabou.",
+    "systemKeptAwake": "O Viktor está mantendo o computador acordado enquanto esta página está protegida."
   },
   "panel": {
     "mascotOpen": "Abrir Viktor",

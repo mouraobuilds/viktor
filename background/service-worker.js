@@ -21,6 +21,8 @@ const {
 const ALARM_PREFIX = "viktor-session-";
 const UNLOCK_ALARM_PREFIX = "viktor-unlock-";
 const UNLOCK_DELAY_MS = 10_000;
+const KEEP_AWAKE_STORAGE_KEY = "viktorKeepAwake";
+let keepAwakeRequested = false;
 let sessionOperationQueue = Promise.resolve();
 
 function runSessionOperation(operation) {
@@ -50,6 +52,31 @@ async function writeSessions(sessions) {
 
 function isSupportedUrl(url) {
   return typeof url === "string" && /^https?:\/\//i.test(url);
+}
+
+async function shouldKeepAwake() {
+  const data = await chrome.storage.local.get(KEEP_AWAKE_STORAGE_KEY);
+  return data[KEEP_AWAKE_STORAGE_KEY] !== false;
+}
+
+async function syncKeepAwake(sessions) {
+  const enabled = await shouldKeepAwake();
+  const now = Date.now();
+  const hasActiveSession = Object.values(sessions).some(
+    (session) =>
+      ["locked", "unlock_pending"].includes(session.status) &&
+      (!session.endsAt || session.endsAt > now),
+  );
+  const shouldRequest = enabled && hasActiveSession;
+  if (shouldRequest === keepAwakeRequested) return;
+
+  try {
+    if (shouldRequest) chrome.power.requestKeepAwake("system");
+    else chrome.power.releaseKeepAwake();
+    keepAwakeRequested = shouldRequest;
+  } catch {
+    // Power API may be unavailable; keep the session transition independent.
+  }
 }
 
 function sessionForTab(sessions, tabId) {
@@ -124,6 +151,7 @@ async function finalizeSession(
 ) {
   delete sessions[session.sessionId];
   await writeSessions(sessions);
+  await syncKeepAwake(sessions);
   await chrome.alarms.clear(ALARM_PREFIX + session.sessionId);
   await chrome.alarms.clear(UNLOCK_ALARM_PREFIX + session.sessionId);
   await sendToTab(session.tabId, {
@@ -135,6 +163,14 @@ async function finalizeSession(
 
 chrome.tabs.onActivated.addListener(({ tabId }) => {
   void updateActionIcon(tabId);
+});
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== "local" || !changes[KEEP_AWAKE_STORAGE_KEY]) return;
+  void runSessionOperation(async () => {
+    const sessions = await readSessions();
+    await syncKeepAwake(sessions);
+  });
 });
 
 chrome.action.onClicked.addListener(async (tab) => {
@@ -189,6 +225,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       });
       sessions[session.sessionId] = session;
       await writeSessions(sessions);
+      await syncKeepAwake(sessions);
       if (session.endsAt) {
         try {
           await chrome.alarms.create(ALARM_PREFIX + session.sessionId, {
@@ -425,6 +462,7 @@ async function reconcileSessions() {
         }
       }
     }
+    await syncKeepAwake(sessions);
     await writeSessions(sessions);
     const hasRecoveryFailure =
       recoveryFailed ||

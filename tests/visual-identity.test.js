@@ -113,6 +113,39 @@ test("opening settings does not force focus into the language selector", () => {
   assert.doesNotMatch(floating, /viktor-language'\)\.focus\(\)/);
 });
 
+test("keep-awake setting is separated from language and has a focusable explanation tooltip", () => {
+  assert.match(
+    floating,
+    /<section id="viktor-settings"[^>]*>[\s\S]*?<\/section>\s*<section id="viktor-power-settings"[^>]*>[\s\S]*?viktor-keep-awake-label[\s\S]*?viktor-keep-awake-help[\s\S]*?<\/section>/,
+  );
+  assert.match(
+    floating,
+    /<span id="viktor-keep-awake-help" aria-hidden="true">\?<\/span>/,
+  );
+  assert.match(
+    floating,
+    /id="viktor-keep-awake-description"[^>]*role="tooltip"/,
+  );
+  assert.match(
+    css,
+    /\.viktor-keep-awake-help:hover\s+#viktor-keep-awake-description/,
+  );
+  assert.doesNotMatch(
+    css,
+    /#viktor-keep-awake-help\s*\{[^}]*cursor:/s,
+  );
+  assert.doesNotMatch(floating, /<button id="viktor-keep-awake-help"/);
+  assert.doesNotMatch(css, /viktor-keep-awake-help:focus|focus-within/);
+  assert.doesNotMatch(
+    css,
+    /#viktor-keep-awake-help:hover\s*\{[^}]*color:/s,
+  );
+  assert.doesNotMatch(
+    floating,
+    /viktor-keep-awake-help[^`]*addEventListener\(["']click["']/s,
+  );
+});
+
 test("panel header has an accessible localized ko-fi support action with extra spacing", () => {
   assert.match(floating, /id="viktor-support-link"/);
   assert.match(

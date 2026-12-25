@@ -10,6 +10,10 @@
     "settingsSaveFailed": "Could not save language preference.",
     "support": "Help Viktor's development"
   },
+  "settings": {
+    "keepAwake": "Keep computer awake",
+    "keepAwakeDescription": "Prevent system sleep while a focus session is active."
+  },
   "errors": {
     "stateRefresh": "Could not refresh the session state.",
     "cancelUnlock": "Could not cancel the request. Reopen the panel to check the state.",
@@ -34,7 +38,8 @@
     "taskComplete": "Well done! Your session is complete.",
     "activated": "Viktor is on. Your focus is protected.",
     "unlocked": "Page unlocked.",
-    "expired": "Well done! Time is up."
+    "expired": "Well done! Time is up.",
+    "systemKeptAwake": "Viktor is keeping your computer awake while this page is protected."
   },
   "panel": {
     "mascotOpen": "Open Viktor",
