@@ -10,16 +10,30 @@
 
 <!-- Summarize the main changes and keep them within the scope of the assigned Issue. -->
 
--
-
 ## Testing
 
 <!-- List the automated and manual checks you ran and their results. Mention any checks you could not run. -->
 
 - [ ] `npm test`
+- [ ] `npm run format`
 - [ ] `npm run lint`
 - [ ] `npm run build`
 - [ ] Relevant manual checks (including Chrome acceptance checks, when applicable)
+
+### Chrome Manual Run Record
+
+- **Date and time:** <!-- Month DD, YYYY, HH:MM AM/PM (TIMEZONE) -->
+- **Chrome version:** <!-- Example: 159.0.8154.112/.113 -->
+- **Operating system:** <!-- Example: Windows 11 26H2 -->
+- **Extension:** Loaded from `dist/viktor-1.1.1/` as an unpacked extension.
+
+#### <!-- Issue related change -->
+
+<!-- List the manual checks you ran. -->
+
+- [ ]
+- [ ]
+- [ ]
 
 ## Screenshots or recordings
 
