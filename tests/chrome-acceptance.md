@@ -26,6 +26,7 @@ Use this checklist to validate behavior in real Chrome that Node.js tests with m
 
 ## Sessions, timers, and unlocking
 
+- [ ] On a supported page, invoke `.click()` and dispatch a synthetic click event on Viktor's Start and Unlock controls from the page console. Verify neither action starts a session, requests an unlock, nor confirms one; then verify real mouse and keyboard interactions still work.
 - [ ] Start an indefinite session, close and reopen the panel, and verify the session remains locked and is neither ended nor paused by closing the panel.
 - [ ] Start a one-minute timer session and inspect `viktorSessions` in extension storage. Verify its record has a session ID, timer mode, correct tab ID, absolute end time, and matching Chrome alarm.
 - [ ] Start separate sessions in two tabs and switch between them. Verify their session state, timer deadlines, and toolbar icons remain independent.
