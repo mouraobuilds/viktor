@@ -654,7 +654,8 @@
     updateStartButtonState();
   });
 
-  $("viktor-start").addEventListener("click", async () => {
+  $("viktor-start").addEventListener("click", async (event) => {
+    if (!event.isTrusted) return;
     const mode = panel.querySelector('input[name="viktor-mode"]:checked').value;
     const minutes = Math.min(
       720,
@@ -681,7 +682,8 @@
     } else showNotice(result?.error || t("errors.requestUnlockFailed"));
   });
 
-  $("viktor-unlock").addEventListener("click", async () => {
+  $("viktor-unlock").addEventListener("click", async (event) => {
+    if (!event.isTrusted) return;
     if (unlockReady) {
       let result;
       try {
