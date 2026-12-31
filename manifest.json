@@ -45,6 +45,7 @@
     {
       "matches": ["http://*/*", "https://*/*"],
       "resources": [
+        "content/floating.css",
         "data/*/ui.json",
         "assets/icon-ready.svg",
         "assets/icon-locked.svg"
