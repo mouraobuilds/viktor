@@ -1,7 +1,7 @@
 # Privacy Policy
 
-**Last Updated:** December 30, 2026  
-**Applies to:** Viktor — Focus Lock (Version 1.2.1)
+**Last Updated:** December 31, 2026  
+**Applies to:** Viktor — Focus Lock (Version 1.2.2)
 
 ## 1. Introduction
 
