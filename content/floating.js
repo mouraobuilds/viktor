@@ -22,6 +22,26 @@
   let lastPosition = { left: innerWidth - 74, top: innerHeight - 74 };
   let resizing = false;
 
+  const host = document.createElement("div");
+  host.id = "viktor-host";
+  host.style.position = "fixed";
+  host.style.zIndex = "2147483647";
+  host.style.inset = "0";
+  host.style.pointerEvents = "none";
+  host.style.visibility = "hidden";
+  const shadowRoot = host.attachShadow({ mode: "closed" });
+  const stylesheet = document.createElement("link");
+  stylesheet.rel = "stylesheet";
+  stylesheet.href = chrome.runtime.getURL("content/floating.css");
+  stylesheet.addEventListener("load", () => {
+    host.style.visibility = "";
+    void initializeUi();
+  });
+  stylesheet.addEventListener("error", () => {
+    host.remove();
+    window.__viktorInjected = false;
+  });
+  shadowRoot.append(stylesheet);
   const head = document.createElement("button");
   head.id = "viktor-head";
   head.type = "button";
@@ -55,9 +75,10 @@
     </div>
     <div id="viktor-notice" role="status" hidden></div>
     `;
-  document.documentElement.append(head, panel);
+  shadowRoot.append(head, panel);
+  document.documentElement.append(host);
 
-  const $ = (id) => panel.querySelector("#" + id);
+  const $ = (id) => shadowRoot.querySelector("#" + id);
   const applyCatalog = () => {
     head.setAttribute("aria-label", t("panel.mascotOpen"));
     panel.setAttribute("aria-label", t("panel.panelLabel"));
@@ -87,7 +108,7 @@
     const language = $("viktor-language");
     language.replaceChildren(
       ...ViktorUiCatalog.AVAILABLE_LOCALES.map(({ code, nativeName }) => {
-        const option = document.createElement("option");
+        const option = shadowRoot.ownerDocument.createElement("option");
         option.value = code;
         option.textContent = nativeName;
         return option;
@@ -113,9 +134,7 @@
   };
   const isCurrentContext = () => {
     try {
-      return Boolean(
-        chrome.runtime?.id && document.documentElement.contains(panel),
-      );
+      return Boolean(chrome.runtime?.id && host.isConnected);
     } catch {
       return false;
     }
@@ -167,7 +186,8 @@
     panel.style.bottom = `${normalized.bottom}px`;
   }
   function persistPosition() {
-    if (!isCurrentContext() || resizing || document.fullscreenElement) return;
+    if (!isCurrentContext() || resizing || host.ownerDocument.fullscreenElement)
+      return;
     const position = getPosition();
     if (session) {
       void send({ type: "VIKTOR_UPDATE_POSITION", position }).catch(() => {});
@@ -243,8 +263,7 @@
       }, 1000);
     } catch (error) {
       console.error("Viktor UI catalog failed to load", error);
-      panel.remove();
-      head.remove();
+      host.remove();
       window.__viktorInjected = false;
     }
   };
@@ -253,7 +272,7 @@
     mascot.src = chrome.runtime.getURL(
       `assets/icon-${session ? "locked" : "ready"}.svg`,
     );
-    const hidden = !visible || Boolean(document.fullscreenElement);
+    const hidden = !visible || Boolean(host.ownerDocument.fullscreenElement);
     head.classList.toggle("viktor-hidden", hidden);
     panel.classList.toggle("viktor-hidden", hidden);
     head.setAttribute(
@@ -279,7 +298,7 @@
     const language = $("viktor-language");
     language.replaceChildren(
       ...ViktorUiCatalog.AVAILABLE_LOCALES.map(({ code, nativeName }) => {
-        const option = document.createElement("option");
+        const option = shadowRoot.ownerDocument.createElement("option");
         option.value = code;
         option.textContent = nativeName;
         return option;
@@ -552,8 +571,8 @@
       resizing = false;
     });
   });
-  document.addEventListener("fullscreenchange", () => {
-    if (document.fullscreenElement) {
+  host.ownerDocument.addEventListener("fullscreenchange", () => {
+    if (host.ownerDocument.fullscreenElement) {
       visibleBeforeFullscreen = visible;
       visible = false;
     } else {
@@ -880,6 +899,4 @@
     },
     true,
   );
-
-  void initializeUi();
 })();

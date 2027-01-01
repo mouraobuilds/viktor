@@ -24,7 +24,7 @@ There is no separate popup page in the current repository. The toolbar action se
 
 ### 3.1 Content script and floating UI
 
-[`content/floating.js`](../content/floating.js) creates the mascot button and adjacent panel in the page document, applies translations, and renders ready/locked state. It manages panel visibility, session controls, timer display, the delayed manual-unlock interaction, language selection, drag positioning, fullscreen/resize behavior, and user-facing notices.
+[`content/floating.js`](../content/floating.js) creates the mascot button and adjacent panel inside a closed Shadow DOM root hosted by the page document, applies translations, and renders ready/locked state. The isolated root keeps interface markup and its rendered session/timer values outside page-script DOM access. It manages panel visibility, session controls, timer display, the delayed manual-unlock interaction, language selection, drag positioning, fullscreen/resize behavior, and user-facing notices. Page-level navigation listeners remain attached to the document so they can observe site interactions.
 
 The content script sends typed `VIKTOR_*` messages through `chrome.runtime.sendMessage` and refreshes its view from worker responses or notifications. It uses the shared helpers for unlock eligibility, position conversion, and link/form navigation decisions. Page-level protection is installed in capture phase for supported same-tab link clicks, form submissions, and selected browser shortcuts. It deliberately preserves fragment/same-document actions, downloads, external protocols, modified clicks, and new browsing contexts where the policy allows them.
 
