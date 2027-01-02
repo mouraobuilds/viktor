@@ -25,7 +25,7 @@
 - **Date and time:** <!-- Month DD, YYYY, HH:MM AM/PM (TIMEZONE) -->
 - **Chrome version:** <!-- Example: 159.0.8154.112/.113 -->
 - **Operating system:** <!-- Example: Windows 11 26H2 -->
-- **Extension:** Loaded from `dist/viktor-1.1.1/` as an unpacked extension.
+- **Extension:** Loaded from `dist/viktor-<version>/` as an unpacked extension (version from `manifest.json`).
 
 #### <!-- Issue related change -->
 
