@@ -54,7 +54,7 @@ This requirement applies to all contributions, including bug fixes, features, re
 
 Every contribution must begin with an Issue.
 
-Use the repository's [Issue template](docs/ISSUE_TEMPLATE.md) when creating an Issue. It provides a consistent structure for describing the problem or opportunity, expected outcome, scope, relevant context, and acceptance criteria when applicable. Complete the sections relevant to your report and remove instructional prompts that do not apply.
+Use the repository's [Issue templates](.github/ISSUE_TEMPLATE/) when creating an Issue. They provide a consistent structure for describing the problem or opportunity, expected outcome, scope, relevant context, and acceptance criteria when applicable. Complete the sections relevant to your report and remove instructional prompts that do not apply.
 
 Issues may be created by the project owner or proposed by community members.
 
