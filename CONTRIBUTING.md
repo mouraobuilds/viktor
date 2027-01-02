@@ -277,6 +277,8 @@ Please include:
 - Potential impact, if known.
 - Any suggested mitigation.
 
+For the project's security policy, supported versions, and reporting details, see [Security Policy](SECURITY.md).
+
 Responsible disclosure helps protect Viktor and its users.
 
 ## 11. Intellectual Property and Licensing
@@ -285,7 +287,7 @@ Viktor is a proprietary, source-available project governed by the **Viktor Sourc
 
 Access to the source code and permission to contribute do not grant general rights to copy, redistribute, commercialize, or create independent projects based on Viktor.
 
-All contributors must review and comply with the project's [License](LICENSE.md).
+All contributors must review and comply with the project's [License](LICENSE.md) and [Privacy Policy](PRIVACY_POLICY.md).
 
 ### 11.1. Contributions and Ownership
 
@@ -344,10 +346,14 @@ We appreciate your interest in helping Viktor become a better tool for people wh
 
 ---
 
-**Viktor â€” Contributing Guidelines**
+**Viktor — Contributing Guidelines**
 
 For coding requirements, refer to [Code Standards](docs/CODE_STANDARDS.md).
 
 For architectural documentation, refer to [Architecture](docs/ARCHITECTURE.md).
 
 For licensing terms, please refer to the [License](LICENSE.md).
+
+For security policy and vulnerability reporting, see [Security Policy](SECURITY.md).
+
+For data handling and privacy practices, see [Privacy Policy](PRIVACY_POLICY.md).
