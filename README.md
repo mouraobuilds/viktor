@@ -68,9 +68,11 @@ Navigation protection and tab recovery have browser limitations. Viktor cannot g
 - [Architecture, behavior, and limitations](docs/ARCHITECTURE.md)
 - [Visual identity and interface principles](docs/VISUAL_IDENTITY.md)
 - [Code standards](docs/CODE_STANDARDS.md)
+- [AI-assisted development](docs/AI_CODING.md)
 - [Contribution and Issue workflow](CONTRIBUTING.md)
 - [Chrome browser acceptance checklist](tests/chrome-acceptance.md)
 - [Security policy](SECURITY.md)
+- [Privacy policy](PRIVACY_POLICY.md)
 - [Releases and changelogs](https://github.com/mouraobuilds/viktor/releases)
 - [License and usage permissions](LICENSE.md)
 
