@@ -1,18 +1,20 @@
 {
   "name": "viktor",
   "version": "1.2.2",
-  "description": "A Web Browser focus companion that helps you stay on the page you chose and keep your attention on what matters.",
+  "description": "A browser focus companion that stays by your side, helping you remain on the page you choose and resist the urge to leave.",
   "keywords": [
-    "chrome",
+    "browser-extension",
+    "browser-extensions",
     "chrome-extension",
     "chrome-extensions",
     "css",
     "extension",
-    "extension-chrome",
     "focus",
     "javascript",
     "lock",
-    "manifest-v3"
+    "manifest-v3",
+    "nodejs",
+    "semantic-release"
   ],
   "homepage": "https://github.com/mouraobuilds/viktor#readme",
   "bugs": {
